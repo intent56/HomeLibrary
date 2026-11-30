@@ -292,6 +292,7 @@ content %}
     {% endif %}
   </div>
 </div>
+
 <!-- СТИЛИ -->
 <style>
   /* 1. УБИРАЕМ ВСЕ ПОДЛОЖКИ ДО ФОНА */
@@ -316,17 +317,6 @@ content %}
   /* 2. БЕЛАЯ РАМКА ДЛЯ КАРТОЧЕК */
   #coverGrid .card.border-white {
     border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  }
-
-  /* 3. ИКОНКА В ЦЕНТРЕ КАРТОЧКИ */
-  .transparent-icon-circle {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    border-radius: 12px;
-  }
-
-  .main-text-color {
-    color: var(--main-color) !important;
   }
 
   /* 4. БЕЙДЖ */
@@ -357,148 +347,6 @@ content %}
     padding: 0.75rem 1rem 1rem 1rem;
   }
 
-  /* 6. ПАГИНАЦИЯ С ПРОЗРАЧНЫМИ КНОПКАМИ */
-  .pagination-container {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(8px);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  #transparentPagination .page-link,
-  #transparentPagination .page-link:focus,
-  #transparentPagination .page-link:visited {
-    background-color: transparent !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    color: #ffffff !important;
-    transition: all 0.2s ease;
-  }
-
-  #transparentPagination .page-item:not(.active) .page-link:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-    color: #ffffff !important;
-  }
-
-  /* АКТИВНАЯ СТРАНИЦА - ЦВЕТ MAIN-COLOR, ЧЁРНЫЙ ТЕКСТ */
-  #transparentPagination .page-item.active .page-link,
-  #transparentPagination .page-item.active .page-link:hover,
-  #transparentPagination .page-item.active .page-link:focus {
-    background-color: var(--main-color) !important;
-    border-color: var(--main-color) !important;
-    color: #000000 !important;
-    box-shadow: none !important;
-  }
-
-  #transparentPagination .page-item.disabled .page-link,
-  #transparentPagination .page-item.disabled .page-link:hover {
-    background-color: transparent !important;
-    border-color: rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.2) !important;
-    cursor: not-allowed;
-  }
-
-  /* 7. ОБЩИЕ СТИЛИ */
-  .text-white {
-    color: #ffffff !important;
-  }
-
-  .text-white-50 {
-    color: rgba(255, 255, 255, 0.7) !important;
-  }
-
-  /* 8. КНОПКИ */
-  .btn-outline-light {
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-  }
-
-  .btn-outline-light:hover {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    border-color: #ffffff !important;
-    color: #ffffff !important;
-  }
-
-  .btn-edit {
-    background-color: transparent !important;
-    color: var(--main-color) !important;
-    border: 2px solid var(--main-color) !important;
-    transition: all 0.3s ease !important;
-    font-weight: 500 !important;
-    padding: 0.5rem 1.2rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    letter-spacing: 0.3px;
-  }
-
-  .btn-edit:hover {
-    background-color: var(--main-color) !important;
-    color: #000000 !important;
-    border-color: #000000 !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(255, 194, 0, 0.3);
-  }
-
-  .btn-edit:active {
-    transform: translateY(0px);
-    box-shadow: 0 2px 6px rgba(255, 194, 0, 0.2);
-  }
-
-  .btn-edit:focus {
-    box-shadow: 0 0 0 3px rgba(255, 194, 0, 0.4);
-    outline: none;
-  }
-
-  /* 9. МОДАЛЬНОЕ ОКНО (стиль как в aggregator_table.html) */
-  .modal-content.bg-dark {
-    background-color: rgba(33, 37, 41, 0.95) !important;
-    backdrop-filter: blur(10px);
-  }
-
-  /* Белая рамка вокруг модального окна */
-  .modal-content.bg-dark.border-white {
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  }
-
-  /* Красный заголовок модального окна */
-  .modal-title.text-danger {
-    color: #dc3545 !important;
-    font-weight: 500;
-  }
-
-  /* Красное сообщение */
-  .modal-body .text-danger.fw-bold {
-    color: #dc3545 !important;
-    font-weight: 600 !important;
-    font-size: 1rem;
-  }
-
-  /* Красный текст о необратимости */
-  .modal-body .text-danger {
-    color: #dc3545 !important;
-  }
-
-  .transparent-alert {
-    background: rgba(255, 193, 7, 0.15) !important;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 193, 7, 0.3) !important;
-    color: #ffffff !important;
-  }
-
-  .transparent-alert i {
-    color: #ffc107 !important;
-  }
-
-  /* 10. АДАПТИВНОСТЬ */
-  @media (max-width: 768px) {
-    .pagination-container {
-      flex-direction: column;
-      gap: 0.75rem;
-      align-items: center !important;
-    }
-  }
-
   @media (max-width: 576px) {
     #coverGrid .transparent-card-cover {
       min-height: 340px;
@@ -510,4 +358,5 @@ content %}
     }
   }
 </style>
+
 {% endblock %}
