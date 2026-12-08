@@ -502,6 +502,21 @@ textarea.form-control:not(:placeholder-shown) {
   border-radius: 8px;
 }
 
+/* Стиль для карточек статистики */
+.transparent-card-stat {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  transition: all 0.3s ease;
+  color: #ffffff !important;
+}
+
+.transparent-card-stat:hover {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+
 /* Поля ввода — чёрный фон, белый текст */
 .custom-input {
   background-color: #000000 !important;
@@ -906,6 +921,100 @@ a.text-light:hover {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.05) !important;
   color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/*  ПРИНУДИТЕЛЬНЫЕ СТИЛИ ДЛЯ ПАГИНАЦИИ  Переопределяем Bootstrap */
+#aggregatorTable .pagination .page-link,
+#authorGridContainer .pagination .page-link,
+#genreGridContainer .pagination .page-link,
+#formatTableContainer .pagination .page-link,
+#interpreterGridContainer .pagination .page-link,
+#languageGridContainer .pagination .page-link,
+#publisherGridContainer .pagination .page-link,
+#sourceTable .pagination .page-link {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+#aggregatorTable .pagination .page-link:hover,
+#authorGridContainer .pagination .page-link:hover,
+#genreGridContainer .pagination .page-link:hover,
+#formatTableContainer .pagination .page-link:hover,
+#interpreterGridContainer .pagination .page-link:hover,
+#languageGridContainer .pagination .page-link:hover,
+#publisherGridContainer .pagination .page-link:hover,
+#sourceTable .pagination .page-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+
+#aggregatorTable .pagination .page-item.active .page-link,
+#aggregatorTable .pagination .page-item.active .page-link:hover,
+#aggregatorTable .pagination .page-item.active .page-link:focus,
+#authorGridContainer .pagination .page-item.active .page-link,
+#authorGridContainer .pagination .page-item.active .page-link:hover,
+#authorGridContainer .pagination .page-item.active .page-link:focus,
+#genreGridContainer .pagination .page-item.active .page-link,
+#genreGridContainer .pagination .page-item.active .page-link:hover,
+#genreGridContainer .pagination .page-item.active .page-link:focus,
+#formatTableContainer .pagination .page-item.active .page-link,
+#formatTableContainer .pagination .page-item.active .page-link:hover,
+#formatTableContainer .pagination .page-item.active .page-link:focus,
+#interpreterGridContainer .pagination .page-item.active .page-link,
+#interpreterGridContainer .pagination .page-item.active .page-link:hover,
+#interpreterGridContainer .pagination .page-item.active .page-link:focus,
+#languageGridContainer .pagination .page-item.active .page-link,
+#languageGridContainer .pagination .page-item.active .page-link:hover,
+#languageGridContainer .pagination .page-item.active .page-link:focus,
+#publisherGridContainer .pagination .page-item.active .page-link,
+#publisherGridContainer .pagination .page-item.active .page-link:hover,
+#publisherGridContainer .pagination .page-item.active .page-link:focus,
+#sourceTable .pagination .page-item.active .page-link,
+#sourceTable .pagination .page-item.active .page-link:hover,
+#sourceTable .pagination .page-item.active .page-link:focus {
+  background-color: var(--main-color) !important;
+  border-color: var(--main-color) !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+#aggregatorTable .pagination .page-item.disabled .page-link,
+#aggregatorTable .pagination .page-item.disabled .page-link:hover,
+#authorGridContainer .pagination .page-item.disabled .page-link,
+#authorGridContainer .pagination .page-item.disabled .page-link:hover,
+#genreGridContainer .pagination .page-item.disabled .page-link,
+#genreGridContainer .pagination .page-item.disabled .page-link:hover,
+#formatTableContainer .pagination .page-item.disabled .page-link,
+#formatTableContainer .pagination .page-item.disabled .page-link:hover,
+#interpreterGridContainer .pagination .page-item.disabled .page-link,
+#interpreterGridContainer .pagination .page-item.disabled .page-link:hover,
+#languageGridContainer .pagination .page-item.disabled .page-link,
+#languageGridContainer .pagination .page-item.disabled .page-link:hover,
+#publisherGridContainer .pagination .page-item.disabled .page-link,
+#publisherGridContainer .pagination .page-item.disabled .page-link:hover,
+#sourceTable .pagination .page-item.disabled .page-link,
+#sourceTable .pagination .page-item.disabled .page-link:hover {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Дополнительно: обнуляем фон контейнера пагинации */
+#aggregatorTable .pagination-container,
+#authorGridContainer .pagination-container,
+#genreGridContainer .pagination-container,
+#formatTableContainer .pagination-container,
+#interpreterGridContainer .pagination-container,
+#languageGridContainer .pagination-container,
+#publisherGridContainer .pagination-container,
+#sourceTable .pagination-container {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Чекбоксы языков (edit/add interpreter) */
