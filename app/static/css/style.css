@@ -709,7 +709,7 @@ a.text-light:hover {
 
 /* Вкладки */
 .nav-tabs .nav-link {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(212, 175, 55, 0.8);
   border: none;
   padding: 0.5rem 1rem;
   transition: all 0.2s;
@@ -718,13 +718,13 @@ a.text-light:hover {
 .nav-tabs .nav-link:hover {
   border-color: transparent;
   background-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: #d4af37;
 }
 
 .nav-tabs .nav-link.active {
-  color: #fff;
+  color: #d4af37;
   background-color: rgba(255, 255, 255, 0.2);
-  border-bottom: 2px solid #fff;
+  border-bottom: 2px solid #d4af37;
 }
 
 .nav-tabs .nav-link i {
