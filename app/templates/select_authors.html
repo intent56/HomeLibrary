@@ -5,7 +5,9 @@ content %}
     <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-        <h2 class="main-text-color">👥 Выбор авторов для книги</h2>
+        <h2 class="main-text-color">
+          <i class="bi bi-people text-main-color"></i> Выбор авторов для книги
+        </h2>
         <h3 class="text-white">"{{ book.name }}"</h3>
         {% if has_changes %}
         <span class="badge bg-warning bg-opacity-75 text-dark mt-1">
@@ -19,8 +21,8 @@ content %}
           class="btn btn-outline-light"
           id="cancelBtn"
         >
-          <i class="bi bi-book"></i
-          ><span class="main-text-color">Карточка книги</span>
+          <i class="bi bi-book main-text-color"></i
+          ><span class="main-text-color">&nbsp;Карточка книги</span>
         </a>
       </div>
     </div>
