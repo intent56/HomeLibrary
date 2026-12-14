@@ -102,28 +102,28 @@ content %}
 
                 <table class="table table-borderless transparent-table">
                   <tr>
-                    <th style="width: 35%" class="text-white-50">Фамилия:</th>
-                    <td class="main-text-color fw-bold fs-5">
+                    <th style="width: 35%">Фамилия:</th>
+                    <td class="fw-bold fs-5">
                       {{ interpreter.lastname }}
                     </td>
                   </tr>
                   {% if interpreter.firstname %}
                   <tr>
-                    <th class="text-white-50">Имя:</th>
-                    <td class="main-text-color fw-bold fs-5">
+                    <th style="width: 35%">">Имя:</th>
+                    <td class="fw-bold fs-5">
                       {{ interpreter.firstname }}
                     </td>
                   </tr>
                   {% endif %} {% if interpreter.secondname %}
                   <tr>
-                    <th class="text-white-50">Отчество:</th>
-                    <td class="main-text-color fw-bold fs-5">
+                    <th style="width: 35%">">Отчество:</th>
+                    <td class="fw-bold fs-5">
                       {{ interpreter.secondname }}
                     </td>
                   </tr>
                   {% endif %} {% if interpreter.ref_interpreter %}
                   <tr>
-                    <th class="text-white-50">Ссылка:</th>
+                    <th style="width: 35%">>Ссылка:</th>
                     <td>
                       <a
                         href="{{ interpreter.ref_interpreter }}"
@@ -136,7 +136,7 @@ content %}
                   </tr>
                   {% endif %}
                   <tr>
-                    <th class="text-white-50">Всего книг:</th>
+                    <th>Всего книг:</th>
                     <td>
                       <span
                         class="badge bg-opacity-75 fs-6"
@@ -146,10 +146,10 @@ content %}
                   </tr>
                   {% if interpreter.lang_interpreters %}
                   <tr>
-                    <th class="text-white-50">Языки:</th>
+                    <th style="width: 35%">>Языки:</th>
                     <td>
                       {% for lang in interpreter.lang_interpreters %}
-                      <span class="badge bg-opacity-75 main-text-color"
+                      <span class="badge bg-opacity-75"
                         >{{ lang.name }}</span
                       >
                       {% endfor %}

@@ -90,9 +90,7 @@ content %}
                 <table class="table table-borderless transparent-table">
                   <tr>
                     <th style="width: 35%">Название:</th>
-                    <td class="main-text-color fw-bold">
-                      {{ publisher.name }}
-                    </td>
+                    <td>{{ publisher.name }}</td>
                   </tr>
                   {% if publisher.ref_publisher %}
                   <tr>
@@ -109,7 +107,7 @@ content %}
                   </tr>
                   {% endif %}
                   <tr>
-                    <th class="main-text-color">Всего книг:</th>
+                    <th>Всего книг:</th>
                     <td>
                       <span class="badge bg-opacity-75 fs-6"
                         >{{ publisher.book_publishers|length }}</span

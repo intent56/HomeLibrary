@@ -52,7 +52,8 @@ content %}
               type="button"
               role="tab"
             >
-              <i class="bi bi-book"></i> Книги на этом языке
+              <i class="bi bi-book"></i> Книги на этом языке ({{
+              pagination_books.total if pagination_books else 0 }})
             </button>
           </li>
           <li class="nav-item" role="presentation">
@@ -64,7 +65,9 @@ content %}
               type="button"
               role="tab"
             >
-              <i class="bi bi-translate"></i> Переводчики с языка
+              <i class="bi bi-translate"></i> Переводчики с языка({{
+              pagination_interpreters.total if pagination_interpreters else 0
+              }})
             </button>
           </li>
         </ul>
@@ -91,7 +94,7 @@ content %}
               <div class="col-md-8">
                 <table class="table table-borderless transparent-table">
                   <tr>
-                    <th style="width: 30%" class="text-white-50">Код:</th>
+                    <th style="width: 35%" class="text-white-50">Код:</th>
                     <td class="main-text-color fw-bold fs-5">
                       {{ language.code }}
                     </td>

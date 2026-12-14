@@ -100,34 +100,35 @@ content %}
                   </div>
                   {% endif %}
                 </div>
-                {% if author.ref_author %}
-                <a
-                  href="{{ author.ref_author }}"
-                  target="_blank"
-                  class="btn btn-outline-light btn-sm"
-                >
-                  <i class="bi bi-link-45deg"></i> Ссылка на информацию
-                </a>
-                {% endif %}
               </div>
               <div class="col-md-8">
                 <table class="table table-borderless transparent-table">
                   <tr>
                     <th style="width: 30%">ФИО:</th>
-                    <td class="main-text-color fw-bold">{{ author.fio }}</td>
+                    <td>{{ author.fio }}</td>
                   </tr>
+                  {% if author.ref_author %}
+                  <tr>
+                    <th style="width: 35%" class="text-white-50">Ссылка:</th>
+                    <td>
+                      <a
+                        href="{{ author.ref_author }}"
+                        target="_blank"
+                        class="text-light"
+                      >
+                        <i class="bi bi-link-45deg"></i> Подробнее
+                      </a>
+                    </td>
+                  </tr>
+                  {% endif %}
                   <tr>
                     <th>Книг:</th>
-                    <td class="main-text-color">
-                      {{ author.book_authors|length }}
-                    </td>
+                    <td>{{ author.book_authors|length }}</td>
                   </tr>
                   {% if author.comment %}
                   <tr>
                     <th>Комментарий:</th>
-                    <td class="main-text-color comment-cell">
-                      {{ author.comment|safe }}
-                    </td>
+                    <td class="comment-cell">{{ author.comment|safe }}</td>
                   </tr>
                   {% endif %}
                 </table>

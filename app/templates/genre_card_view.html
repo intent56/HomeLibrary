@@ -8,6 +8,7 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-tags"></i> Карточка жанра
         </h2>
+        <p class="text-white fw-bold fs-2 mt-4">{{ genre.name }}</p>
       </div>
 
       <div>
@@ -103,11 +104,11 @@ content %}
                 </div>
               </div>
               <div class="col-md-8">
-                <h3 class="mb-3 main-text-color fw-bold fs-1">
-                  {{ genre.name }}
-                </h3>
-
                 <table class="table table-borderless transparent-table">
+                  <tr>
+                    <th style="width: 35%">Название:</th>
+                    <td class="fw-bold">{{ genre.name }}</td>
+                  </tr>
                   <tr>
                     <th>Всего книг:</th>
                     <td>
