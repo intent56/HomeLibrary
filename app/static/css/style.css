@@ -713,6 +713,7 @@ a.text-light:hover {
   border: none;
   padding: 0.5rem 1rem;
   transition: all 0.2s;
+  font-size: 1.5rem;
 }
 
 .nav-tabs .nav-link:hover {
