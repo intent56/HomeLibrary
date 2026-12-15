@@ -6,7 +6,7 @@ content %}
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="main-text-color">📚 Выбор жанров для книги</h2>
-        <h3 class="text-white">"{{ book.name }}"</h3>
+        <p class="text-white fw-bold fs-2 mt-4">{{ book.name }}</p>
         {% if has_changes %}
         <span class="badge bg-warning bg-opacity-75 text-dark mt-1">
           <i class="bi bi-pencil"></i> Есть несохраненные изменения
@@ -19,8 +19,8 @@ content %}
           class="btn btn-outline-light"
           id="cancelBtn"
         >
-          <i class="bi bi-book"></i
-          ><span class="main-text-color">Карточка книги</span>
+          <i class="bi bi-book main-text-color"></i
+          ><span class="main-text-color">&nbsp;Карточка книги</span>
         </a>
       </div>
     </div>
@@ -46,7 +46,7 @@ content %}
           >
             <div class="input-group">
               <span class="input-group-text custom-input-group"
-                ><i class="bi bi-tags"></i
+                ><i class="bi bi-tags main-text-color"></i
               ></span>
               <input
                 type="text"
@@ -107,7 +107,7 @@ content %}
             data-genre-id="{{ genre.id }}"
           >
             <div>
-              <i class="bi bi-tag me-2" style="color: var(--main-color)"></i>
+              <i class="bi bi-tag me-2"></i>
               <strong class="text-white">{{ genre.name }}</strong>
               {% if genre.id in pending_added %}
               <span class="badge bg-warning bg-opacity-75 text-dark ms-2"
@@ -158,7 +158,7 @@ content %}
               {% else %} Нет изменений для сохранения {% endif %}
             </span>
           </div>
-          <div class="d-flex gap-2">
+          <div class="d-flex gap-2 flex-wrap">
             <form
               method="POST"
               action="{{ url_for('genres.save_genres_changes', book_id=book.id) }}"
@@ -171,7 +171,7 @@ content %}
               />
               <button
                 type="submit"
-                class="btn btn-edit btn-lg d-flex align-items-center"
+                class="btn btn-edit btn-lg d-flex align-items-center action-btn"
                 id="saveBtn"
               >
                 <i class="bi bi-check-circle me-2"></i>
@@ -190,7 +190,7 @@ content %}
               />
               <button
                 type="submit"
-                class="btn btn-outline-light btn-lg d-flex align-items-center"
+                class="btn btn-outline-light btn-lg d-flex align-items-center action-btn"
                 id="cancelChangesBtn"
               >
                 <i class="bi bi-arrow-counterclockwise me-2"></i> Отмена
