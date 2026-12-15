@@ -1670,3 +1670,20 @@ a.text-light:hover {
 .comment-cell::-webkit-scrollbar-thumb:hover {
   background: #e6b800;
 }
+
+/* Кнопки действий на страницах выбора (select_interpreters, select_authors, ...) */
+.action-btn {
+  min-width: 180px;
+  justify-content: center;
+  font-size: 1rem;
+  padding: 0.75rem 1.5rem;
+  white-space: nowrap;
+}
+
+/* На мобильных — на всю ширину, одинаковые */
+@media (max-width: 768px) {
+  .action-btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
