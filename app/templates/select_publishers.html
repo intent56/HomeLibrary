@@ -6,7 +6,7 @@ content %}
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="main-text-color">Выбор издателей для книги</h2>
-        <h3 class="main-text-color">"{{ book.name }}"</h5>
+        <p class="text-white fw-bold fs-2 mt-4">{{ book.name }}</p>
         {% if has_changes %}
         <span class="badge bg-warning bg-opacity-75 text-dark mt-1">
           <i class="bi bi-pencil"></i> Есть несохраненные изменения
@@ -19,7 +19,8 @@ content %}
           class="btn btn-outline-light"
           id="cancelBtn"
         >
-          <i class="bi bi-book"></i><span class="main-text-color">Карточка книги</span>
+          <i class="bi bi-book main-text-color"></i
+          ><span class="main-text-color">&nbsp;Карточка книги</span>
         </a>
       </div>
     </div>
@@ -33,7 +34,9 @@ content %}
       </div>
       <div class="card-body transparent-card-body">
         <div class="mb-3">
-          <label for="publisherSearch" class="form-label fw-bold main-text-color"
+          <label
+            for="publisherSearch"
+            class="form-label fw-bold main-text-color"
             >Введите название издателя</label
           >
           <form
@@ -45,7 +48,7 @@ content %}
           >
             <div class="input-group">
               <span class="input-group-text custom-input-group"
-                ><i class="bi bi-building"></i
+                ><i class="bi bi-building main-text-color"></i
               ></span>
               <input
                 type="text"
@@ -160,29 +163,45 @@ content %}
               {% else %} Нет изменений для сохранения {% endif %}
             </span>
           </div>
-<div class="d-flex gap-2">
-  <form method="POST"
-        action="{{ url_for('publishers.save_publishers_changes', book_id=book.id) }}"
-        class="d-inline">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit"
-            class="btn btn-edit btn-lg d-flex align-items-center"
-            id="saveBtn">
-      <i class="bi bi-check-circle me-2"></i>
-      {% if has_changes %}Сохранить{% else %}Готово{% endif %}
-    </button>
-  </form>
-  <form method="POST"
-        action="{{ url_for('publishers.cancel_publishers_changes', book_id=book.id) }}"
-        class="d-inline">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit"
-            class="btn btn-outline-light btn-lg d-flex align-items-center"
-            id="cancelChangesBtn">
-      <i class="bi bi-arrow-counterclockwise me-2"></i> Отмена
-    </button>
-  </form>
-</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <form
+              method="POST"
+              action="{{ url_for('publishers.save_publishers_changes', book_id=book.id) }}"
+              class="d-inline"
+            >
+              <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+              />
+              <button
+                type="submit"
+                class="btn btn-edit btn-lg d-flex align-items-center action-btn"
+                id="saveBtn"
+              >
+                <i class="bi bi-check-circle me-2"></i>
+                {% if has_changes %}Сохранить{% else %}Готово{% endif %}
+              </button>
+            </form>
+            <form
+              method="POST"
+              action="{{ url_for('publishers.cancel_publishers_changes', book_id=book.id) }}"
+              class="d-inline"
+            >
+              <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+              />
+              <button
+                type="submit"
+                class="btn btn-outline-light btn-lg d-flex align-items-center action-btn"
+                id="cancelChangesBtn"
+              >
+                <i class="bi bi-arrow-counterclockwise me-2"></i> Отмена
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -191,216 +210,216 @@ content %}
 
 {% block scripts %}
 <script>
-  // Получаем исходный список издателей из БД
-  const originalPublisherIds = {{ original_publisher_ids|tojson }};
-  let pendingChanges = {
-      added: {{ pending_added|tojson }},
-      removed: {{ pending_removed|tojson }}
-  };
-  let isSubmitting = false;
+    // Получаем исходный список издателей из БД
+    const originalPublisherIds = {{ original_publisher_ids|tojson }};
+    let pendingChanges = {
+        added: {{ pending_added|tojson }},
+        removed: {{ pending_removed|tojson }}
+    };
+    let isSubmitting = false;
 
-  // Проверяем, есть ли реальные изменения
-  function hasRealChanges() {
-      return pendingChanges.added.length > 0 || pendingChanges.removed.length > 0;
-  }
+    // Проверяем, есть ли реальные изменения
+    function hasRealChanges() {
+        return pendingChanges.added.length > 0 || pendingChanges.removed.length > 0;
+    }
 
-  // Функция для добавления издателя
-  function addPublisher(publisherId) {
-      const button = document.querySelector(`.add-publisher-btn[data-publisher-id="${publisherId}"]`);
-      if (button) {
-          if (button.disabled) return;
-          button.disabled = true;
-          button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
-      }
+    // Функция для добавления издателя
+    function addPublisher(publisherId) {
+        const button = document.querySelector(`.add-publisher-btn[data-publisher-id="${publisherId}"]`);
+        if (button) {
+            if (button.disabled) return;
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+        }
 
-      fetch('{{ url_for("publishers.add_publisher_to_book_session", book_id=book.id) }}', {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-              'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: 'publisher_id=' + publisherId + '&csrf_token={{ csrf_token() }}'
-      })
-      .then(response => response.json())
-      .then(data => {
-          if (data.success) {
-              if (!originalPublisherIds.includes(publisherId)) {
-                  originalPublisherIds.push(publisherId);
-              }
-              pendingChanges.removed = pendingChanges.removed.filter(id => id !== publisherId);
-              if (!pendingChanges.added.includes(publisherId)) {
-                  pendingChanges.added.push(publisherId);
-              }
-              updateUI();
-              location.reload();
-          } else if (data.warning) {
-              alert(data.warning);
-          } else {
-              alert('Ошибка при добавлении издателя');
-          }
-      })
-      .catch(error => {
-          console.error('Error:', error);
-          alert('Ошибка при добавлении издателя');
-      })
-      .finally(() => {
-          if (button) {
-              button.disabled = false;
-              button.innerHTML = 'Добавить';
-          }
-      });
-  }
+        fetch('{{ url_for("publishers.add_publisher_to_book_session", book_id=book.id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'publisher_id=' + publisherId + '&csrf_token={{ csrf_token() }}'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (!originalPublisherIds.includes(publisherId)) {
+                    originalPublisherIds.push(publisherId);
+                }
+                pendingChanges.removed = pendingChanges.removed.filter(id => id !== publisherId);
+                if (!pendingChanges.added.includes(publisherId)) {
+                    pendingChanges.added.push(publisherId);
+                }
+                updateUI();
+                location.reload();
+            } else if (data.warning) {
+                alert(data.warning);
+            } else {
+                alert('Ошибка при добавлении издателя');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при добавлении издателя');
+        })
+        .finally(() => {
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = 'Добавить';
+            }
+        });
+    }
 
-  // Функция для удаления издателя
-  function removePublisher(publisherId) {
-      if (!confirm('Удалить этого издателя из книги?')) return;
+    // Функция для удаления издателя
+    function removePublisher(publisherId) {
+        if (!confirm('Удалить этого издателя из книги?')) return;
 
-      const button = document.querySelector(`.remove-publisher-btn[data-publisher-id="${publisherId}"]`);
-      if (button) {
-          button.disabled = true;
-          button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
-      }
+        const button = document.querySelector(`.remove-publisher-btn[data-publisher-id="${publisherId}"]`);
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+        }
 
-      fetch('{{ url_for("publishers.remove_publisher_from_book_session", book_id=book.id, publisher_id=0) }}'.replace('/0', '/' + publisherId), {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-              'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: 'csrf_token={{ csrf_token() }}'
-      })
-      .then(response => response.json())
-      .then(data => {
-          if (data.success) {
-              const index = originalPublisherIds.indexOf(publisherId);
-              if (index > -1) {
-                  originalPublisherIds.splice(index, 1);
-              }
-              pendingChanges.added = pendingChanges.added.filter(id => id !== publisherId);
-              if (!pendingChanges.removed.includes(publisherId)) {
-                  pendingChanges.removed.push(publisherId);
-              }
-              updateUI();
-              location.reload();
-          } else {
-              alert('Ошибка при удалении издателя');
-          }
-      })
-      .catch(error => {
-          console.error('Error:', error);
-          alert('Ошибка при удалении издателя');
-      })
-      .finally(() => {
-          if (button) {
-              button.disabled = false;
-              button.innerHTML = '<i class="bi bi-trash"></i> Удалить';
-          }
-      });
-  }
+        fetch('{{ url_for("publishers.remove_publisher_from_book_session", book_id=book.id, publisher_id=0) }}'.replace('/0', '/' + publisherId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'csrf_token={{ csrf_token() }}'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const index = originalPublisherIds.indexOf(publisherId);
+                if (index > -1) {
+                    originalPublisherIds.splice(index, 1);
+                }
+                pendingChanges.added = pendingChanges.added.filter(id => id !== publisherId);
+                if (!pendingChanges.removed.includes(publisherId)) {
+                    pendingChanges.removed.push(publisherId);
+                }
+                updateUI();
+                location.reload();
+            } else {
+                alert('Ошибка при удалении издателя');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при удалении издателя');
+        })
+        .finally(() => {
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = '<i class="bi bi-trash"></i> Удалить';
+            }
+        });
+    }
 
-  // Обновление UI
-  function updateUI() {
-      const hasChanges = hasRealChanges();
-      const saveBtn = document.getElementById('saveBtn');
-      const cancelBtn = document.getElementById('cancelChangesBtn');
+    // Обновление UI
+    function updateUI() {
+        const hasChanges = hasRealChanges();
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelChangesBtn');
 
-      const indicator = document.querySelector('.badge.bg-warning');
-      if (indicator) {
-          if (hasChanges) {
-              indicator.style.display = 'inline';
-              indicator.textContent = '🔔 Есть несохраненные изменения';
-          } else {
-              indicator.style.display = 'none';
-          }
-      }
+        const indicator = document.querySelector('.badge.bg-warning');
+        if (indicator) {
+            if (hasChanges) {
+                indicator.style.display = 'inline';
+                indicator.textContent = '🔔 Есть несохраненные изменения';
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
 
-      if (saveBtn) {
-          if (hasChanges) {
-              saveBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Сохранить';
-          } else {
-              saveBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Готово';
-          }
-      }
-  }
+        if (saveBtn) {
+            if (hasChanges) {
+                saveBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Сохранить';
+            } else {
+                saveBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> Готово';
+            }
+        }
+    }
 
-  window.addEventListener('beforeunload', function(e) {
-      if (isSubmitting) return;            // ← пропускаем при явном сохранении/отмене  
-      if (hasRealChanges()) {
-          e.preventDefault();
-          e.returnValue = 'У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?';
-          return e.returnValue;
-      }
-  });
-
-document.querySelectorAll('form[action*="interpreters/save"], form[action*="interpreters/cancel"]')
-  .forEach(form => {
-    form.addEventListener('submit', function () {
-      isSubmitting = true;
+    window.addEventListener('beforeunload', function(e) {
+        if (isSubmitting) return;            // ← пропускаем при явном сохранении/отмене
+        if (hasRealChanges()) {
+            e.preventDefault();
+            e.returnValue = 'У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?';
+            return e.returnValue;
+        }
     });
-  });
 
-  document.addEventListener('DOMContentLoaded', function() {
-      document.querySelectorAll('.remove-publisher-btn').forEach(btn => {
-          btn.addEventListener('click', function(e) {
-              e.preventDefault();
-              const publisherId = this.dataset.publisherId;
-              if (publisherId) {
-                  removePublisher(publisherId);
-              }
-          });
+  document.querySelectorAll('form[action*="interpreters/save"], form[action*="interpreters/cancel"]')
+    .forEach(form => {
+      form.addEventListener('submit', function () {
+        isSubmitting = true;
       });
+    });
 
-      updateUI();
-  });
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.remove-publisher-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const publisherId = this.dataset.publisherId;
+                if (publisherId) {
+                    removePublisher(publisherId);
+                }
+            });
+        });
 
-  document.body.addEventListener('htmx:afterSwap', function(evt) {
-      if (evt.detail.target.id === 'searchResults') {
-          document.querySelectorAll('.add-publisher-btn').forEach(btn => {
-              btn.removeEventListener('click', handleAddClick);
-              btn.addEventListener('click', handleAddClick);
-          });
-      }
-  });
+        updateUI();
+    });
 
-  function handleAddClick(e) {
-      e.preventDefault();
-      const publisherId = this.dataset.publisherId;
-      if (publisherId) {
-          addPublisher(publisherId);
-      }
-  }
+    document.body.addEventListener('htmx:afterSwap', function(evt) {
+        if (evt.detail.target.id === 'searchResults') {
+            document.querySelectorAll('.add-publisher-btn').forEach(btn => {
+                btn.removeEventListener('click', handleAddClick);
+                btn.addEventListener('click', handleAddClick);
+            });
+        }
+    });
 
-  document.addEventListener('click', function(e) {
-      const link = e.target.closest('a');
-      if (link && hasRealChanges()) {
-          const href = link.getAttribute('href');
-          if (href && !href.includes('book_detail') && !href.includes('save_publishers_changes') && !href.includes('cancel_publishers_changes')) {
-              if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
-                  e.preventDefault();
-              }
-          }
-      }
-  });
+    function handleAddClick(e) {
+        e.preventDefault();
+        const publisherId = this.dataset.publisherId;
+        if (publisherId) {
+            addPublisher(publisherId);
+        }
+    }
 
-  document.addEventListener('submit', function(e) {
-      const form = e.target;
-      if (form && hasRealChanges()) {
-          const action = form.getAttribute('action');
-          if (action && !action.includes('save_publishers_changes') && !action.includes('cancel_publishers_changes')) {
-              if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
-                  e.preventDefault();
-              }
-          }
-      }
-  });
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link && hasRealChanges()) {
+            const href = link.getAttribute('href');
+            if (href && !href.includes('book_detail') && !href.includes('save_publishers_changes') && !href.includes('cancel_publishers_changes')) {
+                if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
+                    e.preventDefault();
+                }
+            }
+        }
+    });
 
-  document.getElementById('cancelBtn')?.addEventListener('click', function(e) {
-      if (hasRealChanges()) {
-          if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
-              e.preventDefault();
-          }
-      }
-  });
+    document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (form && hasRealChanges()) {
+            const action = form.getAttribute('action');
+            if (action && !action.includes('save_publishers_changes') && !action.includes('cancel_publishers_changes')) {
+                if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
+                    e.preventDefault();
+                }
+            }
+        }
+    });
+
+    document.getElementById('cancelBtn')?.addEventListener('click', function(e) {
+        if (hasRealChanges()) {
+            if (!confirm('У вас есть несохраненные изменения. Вы уверены, что хотите покинуть страницу?')) {
+                e.preventDefault();
+            }
+        }
+    });
 </script>
 
 {% endblock %} {% endblock %}
