@@ -48,7 +48,7 @@ content %}
           >
             <div class="input-group">
               <span class="input-group-text custom-input-group"
-                ><i class="bi bi-person"></i
+                ><i class="bi bi-person main-text-color"></i
               ></span>
               <input
                 type="text"
@@ -168,17 +168,17 @@ content %}
               {% else %} Нет изменений для сохранения {% endif %}
             </span>
           </div>
-          <div class="d-flex gap-2">
+          <div class="d-flex gap-2 flex-wrap">
             <a
               href="{{ url_for('main.book_detail', book_id=book.id) }}"
-              class="btn btn-edit btn-lg d-flex align-items-center"
+              class="btn btn-edit btn-lg d-flex align-items-center action-btn"
               id="saveBtn"
             >
               <i class="bi bi-check-circle me-2"></i> Готово
             </a>
             <a
               href="{{ url_for('main.book_detail', book_id=book.id) }}"
-              class="btn btn-outline-light btn-lg d-flex align-items-center"
+              class="btn btn-outline-light btn-lg d-flex align-items-center action-btn"
               id="cancelChangesBtn"
             >
               <i class="bi bi-arrow-counterclockwise me-2"></i> Отмена
