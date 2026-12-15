@@ -7,8 +7,10 @@ content %}
       <div>
         <h2 class="main-text-color">
           <i class="bi bi-plus-circle"></i> Добавление агрегатора
+          <span class="badge bg-opacity-75 text-white fs-6"
+            >Все поля необязательны, кроме отмеченных </span
+          ><span class="text-danger">*</span>
         </h2>
-        <h5 class="text-white-50">Заполните информацию о сайте-агрегаторе</h5>
       </div>
       <a
         href="{{ url_for('aggregators.aggregator_list') }}"
