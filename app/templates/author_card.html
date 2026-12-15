@@ -125,15 +125,21 @@ content %}
                     <th>Книг:</th>
                     <td>{{ author.book_authors|length }}</td>
                   </tr>
-                  {% if author.comment %}
-                  <tr>
-                    <th>Комментарий:</th>
-                    <td class="comment-cell">{{ author.comment|safe }}</td>
-                  </tr>
-                  {% endif %}
                 </table>
               </div>
             </div>
+            {% if author.comment %}
+            <div class="mt-4">
+              <h5 class="fw-bold main-text-color">
+                <i class="bi bi-chat"></i> Комментарий:
+              </h5>
+              <div
+                class="p-3 rounded transparent-comment comment-cell text-white"
+              >
+                {{ author.comment|safe }}
+              </div>
+            </div>
+            {% endif %}
           </div>
 
           <!-- Вкладка 2: Книги автора -->
