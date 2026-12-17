@@ -2,7 +2,6 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ -->
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
     >
@@ -10,10 +9,9 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-translate"></i> Список переводчиков
         </h2>
-        <!-- Всего в БД (без фильтра) -->
-        <strong class="main-text-color">
-          Всего переводчиков: {{ total_interpreters }}
-        </strong>
+        <strong class="main-text-color"
+          >Всего переводчиков: {{ total_interpreters }}</strong
+        >
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
         <a
@@ -24,23 +22,14 @@ content %}
         </a>
         <a
           href="{{ url_for('interpreters.add_interpreter') }}"
-          class="btn btn-edit"
+          class="btn btn-edit d-flex align-items-center"
         >
           <i class="bi bi-plus-circle me-1"></i> Добавить переводчика
         </a>
       </div>
     </div>
 
-    <!-- 3. ПОИСК С БЕЛОЙ РАМКОЙ -->
-    <div
-      class="search-fields-container"
-      style="
-        border: 2px solid rgba(255, 255, 255, 0.5) !important;
-        border-radius: 8px;
-        padding: 1rem;
-        background: transparent;
-      "
-    >
+    <div class="search-fields-container">
       <div class="row g-3">
         <div class="col-md-10">
           <div class="input-group">
@@ -85,62 +74,20 @@ content %}
         </div>
       </div>
       <div class="mt-2">
-        <!-- Найдено с учётом поиска (pagination.total) -->
-        <span class="text-white-50 small" id="resultCount">
-          Найдено: {{ pagination.total }}
-        </span>
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
       </div>
     </div>
 
-    <!-- Контейнер для сетки переводчиков -->
-    <div id="interpreterGridContainer">
+    <div
+      id="interpreterGridContainer"
+      data-list-url="{{ url_for('interpreters.interpreter_list') }}"
+    >
       {% include 'partials/interpreter_grid.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
-
-    htmx.ajax("GET", '{{ url_for("interpreters.interpreter_list") }}', {
-      target: "#interpreterGridContainer",
-      values: { page: 1 },
-    });
-  }
-
-  // Обновление счётчика «Найдено» после HTMX-свопа.
-  // Источник истины — data-total на .pagination-container внутри
-  // partials/interpreter_grid.html (туда передаётся pagination.total).
-  document.body.addEventListener("htmx:afterSwap", function (evt) {
-    if (evt.detail.target.id !== "interpreterGridContainer") return;
-
-    const paginationEl = document.querySelector(
-      "#interpreterGridContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Fallback: если пагинации нет (одна страница) — считаем карточки
-    if (total === null || isNaN(total)) {
-      total = document.querySelectorAll(
-        "#interpreterGridContainer .card.h-100",
-      ).length;
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total}`;
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("searchInput");
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-
-    if (search) {
-      searchInput.value = search;
-    }
-  });
-</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

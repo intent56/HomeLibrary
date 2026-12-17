@@ -1,391 +1,94 @@
-<div class="row" id="publisherGrid">
-    {% for publisher in publishers %}
-    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-        <!-- КАРТОЧКА С БЕЛОЙ РАМКОЙ -->
-        <div class="card h-100 shadow-sm hover-lift border border-white border-opacity-50 transparent-card">
-            <div class="card-body text-center d-flex flex-column">
-                <div class="mb-3">
-                    <div class="bg-transparent d-inline-flex align-items-center justify-content-center" 
-                         style="width: 100px; height: 100px; border: 2px solid rgba(255,255,255,0.3);">
-                        <i class="bi bi-building display-1 main-text-color"></i>
-                    </div>
-                </div>
-                <!-- БЛОК С НАЗВАНИЕМ ИЗДАТЕЛЯ -->
-                <h5 class="card-title text-white" style="min-height: 3.6rem; display: flex; align-items: center; justify-content: center; word-break: break-word; line-height: 1.3;">
-                    {{ publisher.name }}
-                </h5>
-                <p class="card-text">
-                    <span class="badge custom-badge">
-                        <i class="bi bi-book"></i> Книг: {{ publisher.book_publishers|length }}
-                    </span>
-                </p>
-                {% if publisher.comment %}
-                    <p class="card-text text-white-50 small">
-                        <i class="bi bi-chat"></i> {{ publisher.comment|truncate(50) }}
-                    </p>
-                {% endif %}
-                {% if publisher.ref_publisher %}
-                    <p class="card-text small">
-                        <a href="{{ publisher.ref_publisher }}" target="_blank" class="text-light">
-                            <i class="bi bi-link-45deg"></i> Ссылка
-                        </a>
-                    </p>
-                {% endif %}
-            </div>
-            <div class="card-footer bg-transparent border-top-0 mt-auto">
-                <div class="d-flex justify-content-center gap-2">
-                    <a href="{{ url_for('publishers.publisher_card', 
-                                         publisher_id=publisher.id, 
-                                         return_page=pagination.page if pagination else 1,
-                                         return_search=search) }}" 
-                       class="btn btn-outline-light btn-sm" title="Просмотр карточки издателя">
-                        <i class="bi bi-eye main-text-color"></i>
-                    </a>
-                    <a href="{{ url_for('publishers.edit_publisher', 
-                                  publisher_id=publisher.id, 
-                                  return_page=pagination.page if pagination else 1,
-                                  return_search=search) }}" 
-                       class="btn btn-outline-light btn-sm" title="Редактировать издателя">
-                        <i class="bi bi-pencil main-text-color"></i>
-                    </a>
-                    <button type="button" class="btn btn-outline-light btn-sm" title="Удалить издателя"
-                            data-bs-toggle="modal" data-bs-target="#deletePublisherModal{{ publisher.id }}">
-                        <i class="bi bi-trash main-text-color"></i>
-                    </button>
-                </div>
-            </div>
+<div
+  class="row"
+  id="publisherGrid"
+  data-total="{{ pagination.total if pagination else publishers|length }}"
+>
+  {% for publisher in publishers %}
+  <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+    <div class="card h-100 shadow-sm hover-lift grid-card">
+      <div class="card-body text-center d-flex flex-column">
+        <div class="mb-3">
+          <div class="grid-avatar-placeholder">
+            <i class="bi bi-building display-1 main-text-color"></i>
+          </div>
         </div>
-    </div>
-
-    <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ (СТИЛЬ КАК В book_list.html) -->
-    <div class="modal fade" id="deletePublisherModal{{ publisher.id }}" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content bg-dark text-light border border-white border-opacity-50">
-                <div class="modal-header border-secondary">
-                    <h5 class="modal-title text-danger">
-                        <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-danger fw-bold">
-                        Вы уверены, что хотите удалить издателя <strong>"{{ publisher.name }}"</strong>?
-                    </p>
-                    {% if publisher.book_publishers %}
-                        <div class="alert alert-warning transparent-alert">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            Издатель привязан к {{ publisher.book_publishers|length }} книг(е/ам). Удаление может нарушить связи!
-                        </div>
-                    {% endif %}
-                    <p class="text-danger">Это действие необратимо!</p>
-                </div>
-                <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <form method="POST" action="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id) }}" style="display: inline;">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <input type="hidden" name="page" value="{{ pagination.page }}">
-                        <button type="submit" class="btn btn-danger">
-                            <i class="bi bi-trash"></i> Удалить
-                        </button>
-                    </form>
-                </div>
-            </div>
+        <h5 class="card-title">{{ publisher.name }}</h5>
+        <p class="card-text">
+          <span class="badge custom-badge">
+            <i class="bi bi-book"></i> Книг: {{ publisher.book_publishers|length
+            }}
+          </span>
+        </p>
+        {% if publisher.comment %}
+        <p class="card-text text-white-50 small">
+          <i class="bi bi-chat"></i> {{ publisher.comment|truncate(50) }}
+        </p>
+        {% endif %} {% if publisher.ref_publisher %}
+        <p class="card-text small">
+          <a
+            href="{{ publisher.ref_publisher }}"
+            target="_blank"
+            class="text-light"
+          >
+            <i class="bi bi-link-45deg"></i> Ссылка
+          </a>
+        </p>
+        {% endif %}
+      </div>
+      <div class="card-footer bg-transparent border-top-0 mt-auto">
+        <div class="d-flex justify-content-center gap-2">
+          <a
+            href="{{ url_for('publishers.publisher_card',
+                               publisher_id=publisher.id,
+                               return_page=pagination.page if pagination else 1,
+                               return_search=search) }}"
+            class="btn btn-outline-light btn-sm"
+            title="Просмотр карточки издателя"
+          >
+            <i class="bi bi-eye main-text-color"></i>
+          </a>
+          <a
+            href="{{ url_for('publishers.edit_publisher',
+                               publisher_id=publisher.id,
+                               return_page=pagination.page if pagination else 1,
+                               return_search=search) }}"
+            class="btn btn-outline-light btn-sm"
+            title="Редактировать издателя"
+          >
+            <i class="bi bi-pencil main-text-color"></i>
+          </a>
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm btn-delete-entity"
+            title="Удалить издателя"
+            data-entity-id="{{ publisher.id }}"
+            data-entity-name="{{ publisher.name }}"
+            data-entity-type="издателя"
+            data-related-count="{{ publisher.book_publishers|length }}"
+            data-delete-url="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id) }}"
+          >
+            <i class="bi bi-trash main-text-color"></i>
+          </button>
         </div>
+      </div>
     </div>
-    {% else %}
-    <div class="col-12">
-        <div class="text-center py-5">
-            <i class="bi bi-building display-1 text-white-50"></i>
-            <p class="text-white-50 mt-3">Издатели не найдены</p>
-            <a href="{{ url_for('publishers.add_publisher') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Добавить первого издателя
-            </a>
-        </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="text-center py-5">
+      <i class="bi bi-building display-1 text-white-50"></i>
+      <p class="text-white-50 mt-3">Издатели не найдены</p>
+      <a
+        href="{{ url_for('publishers.add_publisher') }}"
+        class="btn btn-primary"
+      >
+        <i class="bi bi-plus-circle"></i> Добавить первого издателя
+      </a>
     </div>
-    {% endfor %}
+  </div>
+  {% endfor %}
 </div>
 
-<!-- ПАГИНАЦИЯ -->
-{% if pagination and pagination.pages > 1 %}
-<div class="row">
-    <div class="col-12">
-        <div class="pagination-container mt-4" data-total="{{ pagination.total }}">
-            <nav aria-label="Навигация по страницам">
-                <ul class="pagination pagination-sm justify-content-center mb-0" id="transparentPagination">
-                    <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
-                        <a class="page-link" href="#"
-                           hx-get="{{ url_for('publishers.publisher_list') }}"
-                           hx-target="#publisherGridContainer"
-                           hx-indicator="#loadingIndicator"
-                           hx-push-url="true"
-                           hx-vals='{"page": 1, "search": "{{ search or '' }}"}'>
-                            <i class="bi bi-chevron-double-left"></i>
-                        </a>
-                    </li>
-                    <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
-                        <a class="page-link" href="#"
-                           hx-get="{{ url_for('publishers.publisher_list') }}"
-                           hx-target="#publisherGridContainer"
-                           hx-indicator="#loadingIndicator"
-                           hx-push-url="true"
-                           hx-vals='{"page": {{ pagination.prev_num }}, "search": "{{ search or '' }}"}'>
-                            <i class="bi bi-chevron-left"></i>
-                        </a>
-                    </li>
-
-                    {% set left = pagination.page - 2 %}
-                    {% set right = pagination.page + 2 %}
-                    {% if left < 1 %}{% set left = 1 %}{% endif %}
-                    {% if right > pagination.pages %}{% set right = pagination.pages %}{% endif %}
-
-                    {% if left > 1 %}
-                        <li class="page-item disabled"><span class="page-link">...</span></li>
-                    {% endif %}
-
-                    {% for p in range(left, right + 1) %}
-                        <li class="page-item {% if p == pagination.page %}active{% endif %}">
-                            <a class="page-link" href="#"
-                               hx-get="{{ url_for('publishers.publisher_list') }}"
-                               hx-target="#publisherGridContainer"
-                               hx-indicator="#loadingIndicator"
-                               hx-push-url="true"
-                               hx-vals='{"page": {{ p }}, "search": "{{ search or '' }}"}'>
-                                {{ p }}
-                            </a>
-                        </li>
-                    {% endfor %}
-
-                    {% if right < pagination.pages %}
-                        <li class="page-item disabled"><span class="page-link">...</span></li>
-                    {% endif %}
-
-                    <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
-                        <a class="page-link" href="#"
-                           hx-get="{{ url_for('publishers.publisher_list') }}"
-                           hx-target="#publisherGridContainer"
-                           hx-indicator="#loadingIndicator"
-                           hx-push-url="true"
-                           hx-vals='{"page": {{ pagination.next_num }}, "search": "{{ search or '' }}"}'>
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </li>
-                    <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
-                        <a class="page-link" href="#"
-                           hx-get="{{ url_for('publishers.publisher_list') }}"
-                           hx-target="#publisherGridContainer"
-                           hx-indicator="#loadingIndicator"
-                           hx-push-url="true"
-                           hx-vals='{"page": {{ pagination.pages }}, "search": "{{ search or '' }}"}'>
-                            <i class="bi bi-chevron-double-right"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="text-center text-white-50 small mt-2">
-                Показано: {{ pagination.items|length }} из {{ pagination.total }} записей
-                <span class="mx-2">|</span>
-                Страница {{ pagination.page }} из {{ pagination.pages }}
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
-
-<!-- СТИЛИ -->
-<style>
-/* 1. УБИРАЕМ ВСЕ ПОДЛОЖКИ ДО ФОНА */
-#publisherGrid,
-#publisherGrid * {
-    background: transparent !important;
-}
-
-/* ФОН ДЛЯ КАРТОЧЕК */
-#publisherGrid .transparent-card {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(5px);
-    transition: all 0.3s ease;
-    min-height: 380px;
-}
-
-#publisherGrid .transparent-card:hover {
-    background-color: rgba(0, 0, 0, 0.4) !important;
-    transform: translateY(-4px);
-}
-
-/* 2. БЕЛАЯ РАМКА ДЛЯ КАРТОЧЕК */
-#publisherGrid .card.border-white {
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-}
-
-/* 3. ПАГИНАЦИЯ */
-#publisherGrid .pagination-container {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(8px);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-#publisherGrid .pagination .page-link,
-#publisherGrid .pagination .page-link:focus,
-#publisherGrid .pagination .page-link:visited {
-    background-color: transparent !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    color: #ffffff !important;
-    transition: all 0.2s ease;
-}
-
-#publisherGrid .pagination .page-item:not(.active) .page-link:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-    color: #ffffff !important;
-}
-
-#publisherGrid .pagination .page-item.active .page-link,
-#publisherGrid .pagination .page-item.active .page-link:hover,
-#publisherGrid .pagination .page-item.active .page-link:focus {
-    background-color: var(--main-color) !important;
-    border-color: var(--main-color) !important;
-    color: #000000 !important;
-    box-shadow: none !important;
-}
-
-#publisherGrid .pagination .page-item.disabled .page-link,
-#publisherGrid .pagination .page-item.disabled .page-link:hover {
-    background-color: transparent !important;
-    border-color: rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.2) !important;
-    cursor: not-allowed;
-}
-
-/* 4. ТЕКСТ В ПАГИНАЦИИ */
-#publisherGrid .text-white-50 {
-    color: rgba(255, 255, 255, 0.7) !important;
-}
-
-/* 5. ЗАГОЛОВОК КАРТОЧКИ */
-#publisherGrid .card-title {
-    color: #ffffff !important;
-    min-height: 3.6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    word-break: break-word;
-    line-height: 1.3;
-    font-size: 1.1rem;
-    margin-bottom: 0.75rem;
-    padding: 0 0.25rem;
-}
-
-/* 6. БЕЙДЖ "КНИГ" */
-#publisherGrid .custom-badge {
-    background-color: var(--main-color) !important;
-    color: #000000 !important;
-    font-weight: 500;
-    padding: 0.5rem 1rem;
-}
-
-/* 7. КНОПКИ В КАРТОЧКАХ */
-#publisherGrid .btn-outline-light {
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-#publisherGrid .btn-outline-light:hover {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    border-color: #ffffff !important;
-    color: #ffffff !important;
-}
-
-/* Ссылки в карточках */
-#publisherGrid a.text-light {
-    color: rgba(255, 255, 255, 0.8) !important;
-}
-
-#publisherGrid a.text-light:hover {
-    color: #ffffff !important;
-}
-
-/* 8. МОДАЛЬНОЕ ОКНО — ЦВЕТА И ШРИФТЫ КАК В book_list.html */
-#publisherGrid .modal-content.bg-dark {
-    background-color: rgba(33, 37, 41, 0.95) !important;
-    backdrop-filter: blur(10px);
-}
-
-#publisherGrid .modal-content.border {
-    border-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-#publisherGrid .modal-header.border-secondary,
-#publisherGrid .modal-footer.border-secondary {
-    border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-#publisherGrid .modal-title.text-danger {
-    color: #dc3545 !important;
-}
-
-#publisherGrid .modal-body .text-danger {
-    color: #dc3545 !important;
-}
-
-#publisherGrid .modal-body .text-danger.fw-bold {
-    font-weight: 700 !important;
-}
-
-/* Прозрачный алерт в модальном окне */
-#publisherGrid .transparent-alert {
-    background: rgba(255, 193, 7, 0.15) !important;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 193, 7, 0.3) !important;
-    color: #ffffff !important;
-}
-
-#publisherGrid .transparent-alert i {
-    color: #ffc107 !important;
-}
-
-/* Кнопки в модальном окне */
-#publisherGrid .modal-footer .btn-secondary {
-    background-color: #6c757d !important;
-    border-color: #6c757d !important;
-    color: #ffffff !important;
-}
-
-#publisherGrid .modal-footer .btn-secondary:hover {
-    background-color: #5c636a !important;
-    border-color: #565e64 !important;
-}
-
-#publisherGrid .modal-footer .btn-danger {
-    background-color: #dc3545 !important;
-    border-color: #dc3545 !important;
-    color: #ffffff !important;
-}
-
-#publisherGrid .modal-footer .btn-danger:hover {
-    background-color: #bb2d3b !important;
-    border-color: #b02a37 !important;
-}
-
-/* 9. АДАПТИВНОСТЬ */
-@media (max-width: 768px) {
-    #publisherGrid .pagination-container {
-        flex-direction: column;
-        gap: 0.75rem;
-        align-items: center !important;
-    }
-}
-
-@media (max-width: 576px) {
-    #publisherGrid .transparent-card {
-        min-height: 340px;
-    }
-
-    #publisherGrid .card-title {
-        min-height: 3rem;
-        font-size: 1rem;
-    }
-}
-</style>
+{% set pagination_endpoint = 'publishers.publisher_list' %} {% set
+pagination_target = '#publisherGridContainer' %} {% include
+'partials/pagination.html' %} {% include 'partials/delete_modal.html' %}

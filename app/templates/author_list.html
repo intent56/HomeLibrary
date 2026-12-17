@@ -2,7 +2,6 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет для иконки, заголовка и счетчика -->
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
     >
@@ -10,10 +9,11 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-people"></i> Список авторов
         </h2>
-        <strong class="text-white">Всего авторов: {{ total_authors }}</strong>
+        <strong class="main-text-color"
+          >Всего авторов: {{ total_authors }}</strong
+        >
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
         <a
           href="{{ url_for('main.index') }}"
           class="btn btn-outline-light d-flex align-items-center"
@@ -29,17 +29,7 @@ content %}
       </div>
     </div>
 
-    <!-- 3. ПОИСК БЕЗ ПОДЛОЖКИ (УБРАНА КАРТОЧКА) -->
-    <!-- Блок поиска с белой рамкой (гарантированно) -->
-    <div
-      class="search-fields-container"
-      style="
-        border: 2px solid rgba(255, 255, 255, 0.5) !important;
-        border-radius: 8px;
-        padding: 1rem;
-        background: transparent;
-      "
-    >
+    <div class="search-fields-container">
       <div class="row g-3">
         <div class="col-md-10">
           <div class="input-group">
@@ -75,71 +65,29 @@ content %}
           </div>
         </div>
         <div class="col-md-2">
-          <button class="btn btn-outline-light" onclick="resetSearch()">
+          <button
+            class="btn btn-outline-light d-flex align-items-center"
+            onclick="resetSearch()"
+          >
             <i class="bi bi-arrow-counterclockwise"></i> Сброс
           </button>
         </div>
       </div>
       <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount">
-          Найдено: {{ pagination.total }}
-        </span>
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
       </div>
     </div>
 
-    <!-- Контейнер для сетки авторов -->
-    <div id="authorGridContainer">
+    <div
+      id="authorGridContainer"
+      data-list-url="{{ url_for('authors.author_list') }}"
+    >
       {% include 'partials/author_grid.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
-
-    htmx.ajax("GET", '{{ url_for("authors.author_list") }}', {
-      target: "#authorGridContainer",
-      values: { page: 1 },
-    });
-  }
-
-  // Обновление счетчика после HTMX
-  document.addEventListener("htmx:afterSwap", function (event) {
-    if (event.detail.target.id !== "authorGridContainer") return;
-
-    const paginationEl = document.querySelector(
-      "#authorGridContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Если пагинации нет — проверяем пустую строку или считаем строки
-    if (total === null || isNaN(total)) {
-      if (document.querySelector("#authorGridContainer #empty-row")) {
-        total = 0;
-      } else {
-        total = document.querySelectorAll(
-          "#authorGridContainer tbody tr:not(#empty-row)",
-        ).length;
-      }
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total}`;
-    }
-
-    updateFilterLabels();
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("searchInput");
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-
-    if (search) {
-      searchInput.value = search;
-    }
-  });
-</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

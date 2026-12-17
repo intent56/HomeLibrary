@@ -1,0 +1,86 @@
+{# Ожидает: pagination, pagination_endpoint, pagination_target, search #}
+{% if pagination and pagination.pages > 1 %}
+<div class="row">
+  <div class="col-12">
+    <div class="pagination-container mt-4" data-total="{{ pagination.total }}">
+      <nav aria-label="Навигация по страницам">
+        <ul class="pagination pagination-sm justify-content-center mb-0" id="transparentPagination">
+          <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
+            <a class="page-link" href="#"
+               hx-get="{{ url_for(pagination_endpoint) }}"
+               hx-target="{{ pagination_target }}"
+               hx-indicator="#loadingIndicator"
+               hx-push-url="true"
+               hx-vals='{"page": 1, "search": "{{ search or '' }}"}'>
+              <i class="bi bi-chevron-double-left"></i>
+            </a>
+          </li>
+          <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
+            <a class="page-link" href="#"
+               hx-get="{{ url_for(pagination_endpoint) }}"
+               hx-target="{{ pagination_target }}"
+               hx-indicator="#loadingIndicator"
+               hx-push-url="true"
+               hx-vals='{"page": {{ pagination.prev_num }}, "search": "{{ search or '' }}"}'>
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+
+          {% set left = pagination.page - 2 %}
+          {% set right = pagination.page + 2 %}
+          {% if left < 1 %}{% set left = 1 %}{% endif %}
+          {% if right > pagination.pages %}{% set right = pagination.pages %}{% endif %}
+
+          {% if left > 1 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+
+          {% for p in range(left, right + 1) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="#"
+                 hx-get="{{ url_for(pagination_endpoint) }}"
+                 hx-target="{{ pagination_target }}"
+                 hx-indicator="#loadingIndicator"
+                 hx-push-url="true"
+                 hx-vals='{"page": {{ p }}, "search": "{{ search or '' }}"}'>
+                {{ p }}
+              </a>
+            </li>
+          {% endfor %}
+
+          {% if right < pagination.pages %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% endif %}
+
+          <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
+            <a class="page-link" href="#"
+               hx-get="{{ url_for(pagination_endpoint) }}"
+               hx-target="{{ pagination_target }}"
+               hx-indicator="#loadingIndicator"
+               hx-push-url="true"
+               hx-vals='{"page": {{ pagination.next_num }}, "search": "{{ search or '' }}"}'>
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
+            <a class="page-link" href="#"
+               hx-get="{{ url_for(pagination_endpoint) }}"
+               hx-target="{{ pagination_target }}"
+               hx-indicator="#loadingIndicator"
+               hx-push-url="true"
+               hx-vals='{"page": {{ pagination.pages }}, "search": "{{ search or '' }}"}'>
+              <i class="bi bi-chevron-double-right"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="text-center text-white-50 small mt-2">
+        Показано: {{ pagination.items|length }} из {{ pagination.total }} записей
+        <span class="mx-2">|</span>
+        Страница {{ pagination.page }} из {{ pagination.pages }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}

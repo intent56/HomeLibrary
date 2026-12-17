@@ -1,0 +1,51 @@
+{# Универсальная модалка удаления. Заполняется из data-* кнопки
+.btn-delete-entity #}
+<div class="modal fade" id="deleteEntityModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div
+      class="modal-content bg-dark text-light border border-white border-opacity-50"
+    >
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title text-danger">
+          <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-danger fw-bold" id="deleteEntityModalMessage">
+          Вы уверены, что хотите удалить запись?
+        </p>
+        <div
+          id="deleteEntityWarning"
+          class="alert alert-warning transparent-alert"
+          style="display: none"
+        >
+          <i class="bi bi-exclamation-triangle"></i>
+          <span id="deleteEntityWarningText"></span>
+        </div>
+        <p class="text-danger">Это действие необратимо!</p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Отмена
+        </button>
+        <form method="POST" id="deleteEntityForm" action="">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input
+            type="hidden"
+            name="page"
+            id="deleteEntityPage"
+            value="{{ pagination.page if pagination else 1 }}"
+          />
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Удалить
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

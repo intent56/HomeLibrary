@@ -2,7 +2,6 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
     >
@@ -10,12 +9,11 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-building"></i> Список издателей
         </h2>
-        <strong class="main-text-color">
-          Всего издателей: {{ total_publishers }}
-        </strong>
+        <strong class="main-text-color"
+          >Всего издателей: {{ total_publishers }}</strong
+        >
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
         <a
           href="{{ url_for('main.index') }}"
           class="btn btn-outline-light d-flex align-items-center"
@@ -31,16 +29,7 @@ content %}
       </div>
     </div>
 
-    <!-- 3. ПОИСК БЕЗ ПОДЛОЖКИ С БЕЛОЙ РАМКОЙ -->
-    <div
-      class="search-fields-container"
-      style="
-        border: 2px solid rgba(255, 255, 255, 0.5) !important;
-        border-radius: 8px;
-        padding: 1rem;
-        background: transparent;
-      "
-    >
+    <div class="search-fields-container">
       <div class="row g-3">
         <div class="col-md-10">
           <div class="input-group">
@@ -85,61 +74,20 @@ content %}
         </div>
       </div>
       <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount">
-          Найдено: {{ pagination.total }}
-        </span>
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
       </div>
     </div>
 
-    <!-- Контейнер для сетки издателей -->
-    <div id="publisherGridContainer">
+    <div
+      id="publisherGridContainer"
+      data-list-url="{{ url_for('publishers.publisher_list') }}"
+    >
       {% include 'partials/publisher_grid.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
-
-    htmx.ajax("GET", '{{ url_for("publishers.publisher_list") }}', {
-      target: "#publisherGridContainer",
-      values: { page: 1 },
-    });
-  }
-
-  // Обновление счётчика «Найдено» после HTMX-свопа.
-  // Источник истины — data-total на .pagination-container внутри
-  // partials/publisher_grid.html (туда передаётся pagination.total).
-  document.body.addEventListener("htmx:afterSwap", function (evt) {
-    if (evt.detail.target.id !== "publisherGridContainer") return;
-
-    const paginationEl = document.querySelector(
-      "#publisherGridContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Fallback: если пагинации нет (одна страница) — считаем карточки
-    if (total === null || isNaN(total)) {
-      total = document.querySelectorAll(
-        "#publisherGridContainer .card.h-100",
-      ).length;
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total}`;
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("searchInput");
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-
-    if (search) {
-      searchInput.value = search;
-    }
-  });
-</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}
