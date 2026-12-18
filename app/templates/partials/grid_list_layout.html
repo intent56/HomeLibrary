@@ -1,0 +1,98 @@
+{# ============================================================ Общий фрагмент
+layout для списков. Включается внутрь {% block content %} шаблона-наследника
+base.html. Ожидает переменные, заданные через {% set %} в вызывающем шаблоне:
+grid_id, list_endpoint, add_endpoint, title, title_icon, total_label,
+total_value, add_label, search_placeholder, grid_partial, [stats_block],
+[is_table] ============================================================ #}
+<div class="row">
+  <div class="col-12">
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
+    >
+      <div class="text-center text-md-start mb-3 mb-md-0">
+        <h2 class="main-text-color">
+          <i class="bi {{ title_icon }}"></i> {{ title }}
+        </h2>
+        <strong class="main-text-color"
+          >{{ total_label }}: {{ total_value }}</strong
+        >
+      </div>
+      <div class="d-flex gap-2 flex-wrap justify-content-center">
+        <a
+          href="{{ url_for('main.index') }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-house me-1"></i> На главную
+        </a>
+        <a
+          href="{{ url_for(add_endpoint) }}"
+          class="btn btn-edit d-flex align-items-center"
+        >
+          <i class="bi bi-plus-circle me-1"></i> {{ add_label }}
+        </a>
+      </div>
+    </div>
+
+    {% if stats_partial %} {% include stats_partial %} {% endif %}
+
+    <div class="search-fields-container">
+      <div class="row g-3">
+        <div class="col-md-10">
+          <div class="input-group">
+            <span
+              class="input-group-text bg-transparent main-text-color border-light"
+            >
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control bg-transparent main-text-color border-light"
+              id="searchInput"
+              name="search"
+              placeholder="{{ search_placeholder }}"
+              value="{{ search or '' }}"
+              hx-get="{{ url_for(list_endpoint) }}"
+              hx-trigger="keyup changed delay:300ms"
+              hx-target="#{{ grid_id }}"
+              hx-indicator="#loadingIndicator"
+              hx-push-url="true"
+              hx-vals='{"page": 1}'
+            />
+            <span
+              class="input-group-text bg-transparent border-light"
+              id="loadingIndicator"
+              style="display: none"
+            >
+              <span
+                class="spinner-border spinner-border-sm main-text-color"
+                role="status"
+              ></span>
+            </span>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button
+            class="btn btn-outline-light d-flex align-items-center"
+            onclick="resetSearch()"
+          >
+            <i class="bi bi-arrow-counterclockwise"></i> Сброс
+          </button>
+        </div>
+      </div>
+      <div class="mt-2">
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
+      </div>
+    </div>
+
+    <div
+      id="{{ grid_id }}"
+      class="w-100 {% if is_table %}table-container{% endif %}"
+      data-list-url="{{ url_for(list_endpoint) }}"
+      data-total="{{ pagination.total }}"
+    >
+      {% include grid_partial %}
+    </div>
+  </div>
+</div>

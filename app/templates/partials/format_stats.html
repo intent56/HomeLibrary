@@ -1,0 +1,32 @@
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div
+      class="card transparent-card-stat border border-white border-opacity-50"
+    >
+      <div class="card-body text-center">
+        <h6 class="card-title text-white-50">Всего форматов</h6>
+        <h2 class="main-text-color mb-0">{{ total_formats }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div
+      class="card transparent-card-stat border border-white border-opacity-50"
+    >
+      <div class="card-body text-center">
+        <h6 class="card-title text-white-50">Книг с форматами</h6>
+        <h2 class="main-text-color mb-0">{{ total_books_with_formats }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div
+      class="card transparent-card-stat border border-white border-opacity-50"
+    >
+      <div class="card-body text-center">
+        <h6 class="card-title text-white-50">На странице</h6>
+        <h2 class="main-text-color mb-0">{{ formats|length }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
