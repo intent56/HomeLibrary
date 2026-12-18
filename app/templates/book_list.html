@@ -2,31 +2,38 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ИЗМЕНЕННЫЙ ЗАГОЛОВОК: белый цвет для заголовка и счетчика -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
+    >
+      <div class="text-center text-md-start mb-3 mb-md-0">
         <h2 class="main-text-color"><i class="bi bi-book"></i> Список книг</h2>
-        <strong class="text-white">Всего книг: {{ total_books }}</strong>
+        <strong class="main-text-color">Всего книг: {{ total_books }}</strong>
       </div>
-      <div class="d-flex gap-2">
-        <a href="{{ url_for('main.index') }}" class="btn btn-outline-light">
-          <i class="bi bi-house"></i> На главную
+      <div class="d-flex gap-2 flex-wrap justify-content-center">
+        <a
+          href="{{ url_for('main.index') }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-house me-1"></i> На главную
         </a>
-        <a href="{{ url_for('main.add_book') }}" class="btn btn-edit">
-          <i class="bi bi-plus-circle"></i> Добавить книгу
+        <a
+          href="{{ url_for('main.add_book') }}"
+          class="btn btn-edit d-flex align-items-center"
+        >
+          <i class="bi bi-plus-circle me-1"></i> Добавить книгу
         </a>
       </div>
     </div>
 
-    <!-- 2. ПОЛЯ ПОИСКА -->
     <div class="search-fields-container">
       <div class="row g-2">
         <div class="col-md-3">
           <div class="input-group">
             <span
               class="input-group-text bg-transparent main-text-color border-light"
-              ><i class="bi bi-book"></i
-            ></span>
+            >
+              <i class="bi bi-book"></i>
+            </span>
             <input
               type="text"
               class="form-control bg-transparent main-text-color border-light"
@@ -47,8 +54,9 @@ content %}
           <div class="input-group">
             <span
               class="input-group-text bg-transparent main-text-color border-light"
-              ><i class="bi bi-person"></i
-            ></span>
+            >
+              <i class="bi bi-person"></i>
+            </span>
             <input
               type="text"
               class="form-control bg-transparent main-text-color border-light"
@@ -69,8 +77,9 @@ content %}
           <div class="input-group">
             <span
               class="input-group-text bg-transparent main-text-color border-light"
-              ><i class="bi bi-translate"></i
-            ></span>
+            >
+              <i class="bi bi-translate"></i>
+            </span>
             <input
               type="text"
               class="form-control bg-transparent main-text-color border-light"
@@ -91,8 +100,9 @@ content %}
           <div class="input-group">
             <span
               class="input-group-text bg-transparent main-text-color border-light"
-              ><i class="bi bi-tag"></i
-            ></span>
+            >
+              <i class="bi bi-tag"></i>
+            </span>
             <input
               type="text"
               class="form-control bg-transparent main-text-color border-light"
@@ -120,297 +130,31 @@ content %}
           </div>
         </div>
         <div class="col-md-3">
-          <button class="btn btn btn-outline-secondary" onclick="resetSearch()">
+          <button
+            class="btn btn-outline-light d-flex align-items-center"
+            onclick="resetSearch()"
+          >
             <i class="bi bi-arrow-counterclockwise"></i> Сброс
           </button>
         </div>
       </div>
       <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount">
-          Найдено книг: {{ pagination.total }}
-        </span>
-        {% if search %}
-        <span class="text-white-50 small ms-3">
-          <i class="bi bi-filter"></i> По названию: "{{ search }}"
-        </span>
-        {% endif %} {% if author_search %}
-        <span class="text-white-50 small ms-3">
-          <i class="bi bi-filter"></i> По автору: "{{ author_search }}"
-        </span>
-        {% endif %} {% if interpreter_search %}
-        <span class="text-white-50 small ms-3">
-          <i class="bi bi-filter"></i> По переводчику: "{{ interpreter_search
-          }}"
-        </span>
-        {% endif %} {% if genre_search %}
-        <span class="text-white-50 small ms-3">
-          <i class="bi bi-filter"></i> По жанру: "{{ genre_search }}"
-        </span>
-        {% endif %}
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено книг: {{ pagination.total }}</span
+        >
       </div>
     </div>
 
-    <!-- Контейнер для таблицы книг -->
-    <div id="bookTableContainer">{% include 'partials/book_table.html' %}</div>
-  </div>
-</div>
-
-<!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ КНИГИ -->
-<div class="modal fade" id="deleteBookModal" tabindex="-1">
-  <div class="modal-dialog">
     <div
-      class="modal-content bg-dark text-light border border-white border-opacity-50"
+      id="bookTableContainer"
+      class="w-100 table-container"
+      data-list-url="{{ url_for('main.book_list') }}"
+      data-total="{{ pagination.total }}"
     >
-      <div class="modal-header border-secondary">
-        <h5 class="modal-title text-danger">
-          <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          id="closeModalBtn"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <p class="text-danger fw-bold" id="deleteModalMessage">
-          Вы уверены, что хотите удалить книгу?
-        </p>
-        <p class="text-danger">Это действие необратимо!</p>
-      </div>
-      <div class="modal-footer border-secondary">
-        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">
-          Отмена
-        </button>
-        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
-          <i class="bi bi-trash"></i> Удалить
-        </button>
-      </div>
+      {% include 'partials/book_table.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
-    document.getElementById("authorSearchInput").value = "";
-    document.getElementById("interpreterSearchInput").value = "";
-    document.getElementById("genreSearchInput").value = "";
-
-    htmx.ajax("GET", '{{ url_for("main.book_list") }}', {
-      target: "#bookTableContainer",
-      values: { page: 1 },
-    });
-  }
-
-  // Переменная для хранения ID удаляемой книги
-  let deleteBookId = null;
-
-  // Функция для закрытия модального окна
-  function closeModal() {
-    const modalElement = document.getElementById("deleteBookModal");
-    if (modalElement) {
-      const modal = bootstrap.Modal.getInstance(modalElement);
-      if (modal) {
-        modal.hide();
-      } else {
-        const newModal = new bootstrap.Modal(modalElement);
-        newModal.hide();
-      }
-    }
-  }
-
-  // Функция для открытия модального окна
-  function openDeleteModal(bookId, bookName) {
-    deleteBookId = bookId;
-    document.getElementById("deleteModalMessage").innerHTML =
-      `Вы уверены, что хотите удалить книгу <strong>"${bookName}"</strong>?`;
-
-    const modalElement = document.getElementById("deleteBookModal");
-    let modal = bootstrap.Modal.getInstance(modalElement);
-    if (!modal) {
-      modal = new bootstrap.Modal(modalElement);
-    }
-    modal.show();
-  }
-
-  // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
-  document.addEventListener("DOMContentLoaded", function () {
-    // Восстанавливаем значения поиска из URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-    const authorSearch = urlParams.get("author_search");
-    const interpreterSearch = urlParams.get("interpreter_search");
-    const genreSearch = urlParams.get("genre_search");
-
-    if (search) document.getElementById("searchInput").value = search;
-    if (authorSearch)
-      document.getElementById("authorSearchInput").value = authorSearch;
-    if (interpreterSearch)
-      document.getElementById("interpreterSearchInput").value =
-        interpreterSearch;
-    if (genreSearch)
-      document.getElementById("genreSearchInput").value = genreSearch;
-
-    // Обработчики для модального окна
-    document
-      .getElementById("cancelDeleteBtn")
-      .addEventListener("click", closeModal);
-    document
-      .getElementById("closeModalBtn")
-      .addEventListener("click", closeModal);
-    document
-      .getElementById("confirmDeleteBtn")
-      .addEventListener("click", function () {
-        if (!deleteBookId) return;
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const page = urlParams.get("page") || 1;
-        const search = urlParams.get("search") || "";
-        const author_search = urlParams.get("author_search") || "";
-        const interpreter_search = urlParams.get("interpreter_search") || "";
-        const genre_search = urlParams.get("genre_search") || "";
-
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = `/book/${deleteBookId}/delete`;
-
-        const params = {
-          page,
-          search,
-          author_search,
-          interpreter_search,
-          genre_search,
-        };
-        for (const [key, value] of Object.entries(params)) {
-          const input = document.createElement("input");
-          input.type = "hidden";
-          input.name = key;
-          input.value = value;
-          form.appendChild(input);
-        }
-
-        const csrfInput = document.createElement("input");
-        csrfInput.type = "hidden";
-        csrfInput.name = "csrf_token";
-        csrfInput.value = "{{ csrf_token() }}";
-        form.appendChild(csrfInput);
-
-        document.body.appendChild(form);
-        form.submit();
-        closeModal();
-      });
-
-    // ДЕЛЕГИРОВАНИЕ СОБЫТИЙ: обработчик для всех кнопок удаления
-    document.body.addEventListener("click", function (e) {
-      const deleteBtn = e.target.closest(".btn-delete-book");
-      if (deleteBtn) {
-        e.preventDefault();
-        const bookId = deleteBtn.dataset.bookId;
-        const bookName = deleteBtn.dataset.bookName;
-        if (bookId && bookName) {
-          openDeleteModal(bookId, bookName);
-        }
-      }
-    });
-  });
-
-  // Обработка Enter в полях поиска
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      const activeElement = document.activeElement;
-      if (
-        activeElement.id === "searchInput" ||
-        activeElement.id === "authorSearchInput" ||
-        activeElement.id === "interpreterSearchInput" ||
-        activeElement.id === "genreSearchInput"
-      ) {
-        e.preventDefault();
-        htmx.trigger(activeElement, "keyup");
-      }
-    }
-  });
-
-  // Обновление счётчика «Найдено» и меток фильтров после HTMX-свопа.
-  // Источник истины — data-total на .pagination-container внутри
-  // partials/book_table.html (туда передаётся pagination.total).
-  document.body.addEventListener("htmx:afterSwap", function (event) {
-    if (event.detail.target.id !== "bookTableContainer") return;
-
-    const paginationEl = document.querySelector(
-      "#bookTableContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Fallback: если пагинации нет (одна страница) — считаем строки
-    if (total === null || isNaN(total)) {
-      if (document.querySelector("#bookTableContainer #empty-row")) {
-        total = 0;
-      } else {
-        total = document.querySelectorAll(
-          "#bookTableContainer tbody tr:not(#empty-row)",
-        ).length;
-      }
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total} книг`;
-    }
-
-    updateFilterLabels();
-  });
-
-  // Обновление меток активных фильтров под строкой поиска.
-  // Использует текущие значения полей ввода и актуальный URL.
-  function updateFilterLabels() {
-    const params = new URLSearchParams(window.location.search);
-
-    const labels = [
-      {
-        key: "search",
-        icon: "bi-book",
-        label: "По названию",
-        elId: "searchInput",
-      },
-      {
-        key: "author_search",
-        icon: "bi-person",
-        label: "По автору",
-        elId: "authorSearchInput",
-      },
-      {
-        key: "interpreter_search",
-        icon: "bi-translate",
-        label: "По переводчику",
-        elId: "interpreterSearchInput",
-      },
-      {
-        key: "genre_search",
-        icon: "bi-tag",
-        label: "По жанру",
-        elId: "genreSearchInput",
-      },
-    ];
-
-    // Удаляем старые метки (все, что идут после #resultCount в его контейнере)
-    const container = document.getElementById("resultCount")?.parentElement;
-    if (!container) return;
-
-    container.querySelectorAll(".filter-label").forEach((el) => el.remove());
-
-    labels.forEach(({ key, icon, label, elId }) => {
-      // Приоритет — значение из URL (актуально после hx-push-url),
-      // fallback — значение из поля ввода
-      const value =
-        params.get(key) || document.getElementById(elId)?.value || "";
-      if (!value) return;
-
-      const span = document.createElement("span");
-      span.className = "text-white-50 small ms-3 filter-label";
-      span.innerHTML = `<i class="bi ${icon}"></i> ${label}: "${value}"`;
-      container.appendChild(span);
-    });
-  }
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

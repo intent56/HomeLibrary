@@ -1854,3 +1854,179 @@ a.text-light:hover {
 .table-container .transparent-table tbody td {
   color: #ffffff !important;
 }
+
+/* ===== 19. Табличные контейнеры (format/aggregator/source/book) ===== */
+.bg-page1 .table-container .table,
+.bg-page1 .table-container .table > :not(caption) > * > *,
+.table-container .table,
+.table-container .table > :not(caption) > * > * {
+  background-color: transparent !important;
+}
+
+.table-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.table-container .table-responsive {
+  width: 100% !important;
+  overflow-x: auto;
+}
+
+.table-container .table {
+  width: 100% !important;
+  min-width: 650px;
+}
+
+.table-container .transparent-table thead th {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  color: var(--main-color) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.table-container .transparent-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  transition: background-color 0.2s ease;
+}
+
+.table-container .transparent-table tbody tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.table-container .transparent-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.table-container .transparent-table tbody td {
+  color: #ffffff !important;
+}
+
+/* Футер прозрачной карточки */
+.transparent-card-footer {
+  background: transparent !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 0.75rem 1rem;
+}
+
+/* Код в таблицах */
+.code-highlight {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Ссылки-бейджи в book_table */
+.book-entity-link {
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* text-light-50 (используется в book_table) */
+.text-light-50 {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Пагинация для bookTableContainer (в разделе 13 его не было) */
+#bookTableContainer .pagination .page-link,
+#bookTableContainer .pagination .page-link:focus,
+#bookTableContainer .pagination .page-link:visited {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+}
+
+#bookTableContainer .pagination .page-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+
+#bookTableContainer .pagination .page-item.active .page-link,
+#bookTableContainer .pagination .page-item.active .page-link:hover,
+#bookTableContainer .pagination .page-item.active .page-link:focus {
+  background-color: var(--main-color) !important;
+  border-color: var(--main-color) !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+#bookTableContainer .pagination .page-item.disabled .page-link,
+#bookTableContainer .pagination .page-item.disabled .page-link:hover {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+
+#bookTableContainer .pagination-container {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ===== Бейджи статуса и чек-боксы (source/aggregator) ===== */
+.status-badge {
+  background-color: transparent !important;
+  color: var(--main-color) !important;
+  border: 1px solid var(--main-color) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.status-badge i {
+  color: var(--main-color) !important;
+}
+
+/* Чек-бокс «включено» — золотая галочка на прозрачном */
+.check-badge {
+  background-color: transparent !important;
+  color: var(--main-color) !important;
+  border: 1px solid var(--main-color) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.check-badge i {
+  color: var(--main-color) !important;
+}
+
+/* Чек-бокс «выключено» — приглушённый, но тоже без цветной подложки */
+.check-badge-off {
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.check-badge-off i {
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Ссылки-бейджи в book_table — чёрный текст на золотом фоне */
+.book-entity-link {
+  background-color: var(--main-color) !important;
+  color: #000000 !important;
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  display: block;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.book-entity-link:hover {
+  background-color: #ffd633 !important;
+  color: #000000 !important;
+  transform: translateX(3px);
+}
+
+.book-entity-link i {
+  color: #000000 !important;
+}

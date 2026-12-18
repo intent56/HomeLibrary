@@ -1,3 +1,4 @@
+<!-- partials/source_table.html -->
 <div class="card shadow-sm transparent-card">
   <div class="card-body p-0">
     <div class="table-responsive">
@@ -18,49 +19,45 @@
           {% for source in sources %}
           <tr id="source-row-{{ source.id }}">
             <td class="text-white"><strong>{{ source.name }}</strong></td>
-            <td class="text-white">
-              <code class="text-white-50">{{ source.code }}</code>
+            <td>
+              <code class="text-white code-highlight">{{ source.code }}</code>
             </td>
             <td id="source-status-{{ source.id }}">
               {% if source.is_active %}
-              <span class="badge bg-success bg-opacity-75 text-white"
-                >Активен</span
-              >
+              <span class="badge status-badge">Активен</span>
               {% else %}
-              <span class="badge bg-danger bg-opacity-75 text-white"
-                >Неактивен</span
-              >
+              <span class="badge status-badge">Неактивен</span>
               {% endif %}
             </td>
             <td>
               {% if source.chk_books %}
-              <span class="badge bg-primary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-check-circle"></i
               ></span>
               {% else %}
-              <span class="badge bg-secondary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-x-circle"></i
               ></span>
               {% endif %}
             </td>
             <td>
               {% if source.chk_authors %}
-              <span class="badge bg-primary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-check-circle"></i
               ></span>
               {% else %}
-              <span class="badge bg-secondary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-x-circle"></i
               ></span>
               {% endif %}
             </td>
             <td>
               {% if source.chk_interpreters %}
-              <span class="badge bg-primary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-check-circle"></i
               ></span>
               {% else %}
-              <span class="badge bg-secondary bg-opacity-75 text-white"
+              <span class="badge chk-badge"
                 ><i class="bi bi-x-circle"></i
               ></span>
               {% endif %}
@@ -100,9 +97,14 @@
                 </button>
                 <button
                   type="button"
-                  class="btn btn-outline-light btn-delete d-flex align-items-center justify-content-center action-btn"
-                  data-source-id="{{ source.id }}"
-                  data-source-name="{{ source.name }}"
+                  class="btn btn-outline-light btn-delete-entity d-flex align-items-center justify-content-center action-btn"
+                  title="Удалить"
+                  data-entity-id="{{ source.id }}"
+                  data-entity-name="{{ source.name }}"
+                  data-entity-type="источник"
+                  data-related-count="0"
+                  data-deletable="true"
+                  data-delete-url="{{ url_for('sources.delete_source', source_id=source.id) }}"
                 >
                   <i class="bi bi-trash main-text-color"></i>
                 </button>
@@ -110,7 +112,7 @@
             </td>
           </tr>
           {% else %}
-          <tr id="empty-row">
+          <tr class="empty-row">
             <td colspan="8" class="text-center text-white-50 py-4">
               <i class="bi bi-database display-4 text-white-50 d-block"></i>
               <p class="text-white-50 mt-2">Источники не найдены</p>
@@ -128,453 +130,16 @@
     </div>
   </div>
 
-  <!-- ПАГИНАЦИЯ -->
-  {% if pagination and pagination.pages > 1 %}
-  <div class="card-footer transparent-card-footer">
-    <div class="pagination-container mt-2">
-      <nav aria-label="Навигация по страницам">
-        <ul class="pagination pagination-sm justify-content-center mb-0" id="transparentPagination">
-          <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
-            <a class="page-link" href="#"
-               hx-get="{{ url_for('sources.source_list') }}"
-               hx-target="#sourceTable"
-               hx-indicator="#loadingIndicator"
-               hx-push-url="true"
-               hx-vals='{"page": 1, "search": "{{ search or '' }}"}'>
-              <i class="bi bi-chevron-double-left"></i>
-            </a>
-          </li>
-          <li class="page-item {% if pagination.page == 1 %}disabled{% endif %}">
-            <a class="page-link" href="#"
-               hx-get="{{ url_for('sources.source_list') }}"
-               hx-target="#sourceTable"
-               hx-indicator="#loadingIndicator"
-               hx-push-url="true"
-               hx-vals='{"page": {{ pagination.prev_num }}, "search": "{{ search or '' }}"}'>
-              <i class="bi bi-chevron-left"></i>
-            </a>
-          </li>
+  {% set pagination_endpoint = 'sources.source_list' %} {% set pagination_target
+  = '#sourceTableContainer' %} {% include 'partials/pagination.html' %}
 
-          {% set left = pagination.page - 2 %}
-          {% set right = pagination.page + 2 %}
-          {% if left < 1 %}{% set left = 1 %}{% endif %}
-          {% if right > pagination.pages %}{% set right = pagination.pages %}{% endif %}
-
-          {% if left > 1 %}
-            <li class="page-item disabled"><span class="page-link">...</span></li>
-          {% endif %}
-
-          {% for p in range(left, right + 1) %}
-            <li class="page-item {% if p == pagination.page %}active{% endif %}">
-              <a class="page-link" href="#"
-                 hx-get="{{ url_for('sources.source_list') }}"
-                 hx-target="#sourceTable"
-                 hx-indicator="#loadingIndicator"
-                 hx-push-url="true"
-                 hx-vals='{"page": {{ p }}, "search": "{{ search or '' }}"}'>
-                {{ p }}
-              </a>
-            </li>
-          {% endfor %}
-
-          {% if right < pagination.pages %}
-            <li class="page-item disabled"><span class="page-link">...</span></li>
-          {% endif %}
-
-          <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
-            <a class="page-link" href="#"
-               hx-get="{{ url_for('sources.source_list') }}"
-               hx-target="#sourceTable"
-               hx-indicator="#loadingIndicator"
-               hx-push-url="true"
-               hx-vals='{"page": {{ pagination.next_num }}, "search": "{{ search or '' }}"}'>
-              <i class="bi bi-chevron-right"></i>
-            </a>
-          </li>
-          <li class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}">
-            <a class="page-link" href="#"
-               hx-get="{{ url_for('sources.source_list') }}"
-               hx-target="#sourceTable"
-               hx-indicator="#loadingIndicator"
-               hx-push-url="true"
-               hx-vals='{"page": {{ pagination.pages }}, "search": "{{ search or '' }}"}'>
-              <i class="bi bi-chevron-double-right"></i>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="text-center text-white-50 small mt-2">
-        Показано: {{ pagination.items|length }} из {{ pagination.total }} записей
-        <span class="mx-2">|</span>
-        Страница {{ pagination.page }} из {{ pagination.pages }}
-      </div>
-    </div>
-  </div>
-  {% else %}
-  <!-- Если пагинация не нужна, показываем простой футер -->
   <div class="card-footer transparent-card-footer">
     <div class="d-flex justify-content-between align-items-center">
       <div class="text-white-50 small">
-        <i class="bi bi-info-circle"></i> Всего источников: {{ sources|length }}
-      </div>
-    </div>
-  </div>
-  {% endif %}
-</div>
-
-<!-- ЕДИНОЕ МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ -->
-<div class="modal fade" id="deleteSourceModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div
-      class="modal-content bg-dark text-light border border-white border-opacity-50"
-    >
-      <div class="modal-header border-secondary">
-        <h5 class="modal-title text-danger">
-          <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          id="closeModalBtn"
-        ></button>
-      </div>
-      <div class="modal-body">
-        <p class="text-danger fw-bold" id="deleteModalMessage">
-          Вы уверены, что хотите удалить источник?
-        </p>
-        <p class="text-danger">Это действие необратимо!</p>
-      </div>
-      <div class="modal-footer border-secondary">
-        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">
-          Отмена
-        </button>
-        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
-          <i class="bi bi-trash"></i> Удалить
-        </button>
+        <i class="bi bi-info-circle"></i> Всего источников: {{ total_sources }}
       </div>
     </div>
   </div>
 </div>
 
-<!-- СТИЛИ -->
-<style>
-  /* 1. ПОЛНОСТЬЮ УБИРАЕМ ВСЕ ФОНЫ */
-  .transparent-card,
-  .transparent-card *,
-  .transparent-card .card-body,
-  .transparent-card .table-responsive,
-  .transparent-card .table,
-  .transparent-card thead,
-  .transparent-card tbody,
-  .transparent-card tr,
-  .transparent-card td,
-  .transparent-card th {
-    background: transparent !important;
-    background-color: transparent !important;
-  }
-
-  /* 2. КАРТОЧКА - ТОЛЬКО РАМКА */
-  .transparent-card {
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: none !important;
-  }
-
-  /* 3. ФУТЕР КАРТОЧКИ */
-  .transparent-card-footer {
-    background: transparent !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    padding: 0.75rem 1rem;
-  }
-
-  /* 4. ЗАГОЛОВКИ ТАБЛИЦЫ - ПОЛУПРОЗРАЧНЫЙ ФОН ДЛЯ ЧИТАЕМОСТИ */
-  .transparent-table thead th {
-    background-color: rgba(0, 0, 0, 0.5) !important;
-    color: var(--main-color) !important;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
-  }
-
-  /* 5. СТРОКИ ТАБЛИЦЫ - ЕЛЕ ЗАМЕТНЫЙ ФОН ДЛЯ РАЗДЕЛЕНИЯ */
-  .transparent-table tbody tr {
-    background-color: rgba(255, 255, 255, 0.04) !important;
-  }
-
-  .transparent-table tbody tr:nth-of-type(odd) {
-    background-color: rgba(255, 255, 255, 0.02) !important;
-  }
-
-  .transparent-table tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-  }
-
-  /* 6. ВСЕ ТЕКСТЫ БЕЛЫМ ЦВЕТОМ */
-  .transparent-table tbody td {
-    color: #ffffff !important;
-  }
-
-  .text-white {
-    color: #ffffff !important;
-  }
-
-  .text-white-50 {
-    color: rgba(255, 255, 255, 0.7) !important;
-  }
-
-/* 7. СТИЛИ ДЛЯ КНОПОК В ТАБЛИЦЕ */
-.table .btn-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-/* Убираем двойные границы и скругления Bootstrap-группы, чтобы кнопки были самостоятельными */
-.table .btn-group > .btn {
-  border-radius: 6px !important;
-  margin: 0 !important;
-}
-
-/* Одинаковый размер всех кнопок действий */
-.table .action-btn {
-  width: 36px;
-  height: 36px;
-  padding: 0 !important;
-  min-width: 36px;
-  min-height: 36px;
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.table .action-btn i {
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-/* Спиннер внутри кнопки не должен ломать размер */
-.table .action-btn .spinner-border-sm {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.table .btn-outline-light {
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-.table .btn-outline-light:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  border-color: #ffffff !important;
-  color: #ffffff !important;
-}
-  /* 8. СТИЛИ ДЛЯ ПАГИНАЦИИ */
-  #sourceTable .pagination-container {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(8px);
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  #sourceTable #transparentPagination .page-link,
-  #sourceTable #transparentPagination .page-link:focus,
-  #sourceTable #transparentPagination .page-link:visited {
-    background-color: transparent !important;
-    background: transparent !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    color: #ffffff !important;
-    transition: all 0.3s ease;
-  }
-
-  #sourceTable #transparentPagination .page-item:not(.active) .page-link:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.3) !important;
-    color: #ffffff !important;
-  }
-
-  /* АКТИВНАЯ СТРАНИЦА - ЗОЛОТОЙ ФОН, ЧЕРНЫЙ ТЕКСТ */
-  #sourceTable #transparentPagination .page-item.active .page-link,
-  #sourceTable #transparentPagination .page-item.active .page-link:hover,
-  #sourceTable #transparentPagination .page-item.active .page-link:focus {
-    background-color: var(--main-color) !important;
-    border-color: var(--main-color) !important;
-    color: #000000 !important;
-    box-shadow: none !important;
-  }
-
-  #sourceTable #transparentPagination .page-item.disabled .page-link,
-  #sourceTable #transparentPagination .page-item.disabled .page-link:hover {
-    background-color: transparent !important;
-    border-color: rgba(255, 255, 255, 0.05) !important;
-    color: rgba(255, 255, 255, 0.2) !important;
-  }
-
-  /* 9. СТИЛИ ДЛЯ БЕЙДЖЕЙ */
-  .badge {
-    font-weight: 500;
-    padding: 0.35rem 0.65rem;
-  }
-
-  .bg-opacity-75 {
-    --bs-bg-opacity: 0.75;
-  }
-
-  /* 10. СТИЛИ ДЛЯ КОДА */
-  code {
-    background: rgba(255, 255, 255, 0.1) !important;
-    padding: 0.1rem 0.3rem;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    color: #ffffff !important;
-  }
-
-  /* 11. ИНДИКАТОР ЗАГРУЗКИ HTMX */
-  .htmx-indicator {
-    opacity: 0;
-    transition: opacity 500ms ease-in;
-  }
-
-  .htmx-request .htmx-indicator {
-    opacity: 1;
-  }
-
-  .htmx-request.htmx-indicator {
-    opacity: 1;
-  }
-
-  /* 12. АНИМАЦИЯ ДЛЯ УДАЛЕНИЯ СТРОКИ */
-  @keyframes fadeOut {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-
-  tr.htmx-swapping {
-    animation: fadeOut 0.3s ease-in;
-  }
-
-  /* 13. АДАПТИВНОСТЬ */
-@media (max-width: 768px) {
-  .table .action-btn {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
-    font-size: 0.85rem;
-  }
-  .table .action-btn i {
-    font-size: 1rem;
-  }
-}
-</style>
-
-<!-- JAVASCRIPT -->
-<script>
-  // Переменная для хранения ID удаляемого источника
-  let deleteSourceId = null;
-
-  // Функция для закрытия модального окна
-  function closeModal() {
-    const modalElement = document.getElementById("deleteSourceModal");
-    if (modalElement) {
-      const modal = bootstrap.Modal.getInstance(modalElement);
-      if (modal) {
-        modal.hide();
-      }
-    }
-  }
-
-  // Открытие модального окна с подтверждением удаления
-  function openDeleteModal(sourceId, sourceName) {
-    deleteSourceId = sourceId;
-    document.getElementById("deleteModalMessage").innerHTML =
-      `Вы уверены, что хотите удалить источник <strong>"${sourceName}"</strong>?`;
-
-    const modalElement = document.getElementById("deleteSourceModal");
-    const modal = new bootstrap.Modal(modalElement);
-    modal.show();
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    // Обработчик для кнопок удаления
-    document.querySelectorAll(".btn-delete").forEach((btn) => {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        const sourceId = this.dataset.sourceId;
-        const sourceName = this.dataset.sourceName;
-        if (sourceId && sourceName) {
-          openDeleteModal(sourceId, sourceName);
-        }
-      });
-    });
-
-    // Обработчик для кнопки "Отмена"
-    document
-      .getElementById("cancelDeleteBtn")
-      .addEventListener("click", function () {
-        closeModal();
-      });
-
-    // Обработчик для крестика
-    document
-      .getElementById("closeModalBtn")
-      .addEventListener("click", function () {
-        closeModal();
-      });
-
-    // Обработчик для кнопки "Удалить"
-    document
-      .getElementById("confirmDeleteBtn")
-      .addEventListener("click", function () {
-        if (!deleteSourceId) return;
-
-        // Отправляем запрос на удаление
-        fetch(`/delete_source_htmx/${deleteSourceId}`, {
-          method: "DELETE",
-          headers: {
-            "X-CSRFToken": "{{ csrf_token() }}",
-            "X-Requested-With": "XMLHttpRequest",
-          },
-        })
-          .then((response) => {
-            if (response.ok) {
-              // Удаляем строку из таблицы
-              const row = document.getElementById(
-                `source-row-${deleteSourceId}`,
-              );
-              if (row) {
-                row.remove();
-              }
-              // Закрываем модальное окно
-              closeModal();
-
-              // Обновляем счетчик в футере
-              const footer = document.querySelector(
-                ".card-footer .text-white-50",
-              );
-              if (footer) {
-                const currentCount = parseInt(
-                  footer.textContent.match(/\d+/)?.[0] || 0,
-                );
-                if (currentCount > 0) {
-                  footer.textContent = footer.textContent.replace(
-                    /\d+/,
-                    currentCount - 1,
-                  );
-                }
-              }
-            } else {
-              alert("Ошибка при удалении источника");
-            }
-          })
-          .catch((error) => {
-            console.error("Error:", error);
-            alert("Ошибка при удалении источника");
-          })
-          .finally(() => {
-            deleteSourceId = null;
-          });
-      });
-  });
-</script>
+{% include 'partials/delete_modal.html' %}

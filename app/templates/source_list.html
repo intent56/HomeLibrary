@@ -2,65 +2,94 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
+    <div
+      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
+    >
+      <div class="text-center text-md-start mb-3 mb-md-0">
         <h2 class="main-text-color">
           <i class="bi bi-database"></i> Справочник источников информации
         </h2>
-        <p class="text-white-50 mb-0">
-          Управление источниками данных для поиска книг
-        </p>
+        <strong class="main-text-color"
+          >Всего источников: {{ total_sources }}</strong
+        >
       </div>
-      <div class="d-flex gap-2">
-        <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
+      <div class="d-flex gap-2 flex-wrap justify-content-center">
         <a
           href="{{ url_for('main.index') }}"
-          class="btn btn-outline-light d-flexr"
+          class="btn btn-outline-light d-flex align-items-center"
         >
-          <i class="bi bi-house"></i> На главную
+          <i class="bi bi-house me-1"></i> На главную
         </a>
-        <a href="{{ url_for('sources.add_source') }}" class="btn btn-edit">
-          <i class="bi bi-plus-circle"></i> Добавить источник
+        <a
+          href="{{ url_for('sources.add_source') }}"
+          class="btn btn-edit d-flex align-items-center"
+        >
+          <i class="bi bi-plus-circle me-1"></i> Добавить источник
         </a>
       </div>
     </div>
 
-    <!-- Контейнер для таблицы с HTMX -->
-    <div id="sourceTable" class="transparent-container">
+    <div class="search-fields-container">
+      <div class="row g-3">
+        <div class="col-md-10">
+          <div class="input-group">
+            <span
+              class="input-group-text bg-transparent main-text-color border-light"
+            >
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control bg-transparent main-text-color border-light"
+              id="searchInput"
+              name="search"
+              placeholder="Поиск по названию или коду..."
+              value="{{ search or '' }}"
+              hx-get="{{ url_for('sources.source_list') }}"
+              hx-trigger="keyup changed delay:300ms"
+              hx-target="#sourceTableContainer"
+              hx-indicator="#loadingIndicator"
+              hx-push-url="true"
+              hx-vals='{"page": 1}'
+            />
+            <span
+              class="input-group-text bg-transparent border-light"
+              id="loadingIndicator"
+              style="display: none"
+            >
+              <span
+                class="spinner-border spinner-border-sm main-text-color"
+                role="status"
+              ></span>
+            </span>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button
+            class="btn btn-outline-light d-flex align-items-center"
+            onclick="resetSearch()"
+          >
+            <i class="bi bi-arrow-counterclockwise"></i> Сброс
+          </button>
+        </div>
+      </div>
+      <div class="mt-2">
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
+      </div>
+    </div>
+
+    <div
+      id="sourceTableContainer"
+      class="w-100 table-container"
+      data-list-url="{{ url_for('sources.source_list') }}"
+      data-total="{{ pagination.total }}"
+    >
       {% include 'partials/source_table.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Обработка события обновления таблицы
-    document.body.addEventListener("htmx:afterSwap", function (evt) {
-      if (evt.detail.target.id === "sourceTable") {
-        // Обновляем счетчик в футере
-        const rows = document.querySelectorAll(
-          "#sourceTable tbody tr:not(#empty-row)",
-        ).length;
-        const footer = document.querySelector(".card-footer .text-white-50");
-        if (footer) {
-          footer.textContent = `Всего источников: ${rows}`;
-        }
-      }
-    });
-
-    // Обработка ошибок HTMX
-    document.body.addEventListener("htmx:responseError", function (evt) {
-      console.error("HTMX Error:", evt.detail);
-      const alertDiv = document.createElement("div");
-      alertDiv.className = "alert alert-danger alert-dismissible fade show";
-      alertDiv.innerHTML = `
-            <i class="bi bi-exclamation-triangle"></i>
-            Произошла ошибка при выполнении операции. Попробуйте обновить страницу.
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        `;
-      document.querySelector(".container").prepend(alertDiv);
-    });
-  });
-</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

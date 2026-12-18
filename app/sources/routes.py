@@ -40,6 +40,7 @@ from config import Config
 #delete_source
 #toggle_source_htmx
 #delete_source_htmx
+#delete_source
 
 
 @bp.route('/sources')
@@ -47,10 +48,9 @@ def source_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Базовый запрос
-    query = Source.query
+    total_sources = Source.query.count()
 
-    # Поиск по названию или коду
+    query = Source.query
     if search:
         search_pattern = f'%{search}%'
         query = query.filter(
@@ -59,31 +59,25 @@ def source_list():
                 Source.code.ilike(search_pattern)
             )
         )
-
-    # Сортировка по названию
     query = query.order_by(Source.name)
 
-    # Пагинация
     pagination = query.paginate(
         page=page,
-        # Убедитесь, что эта константа определена в config.py
         per_page=Config.ITEMS_PER_PAGE_SOURCE,
         error_out=False
     )
 
-    # Проверяем, является ли запрос HTMX
-    if request.headers.get('HX-Request'):
-        return render_template('partials/source_table.html',
-                               sources=pagination.items,
-                               pagination=pagination,
-                               total_sources=query.count(),
-                               search=search)
+    context = dict(
+        sources=pagination.items,
+        pagination=pagination,
+        total_sources=total_sources,
+        search=search,
+    )
 
-    return render_template('source_list.html',
-                           sources=pagination.items,
-                           pagination=pagination,
-                           total_sources=query.count(),
-                           search=search)
+    if request.headers.get('HX-Request'):
+        return render_template('partials/source_table.html', **context)
+
+    return render_template('source_list.html', **context)
 
 
 @bp.route('/source/add', methods=['GET', 'POST'])
@@ -131,15 +125,14 @@ def toggle_source_htmx(source_id):
         source.is_active = not source.is_active
         db.session.commit()
 
-        # Возвращаем только обновленный статус
         if source.is_active:
-            return '<span class="badge bg-success">Активен</span>'
+            return '<span class="badge status-badge">Активен</span>'
         else:
-            return '<span class="badge bg-danger">Неактивен</span>'
+            return '<span class="badge status-badge">Неактивен</span>'
     except SQLAlchemyError as e:
         db.session.rollback()
-        return '<span class="badge bg-danger">Ошибка</span>', 500
-
+        return '<span class="badge status-badge">Ошибка</span>', 500
+    
 
 @bp.route('/source/<int:source_id>/delete-htmx', methods=['DELETE'])
 def delete_source_htmx(source_id):
@@ -154,3 +147,18 @@ def delete_source_htmx(source_id):
         return f'<div class="alert alert-danger">Ошибка при удалении: {str(e)}</div>', 500
 
 
+@bp.route('/source/<int:source_id>/delete', methods=['POST'])
+def delete_source(source_id):
+    """POST-удаление источника (для общей модалки delete_modal.html)."""
+    source = Source.query.get_or_404(source_id)
+    try:
+        db.session.delete(source)
+        db.session.commit()
+        flash(f'Источник "{source.name}" успешно удалён!', 'success')
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        flash(f'Ошибка при удалении источника: {str(e)}', 'danger')
+
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+    return redirect(url_for('sources.source_list', page=page, search=search))

@@ -1,5 +1,7 @@
-{# Ожидает: pagination, pagination_endpoint, pagination_target, search #}
+{# Ожидает: pagination, pagination_endpoint, pagination_target, search,
+             [pagination_extra_params] — dict дополнительных параметров #}
 {% if pagination and pagination.pages > 1 %}
+{% set _extra = pagination_extra_params|default({}) %}
 <div class="row">
   <div class="col-12">
     <div class="pagination-container mt-4" data-total="{{ pagination.total }}">
@@ -11,7 +13,7 @@
                hx-target="{{ pagination_target }}"
                hx-indicator="#loadingIndicator"
                hx-push-url="true"
-               hx-vals='{"page": 1, "search": "{{ search or '' }}"}'>
+               hx-vals='{"page": 1, "search": "{{ search or '' }}"{% for k, v in _extra.items() %}, "{{ k }}": "{{ v }}"{% endfor %}}'>
               <i class="bi bi-chevron-double-left"></i>
             </a>
           </li>
@@ -21,7 +23,7 @@
                hx-target="{{ pagination_target }}"
                hx-indicator="#loadingIndicator"
                hx-push-url="true"
-               hx-vals='{"page": {{ pagination.prev_num }}, "search": "{{ search or '' }}"}'>
+               hx-vals='{"page": {{ pagination.prev_num }}, "search": "{{ search or '' }}"{% for k, v in _extra.items() %}, "{{ k }}": "{{ v }}"{% endfor %}}'>
               <i class="bi bi-chevron-left"></i>
             </a>
           </li>
@@ -42,7 +44,7 @@
                  hx-target="{{ pagination_target }}"
                  hx-indicator="#loadingIndicator"
                  hx-push-url="true"
-                 hx-vals='{"page": {{ p }}, "search": "{{ search or '' }}"}'>
+                 hx-vals='{"page": {{ p }}, "search": "{{ search or '' }}"{% for k, v in _extra.items() %}, "{{ k }}": "{{ v }}"{% endfor %}}'>
                 {{ p }}
               </a>
             </li>
@@ -58,7 +60,7 @@
                hx-target="{{ pagination_target }}"
                hx-indicator="#loadingIndicator"
                hx-push-url="true"
-               hx-vals='{"page": {{ pagination.next_num }}, "search": "{{ search or '' }}"}'>
+               hx-vals='{"page": {{ pagination.next_num }}, "search": "{{ search or '' }}"{% for k, v in _extra.items() %}, "{{ k }}": "{{ v }}"{% endfor %}}'>
               <i class="bi bi-chevron-right"></i>
             </a>
           </li>
@@ -68,7 +70,7 @@
                hx-target="{{ pagination_target }}"
                hx-indicator="#loadingIndicator"
                hx-push-url="true"
-               hx-vals='{"page": {{ pagination.pages }}, "search": "{{ search or '' }}"}'>
+               hx-vals='{"page": {{ pagination.pages }}, "search": "{{ search or '' }}"{% for k, v in _extra.items() %}, "{{ k }}": "{{ v }}"{% endfor %}}'>
               <i class="bi bi-chevron-double-right"></i>
             </a>
           </li>
