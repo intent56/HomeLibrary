@@ -115,7 +115,9 @@ content %}
 
     <div
       id="formatTableContainer"
+      class="w-100 table-container"
       data-list-url="{{ url_for('formats.format_list') }}"
+      data-total="{{ pagination.total }}"
     >
       {% include 'partials/format_table.html' %}
     </div>
