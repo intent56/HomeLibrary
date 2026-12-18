@@ -1807,3 +1807,50 @@ a.text-light:hover {
   background-color: #bb2d3b !important;
   border-color: #b02a37 !important;
 }
+
+/* ===== 13.y Табличные контейнеры ===== */
+.table-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.table-container .table-responsive {
+  width: 100% !important;
+  overflow-x: auto;
+}
+
+.table-container .table {
+  width: 100% !important;
+  min-width: 650px;
+}
+
+/* Прозрачная таблица внутри .table-container — перебиваем .bg-page1 .table */
+.table-container .table,
+.table-container .table > :not(caption) > * > * {
+  background-color: transparent !important;
+}
+
+/* Фон заголовка — тёмный, как было */
+.table-container .transparent-table thead th {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  color: var(--main-color) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Строки — полупрозрачные, как было */
+.table-container .transparent-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  transition: background-color 0.2s ease;
+}
+
+.table-container .transparent-table tbody tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.table-container .transparent-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.table-container .transparent-table tbody td {
+  color: #ffffff !important;
+}
