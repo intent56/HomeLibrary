@@ -2,6 +2,18 @@
   "use strict";
 
   // ---------- Утилиты ----------
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c];
+    });
+  }
+
   function getTotalFromGrid(gridSelector) {
     var paginationEl = document.querySelector(
       gridSelector + " .pagination-container",
@@ -10,8 +22,12 @@
       var n = parseInt(paginationEl.dataset.total, 10);
       if (!isNaN(n)) return n;
     }
-    // Fallback: считаем карточки в сетке
-    return document.querySelectorAll(gridSelector + " .card.h-100").length;
+    // Fallback 1: карточки (author/publisher/genre/interpreter/cover)
+    var cards = document.querySelectorAll(gridSelector + " .card.h-100").length;
+    if (cards > 0) return cards;
+    // Fallback 2: строки таблицы (format_table и подобные)
+    return document.querySelectorAll(gridSelector + " tbody tr:not(.empty-row)")
+      .length;
   }
 
   function updateResultCount(gridSelector) {
@@ -24,7 +40,9 @@
   window.resetSearch = function () {
     var input = document.getElementById("searchInput");
     if (input) input.value = "";
-    var grid = document.querySelector('[id$="GridContainer"]');
+    var grid = document.querySelector(
+      '[id$="GridContainer"], [id$="TableContainer"]',
+    );
     if (!grid) return;
     var listUrl = grid.dataset.listUrl;
     if (!listUrl) return;
@@ -47,7 +65,7 @@
   document.body.addEventListener("htmx:afterSwap", function (evt) {
     var target = evt.detail.target;
     if (!target) return;
-    var grid = target.closest('[id$="GridContainer"]');
+    var grid = target.closest('[id$="GridContainer"], [id$="TableContainer"]');
     if (!grid) return;
     updateResultCount("#" + grid.id);
   });
@@ -59,6 +77,8 @@
 
     var modal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("deleteEntityForm");
+    var submitBtn = document.getElementById("deleteEntitySubmit");
+    var blockedBtn = document.getElementById("deleteEntityBlocked");
     var messageEl = document.getElementById("deleteEntityModalMessage");
     var warningBlock = document.getElementById("deleteEntityWarning");
     var warningText = document.getElementById("deleteEntityWarningText");
@@ -75,15 +95,17 @@
       var entityType = btn.dataset.entityType || "запись";
       var relatedCount = parseInt(btn.dataset.relatedCount, 10) || 0;
       var deleteUrl = btn.dataset.deleteUrl || "";
+      // data-deletable="false" — блокировать удаление (например, используется в книгах)
+      var deletable = btn.dataset.deletable !== "false";
 
-      if (!deleteUrl) return;
+      if (!deleteUrl && deletable) return;
 
       form.action = deleteUrl;
       messageEl.innerHTML =
         "Вы уверены, что хотите удалить " +
-        entityType +
+        escapeHtml(entityType) +
         ' <strong>"' +
-        entityName +
+        escapeHtml(entityName) +
         '"</strong>?';
 
       if (relatedCount > 0) {
@@ -92,22 +114,32 @@
           entityType.slice(1) +
           " привязан к " +
           relatedCount +
-          " книг(е/ам). Удаление может нарушить связи!";
+          " книг(е/ам)." +
+          (deletable
+            ? " Удаление может нарушить связи!"
+            : " Удаление невозможно!");
         warningBlock.style.display = "block";
       } else {
         warningBlock.style.display = "none";
       }
 
+      // Показываем либо кнопку "Удалить", либо "Используется в книгах"
+      if (deletable) {
+        submitBtn.style.display = "";
+        blockedBtn.style.display = "none";
+      } else {
+        submitBtn.style.display = "none";
+        blockedBtn.style.display = "";
+      }
+
       // page из пагинации (если есть)
       var paginationEl = document.querySelector(
-        '[id$="GridContainer"] .pagination-container',
+        '[id$="GridContainer"] .pagination-container, [id$="TableContainer"] .pagination-container',
       );
       var page =
         paginationEl && paginationEl.dataset.page
           ? paginationEl.dataset.page
-          : paginationEl
-            ? "1"
-            : "1";
+          : "1";
       if (pageInput) pageInput.value = page;
 
       modal.show();

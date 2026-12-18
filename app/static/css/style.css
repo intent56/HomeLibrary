@@ -1742,3 +1742,68 @@ a.text-light:hover {
     font-size: 1rem;
   }
 }
+
+/* ===== 13.y Табличные контейнеры (format_table и подобные) ===== */
+.table-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.table-container .table-responsive {
+  width: 100% !important;
+  overflow-x: auto;
+}
+
+.table-container .table {
+  width: 100% !important;
+  min-width: 650px;
+}
+
+/* Общее правило для тёмной модалки (без привязки к id) */
+.modal-content.bg-dark {
+  background-color: rgba(33, 37, 41, 0.95) !important;
+  backdrop-filter: blur(10px);
+}
+
+.modal-content.border-white {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.modal-header.border-secondary,
+.modal-footer.border-secondary {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.modal-title.text-danger {
+  color: #dc3545 !important;
+}
+
+.modal-body .text-danger {
+  color: #dc3545 !important;
+}
+
+.modal-body .text-danger.fw-bold {
+  font-weight: 700 !important;
+}
+
+.modal-footer .btn-secondary {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  color: #ffffff !important;
+}
+
+.modal-footer .btn-secondary:hover {
+  background-color: #5c636a !important;
+  border-color: #565e64 !important;
+}
+
+.modal-footer .btn-danger {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  color: #ffffff !important;
+}
+
+.modal-footer .btn-danger:hover {
+  background-color: #bb2d3b !important;
+  border-color: #b02a37 !important;
+}

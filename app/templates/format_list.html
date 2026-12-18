@@ -2,7 +2,6 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
     >
@@ -10,25 +9,26 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-aspect-ratio"></i> Список форматов
         </h2>
-        <strong class="text-white-50 mb-0"
+        <strong class="main-text-color"
           >Всего форматов: {{ total_formats }}</strong
         >
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
         <a
           href="{{ url_for('main.index') }}"
           class="btn btn-outline-light d-flex align-items-center"
         >
           <i class="bi bi-house me-1"></i> На главную
         </a>
-        <a href="{{ url_for('formats.add_format') }}" class="btn btn-edit">
+        <a
+          href="{{ url_for('formats.add_format') }}"
+          class="btn btn-edit d-flex align-items-center"
+        >
           <i class="bi bi-plus-circle me-1"></i> Добавить формат
         </a>
       </div>
     </div>
 
-    <!-- 3. КАРТОЧКИ СТАТИСТИКИ С ПРОЗРАЧНЫМ ФОНОМ, БЕЛЫМ ТЕКСТОМ И БЕЛОЙ РАМКОЙ -->
     <div class="row mb-4">
       <div class="col-md-4">
         <div
@@ -62,16 +62,7 @@ content %}
       </div>
     </div>
 
-    <!-- 4. ПОИСК БЕЗ ПОДЛОЖКИ С БЕЛОЙ РАМКОЙ -->
-    <div
-      class="search-fields-container"
-      style="
-        border: 2px solid rgba(255, 255, 255, 0.5) !important;
-        border-radius: 8px;
-        padding: 1rem;
-        background: transparent;
-      "
-    >
+    <div class="search-fields-container">
       <div class="row g-3">
         <div class="col-md-10">
           <div class="input-group">
@@ -116,65 +107,20 @@ content %}
         </div>
       </div>
       <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount">
-          Найдено: {{ pagination.total }}
-        </span>
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
+        >
       </div>
     </div>
 
-    <!-- Контейнер для таблицы форматов -->
-    <div id="formatTableContainer">
+    <div
+      id="formatTableContainer"
+      data-list-url="{{ url_for('formats.format_list') }}"
+    >
       {% include 'partials/format_table.html' %}
     </div>
   </div>
 </div>
-
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
-
-    htmx.ajax("GET", '{{ url_for("formats.format_list") }}', {
-      target: "#formatTableContainer",
-      values: { page: 1 },
-    });
-  }
-
-  // Обновление счётчика «Найдено» после HTMX-свопа.
-  // Источник истины — data-total на .pagination-container внутри
-  // partials/format_table.html (туда передаётся pagination.total).
-  document.body.addEventListener("htmx:afterSwap", function (evt) {
-    if (evt.detail.target.id !== "formatTableContainer") return;
-
-    const paginationEl = document.querySelector(
-      "#formatTableContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Fallback: если пагинации нет (одна страница) — считаем строки таблицы
-    if (total === null || isNaN(total)) {
-      if (document.querySelector("#formatTableContainer #empty-row")) {
-        total = 0;
-      } else {
-        total = document.querySelectorAll(
-          "#formatTableContainer tbody tr:not(#empty-row)",
-        ).length;
-      }
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total}`;
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("searchInput");
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-
-    if (search) {
-      searchInput.value = search;
-    }
-  });
-</script>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

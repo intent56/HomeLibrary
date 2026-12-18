@@ -2,7 +2,6 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
     <div
       class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
     >
@@ -10,19 +9,17 @@ content %}
         <h2 class="main-text-color">
           <i class="bi bi-bookmark"></i> Справочник переплетов
         </h2>
-        <p class="text-white-50 mb-0">
-          Всего типов: {{ pagination.total if pagination else total_covers }}
-        </p>
+        <strong class="main-text-color">
+          Всего типов: {{ total_covers }}
+        </strong>
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <!-- КНОПКА "НА ГЛАВНУЮ" -->
         <a
           href="{{ url_for('main.index') }}"
           class="btn btn-outline-light d-flex align-items-center"
         >
           <i class="bi bi-house me-1"></i> На главную
         </a>
-        <!-- КНОПКА "ДОБАВИТЬ ПЕРЕПЛЕТ" -->
         <a
           href="{{ url_for('covers.add_cover') }}"
           class="btn btn-edit d-flex align-items-center"
@@ -32,331 +29,66 @@ content %}
       </div>
     </div>
 
-    <!-- Сетка типов переплетов -->
-    <div class="row" id="coverGridContainer">
-      <div class="row" id="coverGrid">
-        {% for cover in covers %}
-        <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-          <!-- КАРТОЧКА ПЕРЕПЛЕТА С БЕЛОЙ РАМКОЙ -->
-          <div
-            class="card h-100 shadow-sm hover-lift border border-white border-opacity-50 transparent-card-cover"
+    <div class="search-fields-container">
+      <div class="row g-3">
+        <div class="col-md-10">
+          <div class="input-group">
+            <span
+              class="input-group-text bg-transparent main-text-color border-light"
+            >
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control bg-transparent main-text-color border-light"
+              id="searchInput"
+              name="search"
+              placeholder="Поиск по названию или коду..."
+              value="{{ search or '' }}"
+              hx-get="{{ url_for('covers.cover_list') }}"
+              hx-trigger="keyup changed delay:300ms"
+              hx-target="#coverGridContainer"
+              hx-indicator="#loadingIndicator"
+              hx-push-url="true"
+              hx-vals='{"page": 1}'
+            />
+            <span
+              class="input-group-text bg-transparent border-light"
+              id="loadingIndicator"
+              style="display: none"
+            >
+              <span
+                class="spinner-border spinner-border-sm main-text-color"
+                role="status"
+              ></span>
+            </span>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button
+            class="btn btn-outline-light d-flex align-items-center"
+            onclick="resetSearch()"
           >
-            <!-- ВЕРХНЯЯ ЧАСТЬ КАРТОЧКИ: КОД В ЛЕВОМ ВЕРХНЕМ УГЛУ -->
-            <div
-              class="card-header bg-transparent border-0 d-flex justify-content-start align-items-center pt-3 pb-0"
-              style="min-height: 40px"
-            >
-              <span class="badge custom-badge"> {{ cover.code }} </span>
-            </div>
-
-            <!-- ОСНОВНАЯ ЧАСТЬ: КАРТИНКА ПО ЦЕНТРУ, НАЗВАНИЕ ПОД НЕЙ, "КНИГ:" ПОД НАЗВАНИЕМ -->
-            <div class="card-body text-center d-flex flex-column">
-              <div class="mb-3">
-                <div
-                  class="bg-transparent d-inline-flex align-items-center justify-content-center transparent-icon-circle"
-                  style="
-                    width: 100px;
-                    height: 100px;
-                    border: 2px solid rgba(255, 255, 255, 0.3);
-                  "
-                >
-                  <i class="bi bi-bookmark display-1 main-text-color"></i>
-                </div>
-              </div>
-              <!-- НАЗВАНИЕ ПЕРЕПЛЕТА -->
-              <h5
-                class="card-title main-text-color"
-                style="
-                  min-height: 3.6rem;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  word-break: break-word;
-                  line-height: 1.3;
-                "
-              >
-                {{ cover.name }}
-              </h5>
-              <!-- "КНИГ:" -->
-              <p class="card-text">
-                <span class="badge custom-badge">
-                  <i class="bi bi-book"></i> Книг: {{ cover.cvr_books|length }}
-                </span>
-              </p>
-            </div>
-
-            <!-- FOOTER С КНОПКАМИ ДЕЙСТВИЙ -->
-            <div class="card-footer bg-transparent border-top-0 mt-auto">
-              <div class="d-flex justify-content-center gap-2">
-                <a
-                  href="{{ url_for('covers.cover_card', cover_id=cover.id, return_page=pagination.page if pagination else 1) }}"
-                  class="btn btn-outline-light btn-sm"
-                  title="Просмотр карточки"
-                >
-                  <i class="bi bi-eye main-text-color"></i>
-                </a>
-                <a
-                  href="{{ url_for('covers.edit_cover', cover_id=cover.id, return_page=pagination.page if pagination else 1) }}"
-                  class="btn btn-outline-light btn-sm"
-                  title="Редактировать"
-                >
-                  <i class="bi bi-pencil main-text-color"></i>
-                </a>
-                <button
-                  type="button"
-                  class="btn btn-outline-light btn-sm"
-                  title="Удалить"
-                  data-bs-toggle="modal"
-                  data-bs-target="#deleteCoverModal{{ cover.id }}"
-                >
-                  <i class="bi bi-trash main-text-color"></i>
-                </button>
-              </div>
-            </div>
-          </div>
+            <i class="bi bi-arrow-counterclockwise"></i> Сброс
+          </button>
         </div>
-
-        <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ (стиль как в aggregator_table.html) -->
-        <div
-          class="modal fade"
-          id="deleteCoverModal{{ cover.id }}"
-          tabindex="-1"
+      </div>
+      <div class="mt-2">
+        <span class="text-white-50 small" id="resultCount"
+          >Найдено: {{ pagination.total }}</span
         >
-          <div class="modal-dialog">
-            <div
-              class="modal-content bg-dark text-light border border-white border-opacity-50"
-            >
-              <div class="modal-header border-secondary">
-                <h5 class="modal-title text-danger">
-                  <i class="bi bi-exclamation-triangle"></i>
-                  Подтверждение удаления
-                </h5>
-                <button
-                  type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                ></button>
-              </div>
-              <div class="modal-body">
-                <p class="text-danger fw-bold">
-                  Вы уверены, что хотите удалить тип переплета
-                  <strong>"{{ cover.name }}"</strong>?
-                </p>
-                {% if cover.cvr_books %}
-                <div class="alert alert-warning transparent-alert">
-                  <i class="bi bi-exclamation-triangle"></i>
-                  Переплет используется в {{ cover.cvr_books|length }} книгах.
-                  Удаление невозможно!
-                </div>
-                {% endif %}
-                <p class="text-danger">Это действие необратимо!</p>
-              </div>
-              <div class="modal-footer border-secondary">
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  data-bs-dismiss="modal"
-                >
-                  Отмена
-                </button>
-                {% if not cover.cvr_books %}
-                <form
-                  method="POST"
-                  action="{{ url_for('covers.delete_cover', cover_id=cover.id) }}"
-                  style="display: inline"
-                >
-                  <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="{{ csrf_token() }}"
-                  />
-                  <input
-                    type="hidden"
-                    name="page"
-                    value="{{ pagination.page if pagination else 1 }}"
-                  />
-                  <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash"></i> Удалить
-                  </button>
-                </form>
-                {% else %}
-                <button type="button" class="btn btn-secondary" disabled>
-                  <i class="bi bi-lock"></i> Используется в книгах
-                </button>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-        </div>
-        {% else %}
-        <div class="col-12">
-          <div class="text-center py-5">
-            <i class="bi bi-bookmark display-1 text-white-50"></i>
-            <p class="text-white-50 mt-3">Переплеты не найдены</p>
-            <a href="{{ url_for('covers.add_cover') }}" class="btn btn-edit">
-              <i class="bi bi-plus-circle"></i> Добавить первый переплет
-            </a>
-          </div>
-        </div>
-        {% endfor %}
       </div>
     </div>
 
-    <!-- ПАГИНАЦИЯ -->
-    {% if pagination and pagination.pages > 1 %}
-    <div class="row">
-      <div class="col-12">
-        <div class="pagination-container mt-4">
-          <nav aria-label="Навигация по страницам">
-            <ul
-              class="pagination pagination-sm justify-content-center mb-0"
-              id="transparentPagination"
-            >
-              <li
-                class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-              >
-                <a
-                  class="page-link"
-                  href="{{ url_for('covers.cover_list', page=1) }}"
-                >
-                  <i class="bi bi-chevron-double-left"></i>
-                </a>
-              </li>
-              <li
-                class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-              >
-                <a
-                  class="page-link"
-                  href="{{ url_for('covers.cover_list', page=pagination.prev_num) }}"
-                >
-                  <i class="bi bi-chevron-left"></i>
-                </a>
-              </li>
-
-              {% set left = pagination.page - 2 %} {% set right =
-              pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{% endif
-              %} {% if right > pagination.pages %}{% set right =
-              pagination.pages %}{% endif %} {% if left > 1 %}
-              <li class="page-item disabled">
-                <span class="page-link">...</span>
-              </li>
-              {% endif %} {% for p in range(left, right + 1) %}
-              <li
-                class="page-item {% if p == pagination.page %}active{% endif %}"
-              >
-                <a
-                  class="page-link"
-                  href="{{ url_for('covers.cover_list', page=p) }}"
-                >
-                  {{ p }}
-                </a>
-              </li>
-              {% endfor %} {% if right < pagination.pages %}
-              <li class="page-item disabled">
-                <span class="page-link">...</span>
-              </li>
-              {% endif %}
-
-              <li
-                class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-              >
-                <a
-                  class="page-link"
-                  href="{{ url_for('covers.cover_list', page=pagination.next_num) }}"
-                >
-                  <i class="bi bi-chevron-right"></i>
-                </a>
-              </li>
-              <li
-                class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-              >
-                <a
-                  class="page-link"
-                  href="{{ url_for('covers.cover_list', page=pagination.pages) }}"
-                >
-                  <i class="bi bi-chevron-double-right"></i>
-                </a>
-              </li>
-            </ul>
-          </nav>
-
-          <div class="text-center text-white-50 small mt-2">
-            Показано: {{ pagination.items|length }} из {{ pagination.total }}
-            записей
-            <span class="mx-2">|</span>
-            Страница {{ pagination.page }} из {{ pagination.pages }}
-          </div>
-        </div>
-      </div>
+    <div
+      id="coverGridContainer"
+      data-list-url="{{ url_for('covers.cover_list') }}"
+      data-total="{{ pagination.total }}"
+    >
+      {% include 'partials/cover_grid.html' %}
     </div>
-    {% endif %}
   </div>
 </div>
-
-<!-- СТИЛИ -->
-<style>
-  /* 1. УБИРАЕМ ВСЕ ПОДЛОЖКИ ДО ФОНА */
-  #coverGrid,
-  #coverGrid * {
-    background: transparent !important;
-  }
-
-  /* Исключение — карточки с полупрозрачным фоном */
-  #coverGrid .transparent-card-cover {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(5px);
-    transition: all 0.3s ease;
-    min-height: 380px;
-  }
-
-  #coverGrid .transparent-card-cover:hover {
-    background-color: rgba(0, 0, 0, 0.4) !important;
-    transform: translateY(-4px);
-  }
-
-  /* 2. БЕЛАЯ РАМКА ДЛЯ КАРТОЧЕК */
-  #coverGrid .card.border-white {
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  }
-
-  /* 4. БЕЙДЖ */
-  #coverGrid .custom-badge,
-  #coverGrid .badge.custom-badge,
-  #coverGrid .card-text .custom-badge {
-    background-color: var(--main-color) !important;
-    color: #000000 !important;
-    font-weight: 500 !important;
-    padding: 0.5rem 1rem !important;
-  }
-
-  /* 5. КАРТОЧКА: ЗАГОЛОВОК, ТЕКСТ, ФУТЕР */
-  #coverGrid .card-title {
-    color: #ffffff !important;
-    min-height: 3.6rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    word-break: break-word;
-    line-height: 1.3;
-    font-size: 1.1rem;
-    margin-bottom: 0.75rem;
-    padding: 0 0.25rem;
-  }
-
-  #coverGrid .card-footer {
-    padding: 0.75rem 1rem 1rem 1rem;
-  }
-
-  @media (max-width: 576px) {
-    #coverGrid .transparent-card-cover {
-      min-height: 340px;
-    }
-
-    #coverGrid .card-title {
-      min-height: 3rem;
-      font-size: 1rem;
-    }
-  }
-</style>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

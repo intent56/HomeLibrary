@@ -42,13 +42,43 @@ from config import Config
 
 @bp.route('/covers')
 def cover_list():
-    covers = Cover.query.order_by(Cover.name).all()
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '').strip()
+
     total_covers = Cover.query.count()
-    total_books_with_covers = sum(len(cover.cvr_books) for cover in covers)
-    return render_template('cover_list.html',
-                           covers=covers,
-                           total_covers=total_covers,
-                           total_books_with_covers=total_books_with_covers)
+    total_books_with_covers = db.session.query(Book.id).filter(
+        Book.id_cover.isnot(None)
+    ).count()
+
+    query = Cover.query
+    if search:
+        search_pattern = f'%{search}%'
+        query = query.filter(
+            or_(
+                Cover.name.ilike(search_pattern),
+                Cover.code.ilike(search_pattern)
+            )
+        )
+    query = query.order_by(Cover.name)
+
+    pagination = query.paginate(
+        page=page,
+        per_page=Config.ITEMS_PER_PAGE_COVER,
+        error_out=False
+    )
+
+    context = dict(
+        covers=pagination.items,
+        pagination=pagination,
+        total_covers=total_covers,
+        total_books_with_covers=total_books_with_covers,
+        search=search,
+    )
+
+    if request.headers.get('HX-Request'):
+        return render_template('partials/cover_grid.html', **context)
+
+    return render_template('cover_list.html', **context)
 
 
 @bp.route('/cover/add', methods=['GET', 'POST'])
@@ -132,7 +162,6 @@ def edit_cover(cover_id):
 def delete_cover(cover_id):
     cover = Cover.query.get_or_404(cover_id)
     try:
-        # Проверяем, есть ли книги с этим переплетом
         if cover.cvr_books:
             flash(
                 f'Невозможно удалить тип переплета "{cover.name}", так как он используется в {len(cover.cvr_books)} книгах!', 'danger')
@@ -145,7 +174,8 @@ def delete_cover(cover_id):
         db.session.rollback()
         flash(f'Ошибка при удалении типа переплета: {str(e)}', 'danger')
 
-    return redirect(url_for('covers.cover_list'))
+    page = request.args.get('page', 1, type=int)
+    return redirect(url_for('covers.cover_list', page=page))
 
 
 @bp.route('/cover/<int:cover_id>/card')

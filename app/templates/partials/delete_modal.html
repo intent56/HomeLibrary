@@ -41,10 +41,19 @@
             id="deleteEntityPage"
             value="{{ pagination.page if pagination else 1 }}"
           />
-          <button type="submit" class="btn btn-danger">
+          <button type="submit" class="btn btn-danger" id="deleteEntitySubmit">
             <i class="bi bi-trash"></i> Удалить
           </button>
         </form>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="deleteEntityBlocked"
+          style="display: none"
+          disabled
+        >
+          <i class="bi bi-lock"></i> Используется в книгах
+        </button>
       </div>
     </div>
   </div>
