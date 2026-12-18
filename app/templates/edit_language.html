@@ -1,25 +1,11 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set edit_title = 'Редактирование языка' %} {% set edit_icon =
+'bi-pencil-square' %} {% set edit_entity_name = language.name %} {% set back_url
+= url_for('languages.language_list', page=return_page, search=return_search) %}
+{% include 'partials/edit_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-pencil-square"></i> Редактирование языка
-        </h2>
-        <h5 class="main-text-color fw-bold fs-3 mt-2">{{ language.name }}</h5>
-      </div>
-      <a
-        href="{{url_for('languages.language_list', 
-                 page=return_page, 
-                 search=return_search) }}"
-        class="btn btn-outline-light d-flex align-items-center"
-      >
-        <i class="bi bi-arrow-left"></i>  Назад к списку
-      </a>
-    </div>
-
     <form
       method="POST"
       action="{{ url_for('languages.edit_language', language_id=language.id) }}"
@@ -27,12 +13,12 @@ content %}
     >
       {{ form.csrf_token }}
 
-      <!-- Вкладки -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-header transparent-card-header">
           <ul
             class="nav nav-tabs card-header-tabs"
             id="languageTabs"
+            data-tabs-id="languageTabs"
             role="tablist"
           >
             <li class="nav-item" role="presentation">
@@ -76,8 +62,7 @@ content %}
                     placeholder="Например: ru, en, fr") }} {% if
                     form.code.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.code.errors %} {{ error }} {% endfor
-                      %}
+                      {% for error in form.code.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">
@@ -95,8 +80,7 @@ content %}
                     placeholder="Например: Русский, Английский, Французский") }}
                     {% if form.name.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.name.errors %} {{ error }} {% endfor
-                      %}
+                      {% for error in form.name.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">Название языка</div>
@@ -148,11 +132,6 @@ content %}
                               border-color: rgba(255, 255, 255, 0.2);
                               background: transparent;
                             "
-                            onerror="
-                              this.onerror = null;
-                              this.src =
-                                'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                            "
                           />
                           {% else %}
                           <div
@@ -172,15 +151,13 @@ content %}
                           {% endif %}
                         </div>
                       </td>
-                      <td>
-                        <strong>{{ book.name }}</strong>
-                      </td>
+                      <td><strong>{{ book.name }}</strong></td>
                       <td>
                         {% if book.author_books %} {% for author in
                         book.author_books %}
                         <strong
-                          >{{ author.lastname }} {% if author.firstname %} {{
-                          author.firstname.0 }}.{% endif %} {% if
+                          >{{ author.lastname }}{% if author.firstname %} {{
+                          author.firstname.0 }}.{% endif %}{% if
                           author.secondname %} {{ author.secondname.0 }}.{%
                           endif %}</strong
                         ><br />
@@ -194,13 +171,13 @@ content %}
                         <div class="text-center">
                           <div class="btn-group btn-group-sm" role="group">
                             <a
-                              href="{{ url_for('main.book_view', 
-                                book_id=book.id,
-                                page1=page if page else 1,
-                                id=language.id,
-                                return_search=return_search,
-                                return_page=return_page,
-                                return_to='edit_language') }}"
+                              href="{{ url_for('main.book_view',
+                                                 book_id=book.id,
+                                                 page1=page if page else 1,
+                                                 id=language.id,
+                                                 return_search=return_search,
+                                                 return_page=return_page,
+                                                 return_to='edit_language') }}"
                               class="btn btn-outline-light"
                               title="Просмотр книги"
                             >
@@ -215,7 +192,6 @@ content %}
                 </table>
               </div>
 
-              <!-- ПАГИНАЦИЯ - ИСПРАВЛЕННАЯ -->
               {% if pagination and pagination.pages > 1 %}
               <div class="pagination-container mt-3">
                 <nav aria-label="Навигация по страницам">
@@ -243,7 +219,6 @@ content %}
                         <i class="bi bi-chevron-left"></i>
                       </a>
                     </li>
-
                     {% set left = pagination.page - 2 %} {% set right =
                     pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
                     endif %} {% if right > pagination.pages %}{% set right =
@@ -258,16 +233,14 @@ content %}
                       <a
                         class="page-link"
                         href="{{ url_for('languages.edit_language', language_id=language.id, page=p, return_page=return_page, return_search=return_search) }}"
+                        >{{ p }}</a
                       >
-                        {{ p }}
-                      </a>
                     </li>
                     {% endfor %} {% if right < pagination.pages %}
                     <li class="page-item disabled">
                       <span class="page-link">...</span>
                     </li>
                     {% endif %}
-
                     <li
                       class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                     >
@@ -290,7 +263,6 @@ content %}
                     </li>
                   </ul>
                 </nav>
-
                 <div class="text-center text-white-50 small mt-2">
                   Показано: {{ pagination.items|length }} из {{ pagination.total
                   }} книг
@@ -299,9 +271,9 @@ content %}
                 </div>
               </div>
               {% endif %} {% else %}
-              <div class="alert custom-alert">
-                <i class="bi bi-exclamation-triangle"></i>
-                На этом языке пока нет книг
+              <div class="alert alert-warning transparent-alert mt-3">
+                <i class="bi bi-exclamation-triangle"></i> На этом языке пока
+                нет книг
               </div>
               {% endif %}
             </div>
@@ -309,81 +281,10 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('languages.language_list', page=return_page, search=return_search) }}"
-                class="btn btn-outline-light btn"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              <!-- ИЗМЕНЕННАЯ КНОПКА "СОХРАНИТЬ ИЗМЕНЕНИЯ" -->
-              <button type="submit" class="btn btn-edit">
-                <i class="bi bi-save"></i> Сохранить изменения
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/edit_form_actions.html' %}
     </form>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // --- Подтверждение перед выходом без сохранения ---
-    const form = document.querySelector("form");
-    let formChanged = false;
-
-    form.querySelectorAll("input, textarea, select").forEach((element) => {
-      element.addEventListener("change", function () {
-        formChanged = true;
-      });
-    });
-
-    window.addEventListener("beforeunload", function (e) {
-      if (formChanged) {
-        e.preventDefault();
-        e.returnValue =
-          "Вы не сохранили изменения. Вы уверены, что хотите покинуть страницу?";
-      }
-    });
-
-    form.addEventListener("submit", function () {
-      formChanged = false;
-    });
-
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#languageTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeEditLanguageTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeEditLanguageTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
 {% endblock %}

@@ -1,39 +1,27 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set edit_title = 'Редактирование переводчика' %} {% set edit_icon
+= 'bi-pencil-square' %} {% set edit_entity_name = interpreter.fio %} {% set
+back_url = url_for('interpreters.interpreter_list', page=return_page,
+search=return_search) %} {% include 'partials/edit_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-pencil-square"></i> Редактирование переводчика
-        </h2>
-        <h5 class="main-text-color fw-bold fs-3 mt-2">{{ interpreter.fio }}</h5>
-      </div>
-      <a
-        href="{{ url_for('interpreters.interpreter_list', page=return_page, search=return_search) }}"
-        class="btn btn-outline-light d-flex align-items-center"
-      >
-        <i class="bi bi-arrow-left"></i> Назад
-      </a>
-    </div>
-
     <form
       method="POST"
       action="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id,
-                         return_page=return_page, return_search=return_search) }}"
+                             return_page=return_page, return_search=return_search) }}"
       enctype="multipart/form-data"
       novalidate
       id="editInterpreterForm"
     >
       {{ form.csrf_token }}
 
-      <!-- Вкладки -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-header transparent-card-header">
           <ul
             class="nav nav-tabs card-header-tabs"
             id="interpreterTabs"
+            data-tabs-id="interpreterTabs"
             role="tablist"
           >
             <li class="nav-item" role="presentation">
@@ -89,7 +77,7 @@ content %}
                     placeholder="Например: Иванов", id="interpreterLastname") }}
                     {% if form.lastname.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.lastname.errors %} {{ error }} {%
+                      {% for error in form.lastname.errors %}{{ error }}{%
                       endfor %}
                     </div>
                     {% endif %}
@@ -151,9 +139,8 @@ content %}
                   <label
                     for="interpreterPhoto"
                     class="form-label fw-bold main-text-color"
+                    >Фото переводчика</label
                   >
-                    Фото переводчика
-                  </label>
                   {% if interpreter.photo %}
                   <div class="mb-2">
                     <img
@@ -210,7 +197,7 @@ content %}
               </div>
             </div>
 
-            <!-- Вкладка 2: Языки (теперь часть формы) -->
+            <!-- Вкладка 2: Языки -->
             <div class="tab-pane fade" id="languages" role="tabpanel">
               <h5 class="fw-bold main-text-color">
                 <i class="bi bi-globe"></i> Языки переводчика
@@ -321,8 +308,8 @@ content %}
                         {% if book.author_books %} {% for author in
                         book.author_books %}
                         <strong
-                          >{{ author.lastname }} {% if author.firstname %} {{
-                          author.firstname.0 }}.{% endif %} {% if
+                          >{{ author.lastname }}{% if author.firstname %} {{
+                          author.firstname.0 }}.{% endif %}{% if
                           author.secondname %} {{ author.secondname.0 }}.{%
                           endif %}</strong
                         ><br />
@@ -369,11 +356,7 @@ content %}
                     >
                       <a
                         class="page-link"
-                        href="{{ url_for('interpreters.edit_interpreter',
-                                                              interpreter_id=interpreter.id,
-                                                              page=1,
-                                                              return_page=return_page,
-                                                              return_search=return_search) }}"
+                        href="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id, page=1, return_page=return_page, return_search=return_search) }}"
                       >
                         <i class="bi bi-chevron-double-left"></i>
                       </a>
@@ -383,16 +366,11 @@ content %}
                     >
                       <a
                         class="page-link"
-                        href="{{ url_for('interpreters.edit_interpreter',
-                                                              interpreter_id=interpreter.id,
-                                                              page=pagination.prev_num,
-                                                              return_page=return_page,
-                                                              return_search=return_search) }}"
+                        href="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
                       >
                         <i class="bi bi-chevron-left"></i>
                       </a>
                     </li>
-
                     {% set left = pagination.page - 2 %} {% set right =
                     pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
                     endif %} {% if right > pagination.pages %}{% set right =
@@ -406,31 +384,21 @@ content %}
                     >
                       <a
                         class="page-link"
-                        href="{{ url_for('interpreters.edit_interpreter',
-                                                              interpreter_id=interpreter.id,
-                                                              page=p,
-                                                              return_page=return_page,
-                                                              return_search=return_search) }}"
+                        href="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id, page=p, return_page=return_page, return_search=return_search) }}"
+                        >{{ p }}</a
                       >
-                        {{ p }}
-                      </a>
                     </li>
                     {% endfor %} {% if right < pagination.pages %}
                     <li class="page-item disabled">
                       <span class="page-link">...</span>
                     </li>
                     {% endif %}
-
                     <li
                       class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                     >
                       <a
                         class="page-link"
-                        href="{{ url_for('interpreters.edit_interpreter',
-                                                              interpreter_id=interpreter.id,
-                                                              page=pagination.next_num,
-                                                              return_page=return_page,
-                                                              return_search=return_search) }}"
+                        href="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
                       >
                         <i class="bi bi-chevron-right"></i>
                       </a>
@@ -440,18 +408,13 @@ content %}
                     >
                       <a
                         class="page-link"
-                        href="{{ url_for('interpreters.edit_interpreter',
-                                                              interpreter_id=interpreter.id,
-                                                              page=pagination.pages,
-                                                              return_page=return_page,
-                                                              return_search=return_search) }}"
+                        href="{{ url_for('interpreters.edit_interpreter', interpreter_id=interpreter.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
                       >
                         <i class="bi bi-chevron-double-right"></i>
                       </a>
                     </li>
                   </ul>
                 </nav>
-
                 <div class="text-center text-white-50 small mt-2">
                   Показано: {{ pagination.items|length }} из {{ pagination.total
                   }} книг
@@ -461,8 +424,8 @@ content %}
               </div>
               {% endif %} {% else %}
               <div class="alert alert-warning transparent-alert mt-3">
-                <i class="bi bi-exclamation-triangle"></i>
-                Переводчик пока не связан ни с одной книгой
+                <i class="bi bi-exclamation-triangle"></i> Переводчик пока не
+                связан ни с одной книгой
               </div>
               {% endif %}
             </div>
@@ -470,41 +433,12 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('interpreters.interpreter_list', page=return_page, search=return_search) }}"
-                class="btn btn-outline-light btn"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              <button
-                type="submit"
-                class="btn btn-edit"
-                id="saveInterpreterBtn"
-              >
-                <i class="bi bi-save"></i> Сохранить изменения
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/edit_form_actions.html' %}
     </form>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // --- Предпросмотр фото ---
@@ -588,53 +522,6 @@ content %}
         }
       });
     }
-
-    // --- Подтверждение перед выходом без сохранения ---
-    const form = document.getElementById("editInterpreterForm");
-    let formChanged = false;
-    let isSubmitting = false;
-
-    if (form) {
-      form.querySelectorAll("input, textarea, select").forEach((element) => {
-        element.addEventListener("change", function () {
-          formChanged = true;
-        });
-      });
-
-      window.addEventListener("beforeunload", function (e) {
-        if (isSubmitting) return;
-        if (formChanged) {
-          e.preventDefault();
-          e.returnValue =
-            "Вы не сохранили изменения. Вы уверены, что хотите покинуть страницу?";
-        }
-      });
-
-      form.addEventListener("submit", function () {
-        isSubmitting = true;
-        formChanged = false;
-      });
-    }
-
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#interpreterTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeEditInterpreterTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeEditInterpreterTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
   });
 </script>
-
 {% endblock %}

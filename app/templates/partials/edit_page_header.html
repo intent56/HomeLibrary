@@ -1,0 +1,27 @@
+{# Заголовок страницы редактирования + кнопка "Назад". Ожидает: edit_title,
+edit_icon, edit_entity_name, back_url, [back_label] (по умолчанию "Назад"),
+[back_icon] (по умолчанию "bi-arrow-left"), [smart_back] (true — включить умную
+кнопку "Назад") #}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="main-text-color">
+      <i class="bi {{ edit_icon }}"></i> {{ edit_title }}
+    </h2>
+    <h5 class="main-text-color fw-bold fs-3 mt-2">{{ edit_entity_name }}</h5>
+  </div>
+  <a
+    href="{{ back_url }}"
+    class="btn btn-outline-light d-flex align-items-center"
+    {%
+    if
+    smart_back
+    %}id="backButton"
+    data-smart-back="true"
+    {%
+    endif
+    %}
+  >
+    <i class="bi {{ back_icon|default('bi-arrow-left') }}"></i>
+    {{ back_label|default('Назад') }}
+  </a>
+</div>

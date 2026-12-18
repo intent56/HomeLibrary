@@ -1,25 +1,12 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set edit_title = 'Редактирование агрегатора' %} {% set edit_icon =
+'bi-pencil-square' %} {% set edit_entity_name = aggregator.name %} {% set
+back_url = request.args.get('next') or url_for('aggregators.aggregator_list') %}
+{% set back_label = 'Назад' %} {% set smart_back = true %} {% include
+'partials/edit_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-pencil-square"></i> Редактирование агрегатора
-        </h2>
-        <p class="text-white fw-bold fs-2 mt-4">{{ aggregator.name }}</p>
-      </div>
-      <!-- ИЗМЕНЕННАЯ КНОПКА "НАЗАД" -->
-      <a
-        href="{{ request.args.get('next') or url_for('aggregators.aggregator_list') }}"
-        class="btn btn-outline-light d-flex align-items-center"
-        id="backButton"
-      >
-        <i class="bi bi-arrow-left"></i>  Назад
-      </a>
-    </div>
-
     <form
       method="POST"
       action="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
@@ -27,7 +14,6 @@ content %}
     >
       {{ form.csrf_token }}
 
-      <!-- ИЗМЕНЕННАЯ КАРТОЧКА "ИНФОРМАЦИЯ ОБ АГРЕГАТОРЕ" -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-body transparent-card-body">
           <div class="row">
@@ -40,7 +26,7 @@ content %}
                 if form.name.errors else ""), placeholder="Например: Ozon") }}
                 {% if form.name.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.name.errors %} {{ error }} {% endfor %}
+                  {% for error in form.name.errors %}{{ error }}{% endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">Название агрегатора</div>
@@ -55,7 +41,7 @@ content %}
                 if form.code.errors else ""), placeholder="Например: ozon") }}
                 {% if form.code.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.code.errors %} {{ error }} {% endfor %}
+                  {% for error in form.code.errors %}{{ error }}{% endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">
@@ -74,12 +60,11 @@ content %}
             placeholder="https://www.ozon.ru/search/?text={query}") }} {% if
             form.url_template.errors %}
             <div class="invalid-feedback d-block">
-              {% for error in form.url_template.errors %} {{ error }} {% endfor
-              %}
+              {% for error in form.url_template.errors %}{{ error }}{% endfor %}
             </div>
             {% endif %}
             <div class="form-text text-white-50">
-              Шаблон URL с <code class="text-white-50">{query}</code> - вместо
+              Шаблон URL с <code class="text-white-50">{query}</code> — вместо
               него будет подставлен поисковый запрос
               <br />
               <small class="text-white-50"
@@ -97,7 +82,7 @@ content %}
             form.icon.errors else ""), placeholder="bi-box-seam") }} {% if
             form.icon.errors %}
             <div class="invalid-feedback d-block">
-              {% for error in form.icon.errors %} {{ error }} {% endfor %}
+              {% for error in form.icon.errors %}{{ error }}{% endfor %}
             </div>
             {% endif %}
             <div class="form-text text-white-50">
@@ -144,13 +129,13 @@ content %}
                 custom-select" + (" is-invalid" if form.search_type.errors else
                 "")) }} {% if form.search_type.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.search_type.errors %} {{ error }} {%
-                  endfor %}
+                  {% for error in form.search_type.errors %}{{ error }}{% endfor
+                  %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">
-                  <strong>Стандартный</strong> - открытие URL с запросом<br />
-                  <strong>Редирект</strong> - специальная обработка с
+                  <strong>Стандартный</strong> — открытие URL с запросом<br />
+                  <strong>Редирект</strong> — специальная обработка с
                   перекодировкой
                 </div>
               </div>
@@ -166,50 +151,20 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <!-- ИЗМЕНЕННАЯ КНОПКА "ОТМЕНА" -->
-              <a
-                href="{{ request.args.get('next') or url_for('aggregators.aggregator_list') }}"
-                class="btn btn-outline-light btn"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              <!-- ИЗМЕНЕННАЯ КНОПКА "СОХРАНИТЬ ИЗМЕНЕНИЯ" -->
-              <button type="submit" class="btn btn-edit">
-                <i class="bi bi-save"></i> Сохранить изменения
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/edit_form_actions.html' %}
     </form>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Предпросмотр иконки
     const iconInput = document.getElementById("icon");
     const iconPreview = document.getElementById("iconPreview");
-
     if (iconInput && iconPreview) {
-      // Устанавливаем начальный предпросмотр
       const initialIcon = iconInput.value.trim() || "bi-box-seam";
       iconPreview.className = "bi " + initialIcon + " fs-4 main-text-color";
-
       iconInput.addEventListener("input", function () {
         const iconClass = this.value.trim() || "bi-box-seam";
         iconPreview.className = "bi " + iconClass + " fs-4 main-text-color";
@@ -238,47 +193,6 @@ content %}
         }
       });
     }
-
-    // Подтверждение перед выходом без сохранения
-    const form = document.querySelector("form");
-    let formChanged = false;
-
-    form.querySelectorAll("input, textarea, select").forEach((element) => {
-      element.addEventListener("change", function () {
-        formChanged = true;
-      });
-    });
-
-    window.addEventListener("beforeunload", function (e) {
-      if (formChanged) {
-        e.preventDefault();
-        e.returnValue =
-          "Вы не сохранили изменения. Вы уверены, что хотите покинуть страницу?";
-      }
-    });
-
-    form.addEventListener("submit", function () {
-      formChanged = false;
-    });
-
-    // --- Умная кнопка "Назад" ---
-    const backButton = document.getElementById("backButton");
-    if (backButton) {
-      // Если есть referrer (переход с другой страницы этого же сайта)
-      if (
-        document.referrer &&
-        document.referrer.includes(window.location.hostname)
-      ) {
-        backButton.href = document.referrer;
-      }
-      // Если передан параметр next, используем его (имеет приоритет)
-      const urlParams = new URLSearchParams(window.location.search);
-      const next = urlParams.get("next");
-      if (next) {
-        backButton.href = next;
-      }
-    }
   });
 </script>
-
 {% endblock %}
