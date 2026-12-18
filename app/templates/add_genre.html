@@ -1,37 +1,20 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set add_title = 'Добавление жанра' %} {% set add_icon =
+'bi-plus-circle' %} {% set back_url = url_for('genres.genre_list') %} {% include
+'partials/add_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-plus-circle"></i> Добавление жанра
-        </h2>
-        <span class="badge bg-opacity-75 text-white fs-6"
-          >Все поля необязательны, кроме отмеченных </span
-        ><span class="text-danger">*</span>
-      </div>
-      <div class="d-flex gap-2">
-        <a
-          href="{{ url_for('genres.genre_list') }}"
-          class="btn btn-outline-light"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку
-        </a>
-      </div>
-    </div>
-
     <form method="POST" action="{{ url_for('genres.add_genre') }}" novalidate>
       {{ form.csrf_token }}
       <input type="hidden" name="book_id" value="{{ book_id }}" />
 
-      <!-- Вкладки -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-header transparent-card-header">
           <ul
             class="nav nav-tabs card-header-tabs"
             id="genreTabs"
+            data-tabs-id="genreTabs"
             role="tablist"
           >
             <li class="nav-item" role="presentation">
@@ -50,7 +33,6 @@ content %}
         </div>
         <div class="card-body transparent-card-body">
           <div class="tab-content" id="genreTabsContent">
-            <!-- Вкладка: Основная информация -->
             <div class="tab-pane fade show active" id="main" role="tabpanel">
               <div class="mb-3">
                 {{ form.name.label(class="form-label fw-bold main-text-color")
@@ -60,7 +42,7 @@ content %}
                 if form.name.errors else ""), placeholder="Например:
                 'Фантастика'") }} {% if form.name.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.name.errors %} {{ error }} {% endfor %}
+                  {% for error in form.name.errors %}{{ error }}{% endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">Название жанра</div>
@@ -80,56 +62,10 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('genres.genre_list') }}"
-                class="btn btn-outline-light btn-lg"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              {{ form.submit(class="btn btn-edit btn-lg") }}
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/add_form_actions.html' %}
     </form>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#genreTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeAddGenreTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeAddGenreTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
 {% endblock %}

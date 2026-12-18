@@ -1,27 +1,10 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set add_title = 'Добавление переводчика' %} {% set add_icon =
+'bi-translate' %} {% set back_url = url_for('interpreters.interpreter_list') %}
+{% include 'partials/add_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-translate"></i> Добавление переводчика
-        </h2>
-        <span class="badge bg-opacity-75 text-white fs-6"
-          >Все поля необязательны, кроме отмеченных </span
-        ><span class="text-danger">*</span>
-      </div>
-      <div class="d-flex gap-2">
-        <a
-          href="{{ url_for('interpreters.interpreter_list') }}"
-          class="btn btn-outline-light"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку
-        </a>
-      </div>
-    </div>
-
     <!-- Поиск переводчика в интернете -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
@@ -67,7 +50,7 @@ content %}
             </div>
           </div>
           <div class="col-md-2">
-            <label class="form-label main-text-color"> </label>
+            <label class="form-label main-text-color">&nbsp;</label>
             <button
               class="btn btn-outline-light w-100"
               type="button"
@@ -84,7 +67,6 @@ content %}
           ></div>
         </div>
 
-        <!-- Результаты поиска -->
         <div id="interpreterSearchResults" class="mt-3" style="display: none">
           <h6 class="main-text-color">Найденные переводчики:</h6>
           <div
@@ -139,12 +121,12 @@ content %}
       {{ form.csrf_token }}
       <input type="hidden" name="book_id" value="{{ book_id }}" />
 
-      <!-- Вкладки -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-header transparent-card-header">
           <ul
             class="nav nav-tabs card-header-tabs"
             id="interpreterTabs"
+            data-tabs-id="interpreterTabs"
             role="tablist"
           >
             <li class="nav-item" role="presentation">
@@ -177,7 +159,6 @@ content %}
           <div class="tab-content" id="interpreterTabsContent">
             <!-- Вкладка 1: Основная информация -->
             <div class="tab-pane fade show active" id="main" role="tabpanel">
-              <!-- ФИО переводчика -->
               <div class="row">
                 <div class="col-md-4">
                   <div class="mb-3">
@@ -189,7 +170,7 @@ content %}
                     placeholder="Например: 'Галь'", id="interpreterLastname") }}
                     {% if form.lastname.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.lastname.errors %} {{ error }} {%
+                      {% for error in form.lastname.errors %}{{ error }}{%
                       endfor %}
                     </div>
                     {% endif %}
@@ -231,7 +212,6 @@ content %}
                 >
               </div>
 
-              <!-- Ссылки и дополнительная информация -->
               <div class="mt-3">
                 <div class="mb-3">
                   {{ form.ref_interpreter.label(class="form-label fw-bold
@@ -299,7 +279,6 @@ content %}
                 </h5>
               </div>
 
-              <!-- Выбор языков -->
               <div class="mb-3">
                 <label class="form-label fw-bold main-text-color"
                   >Добавить язык</label
@@ -329,7 +308,6 @@ content %}
                 </div>
               </div>
 
-              <!-- Список выбранных языков -->
               <div id="selectedLanguagesContainer">
                 <div class="alert transparent-alert" id="noLanguagesMessage">
                   <i class="bi bi-info-circle main-text-color"></i>
@@ -342,7 +320,6 @@ content %}
                 ></div>
               </div>
 
-              <!-- Информация о языках -->
               <div class="alert alert-info transparent-alert mt-3">
                 <i class="bi bi-info-circle main-text-color"></i>
                 <strong class="main-text-color">Примечание:</strong>
@@ -356,44 +333,19 @@ content %}
         </div>
       </div>
 
-      <!-- Скрытое поле для ID языков -->
       <input type="hidden" name="language_ids" id="languageIds" value="" />
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('interpreters.interpreter_list') }}"
-                class="btn btn-outline-light btn-lg"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              {{ form.submit(class="btn btn-edit btn-lg") }}
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/add_form_actions.html' %}
     </form>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
 <script>
   // Загрузка источников для переводчиков
   function loadInterpreterSources() {
     const select = document.getElementById("interpreterSourceSelect");
     select.innerHTML = '<option value="">Загрузка источников...</option>';
-
     fetch("/api/sources?type=interpreters")
       .then((response) => {
         if (!response.ok) throw new Error("Ошибка загрузки источников");
@@ -419,7 +371,6 @@ content %}
   function loadAggregators() {
     const select = document.getElementById("aggregatorSelect");
     select.innerHTML = '<option value="">Загрузка агрегаторов...</option>';
-
     fetch("/api/aggregators")
       .then((response) => {
         if (!response.ok) throw new Error("Ошибка загрузки агрегаторов");
@@ -489,17 +440,15 @@ content %}
           badge.className =
             "badge d-flex align-items-center gap-2 p-2 main-text-color";
           badge.innerHTML = `
-                    <i class="bi bi-globe"></i> ${lang.name}
-                    <button type="button" class="btn-close btn-close-white" 
-                            style="font-size: 0.6rem;" 
-                            data-language-id="${lang.id}"
-                            onclick="removeLanguage(${lang.id})"></button>
-                `;
+            <i class="bi bi-globe"></i> ${lang.name}
+            <button type="button" class="btn-close btn-close-white"
+                    style="font-size: 0.6rem;"
+                    data-language-id="${lang.id}"
+                    onclick="removeLanguage(${lang.id})"></button>
+          `;
           selectedLanguagesList.appendChild(badge);
         });
       }
-
-      // Обновляем скрытое поле с ID языков
       const languageIds = selectedLanguages.map((lang) => lang.id).join(",");
       languageIdsInput.value = languageIds;
       console.log("Selected language IDs:", languageIds);
@@ -516,23 +465,13 @@ content %}
         alert("Пожалуйста, выберите язык из списка.");
         return;
       }
-
-      // Проверяем, не добавлен ли уже этот язык
       if (selectedLanguages.some((lang) => lang.id === languageId)) {
         alert("Этот язык уже добавлен.");
         return;
       }
 
-      // Добавляем язык
-      selectedLanguages.push({
-        id: languageId,
-        name: languageName,
-      });
-
-      // Обновляем отображение
+      selectedLanguages.push({ id: languageId, name: languageName });
       updateLanguagesDisplay();
-
-      // Сбрасываем выбор
       languageSelect.value = "";
     });
 
@@ -571,7 +510,6 @@ content %}
         btn.disabled = true;
         btn.innerHTML =
           '<span class="spinner-border spinner-border-sm" role="status"></span>';
-
         statusDiv.textContent = "Поиск...";
         statusDiv.className = "form-text text-primary";
         resultsDiv.style.display = "none";
@@ -601,7 +539,6 @@ content %}
             if (data.error) {
               throw new Error(data.error);
             }
-
             if (!data || data.length === 0) {
               statusDiv.textContent = "Переводчики не найдены.";
               statusDiv.className = "form-text text-warning";
@@ -618,12 +555,12 @@ content %}
               item.className =
                 "list-group-item list-group-item-action bg-transparent main-text-color border-light";
               item.innerHTML = `
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1 main-text-color">${interpreter.name}</h6>
-                            <small class="text-white-50">${interpreter.source || "Источник неизвестен"}</small>
-                        </div>
-                        ${interpreter.book ? `<p class="mb-1 small text-white-50">Книга: ${interpreter.book}</p>` : ""}
-                    `;
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1 main-text-color">${interpreter.name}</h6>
+                <small class="text-white-50">${interpreter.source || "Источник неизвестен"}</small>
+              </div>
+              ${interpreter.book ? `<p class="mb-1 small text-white-50">Книга: ${interpreter.book}</p>` : ""}
+            `;
               item.addEventListener("click", function (e) {
                 e.preventDefault();
                 fillInterpreterForm(interpreter);
@@ -640,12 +577,12 @@ content %}
           .catch((error) => {
             console.error("Ошибка поиска:", error);
             statusDiv.innerHTML = `
-                    <span class="text-danger">❌ ${error.message}</span>
-                    <br>
-                    <button class="btn btn-sm btn-outline-light mt-1" onclick="manualInterpreterEntry()">
-                        <i class="bi bi-pencil"></i> Ввести данные вручную
-                    </button>
-                `;
+            <span class="text-danger">❌ ${error.message}</span>
+            <br>
+            <button class="btn btn-sm btn-outline-light mt-1" onclick="manualInterpreterEntry()">
+              <i class="bi bi-pencil"></i> Ввести данные вручную
+            </button>
+          `;
             statusDiv.className = "form-text";
           })
           .finally(() => {
@@ -670,7 +607,6 @@ content %}
           statusDiv.className = "form-text text-warning";
           return;
         }
-
         if (!query) {
           statusDiv.textContent =
             "Пожалуйста, введите имя переводчика для поиска.";
@@ -678,7 +614,6 @@ content %}
           return;
         }
 
-        // Получаем данные из выбранной опции
         const select = document.getElementById("aggregatorSelect");
         const selectedOption = select.options[select.selectedIndex];
         const urlTemplate = selectedOption.dataset.urlTemplate;
@@ -693,16 +628,13 @@ content %}
         btn.disabled = true;
         btn.innerHTML =
           '<span class="spinner-border spinner-border-sm" role="status"></span>';
-
         const encodedQuery = encodeURIComponent(query);
 
         if (searchType === "redirect") {
-          // Для Alib.ru используем серверный редирект с перекодировкой
           window.open(`/go/alib?q=${encodedQuery}`, "_blank");
           statusDiv.textContent = `Поиск "${query}" выполняется на ${selectedOption.textContent}...`;
           statusDiv.className = "form-text text-success";
         } else {
-          // Для стандартных агрегаторов открываем URL
           const url = urlTemplate.replace("{query}", encodedQuery);
           window.open(url, "_blank");
           statusDiv.textContent = `Поиск "${query}" открыт на ${selectedOption.textContent}.`;
@@ -715,7 +647,6 @@ content %}
 
     // --- Функция заполнения формы переводчика ---
     function fillInterpreterForm(interpreter) {
-      // Разделяем имя на части
       const parts = interpreter.name.split(" ");
       const lastname = parts[0] || "";
       const firstname = parts.slice(1).join(" ") || "";
@@ -724,11 +655,9 @@ content %}
       document.getElementById("interpreterFirstname").value = firstname;
       document.getElementById("interpreterSecondname").value = "";
 
-      // Ссылка
       document.getElementById("interpreterRef").value =
         `https://www.google.com/search?q=${encodeURIComponent(interpreter.name)}+переводчик`;
 
-      // Комментарий
       const comment = document.getElementById("interpreterComment");
       const sourceInfo = `Найден через ${interpreter.source || "неизвестный источник"}${interpreter.book ? `, книга: ${interpreter.book}` : ""}`;
       if (comment.value) {
@@ -737,7 +666,6 @@ content %}
         comment.value = sourceInfo;
       }
 
-      // Обновляем предпросмотр ФИО
       updateFioPreviewInterpreter();
     }
 
@@ -760,7 +688,6 @@ content %}
         document.getElementById("interpreterSearchStatus").className =
           "form-text text-white-50";
         document.getElementById("interpreterSearchQuery").value = "";
-        // Очищаем агрегатор
         document.getElementById("aggregatorSearchQuery").value = "";
         document.getElementById("aggregatorSearchStatus").textContent =
           "Выберите агрегатор и введите запрос для поиска.";
@@ -845,7 +772,6 @@ content %}
           document.getElementById("searchInterpreterBtn").click();
         }
       });
-
     document
       .getElementById("aggregatorSearchQuery")
       .addEventListener("keypress", function (e) {
@@ -853,25 +779,6 @@ content %}
           document.getElementById("searchAggregatorBtn").click();
         }
       });
-
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#interpreterTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeAddInterpreterTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeAddInterpreterTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
   });
 
   // Инициализация предпросмотра при загрузке
@@ -879,5 +786,4 @@ content %}
     setTimeout(updateFioPreviewInterpreter, 100);
   });
 </script>
-
 {% endblock %}

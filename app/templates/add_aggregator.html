@@ -1,25 +1,10 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set add_title = 'Добавление агрегатора' %} {% set add_icon =
+'bi-plus-circle' %} {% set back_url = url_for('aggregators.aggregator_list') %}
+{% include 'partials/add_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-plus-circle"></i> Добавление агрегатора
-          <span class="badge bg-opacity-75 text-white fs-6"
-            >Все поля необязательны, кроме отмеченных </span
-          ><span class="text-danger">*</span>
-        </h2>
-      </div>
-      <a
-        href="{{ url_for('aggregators.aggregator_list') }}"
-        class="btn btn-outline-light"
-      >
-        <i class="bi bi-arrow-left"></i> Назад к списку
-      </a>
-    </div>
-
     <form
       method="POST"
       action="{{ url_for('aggregators.add_aggregator') }}"
@@ -27,15 +12,13 @@ content %}
     >
       {{ form.csrf_token }}
 
-      <!-- Вкладки -->
-      <div class="card shadow-sm transparent-card">
+      <div class="card shadow-sm transparent-card mb-4">
         <div class="card-body transparent-card-body">
           <div class="tab-content" id="aggregatorTabsContent">
-            <!-- Вкладка: Основная информация -->
             <div class="tab-pane fade show active" id="main" role="tabpanel">
               <div class="row">
                 <div class="col-md-6">
-                  <div>
+                  <div class="mb-3">
                     {{ form.name.label(class="form-label fw-bold
                     main-text-color") }}
                     <span class="text-danger">*</span>
@@ -43,8 +26,7 @@ content %}
                     is-invalid" if form.name.errors else ""),
                     placeholder="Например: Ozon") }} {% if form.name.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.name.errors %} {{ error }} {% endfor
-                      %}
+                      {% for error in form.name.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">
@@ -61,8 +43,7 @@ content %}
                     is-invalid" if form.code.errors else ""),
                     placeholder="Например: ozon") }} {% if form.code.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.code.errors %} {{ error }} {% endfor
-                      %}
+                      {% for error in form.code.errors %}{{ error }}{% endfor %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">
@@ -81,12 +62,12 @@ content %}
                 placeholder="https://www.ozon.ru/search/?text={query}") }} {% if
                 form.url_template.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.url_template.errors %} {{ error }} {%
+                  {% for error in form.url_template.errors %}{{ error }}{%
                   endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">
-                  Шаблон URL с <code class="text-white-50">{query}</code> -
+                  Шаблон URL с <code class="text-white-50">{query}</code> —
                   вместо него будет подставлен поисковый запрос
                   <br />
                   <small class="text-white-50"
@@ -104,7 +85,7 @@ content %}
                 is-invalid" if form.icon.errors else ""),
                 placeholder="bi-box-seam") }} {% if form.icon.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.icon.errors %} {{ error }} {% endfor %}
+                  {% for error in form.icon.errors %}{{ error }}{% endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">
@@ -152,13 +133,13 @@ content %}
                     form.search_type.errors else "")) }} {% if
                     form.search_type.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.search_type.errors %} {{ error }} {%
+                      {% for error in form.search_type.errors %}{{ error }}{%
                       endfor %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">
-                      <strong>Стандартный</strong> - открытие URL с запросом<br />
-                      <strong>Редирект</strong> - специальная обработка с
+                      <strong>Стандартный</strong> — открытие URL с запросом<br />
+                      <strong>Редирект</strong> — специальная обработка с
                       перекодировкой
                     </div>
                   </div>
@@ -179,56 +160,30 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('aggregators.aggregator_list') }}"
-                class="btn btn-outline-light btn-lg"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              {{ form.submit(class="btn btn-edit btn-lg") }}
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/add_form_actions.html' %}
     </form>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // Предпросмотр иконки
-    const iconInput = document.getElementById("icon");
-    const iconPreview = document.getElementById("iconPreview");
-
+    var iconInput = document.getElementById("icon");
+    var iconPreview = document.getElementById("iconPreview");
     if (iconInput && iconPreview) {
       iconInput.addEventListener("input", function () {
-        const iconClass = this.value.trim() || "bi-box-seam";
+        var iconClass = this.value.trim() || "bi-box-seam";
         iconPreview.className = "bi " + iconClass + " fs-4 main-text-color";
       });
     }
 
-    // Валидация URL шаблона
-    const urlTemplateInput = document.getElementById("url_template");
+    var urlTemplateInput = document.getElementById("url_template");
     if (urlTemplateInput) {
       urlTemplateInput.addEventListener("blur", function () {
-        const value = this.value.trim();
+        var value = this.value.trim();
         if (value && !value.includes("{query}")) {
           this.classList.add("is-invalid");
-          let feedback = this.parentElement.querySelector(".invalid-feedback");
+          var feedback = this.parentElement.querySelector(".invalid-feedback");
           if (!feedback) {
             feedback = document.createElement("div");
             feedback.className = "invalid-feedback d-block";
@@ -237,32 +192,11 @@ content %}
           }
         } else {
           this.classList.remove("is-invalid");
-          const feedback =
-            this.parentElement.querySelector(".invalid-feedback");
-          if (feedback) feedback.remove();
+          var fb = this.parentElement.querySelector(".invalid-feedback");
+          if (fb) fb.remove();
         }
       });
     }
-
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#aggregatorTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeAddAggregatorTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeAddAggregatorTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
   });
 </script>
-
 {% endblock %}

@@ -1,36 +1,19 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
+content %} {% set add_title = 'Добавление формата' %} {% set add_icon =
+'bi-plus-circle' %} {% set back_url = url_for('formats.format_list') %} {%
+include 'partials/add_page_header.html' %}
+
 <div class="row">
   <div class="col-lg-8 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-plus-circle"></i> Добавление формата
-        </h2>
-        <span class="badge bg-opacity-75 text-white fs-6"
-          >Все поля необязательны, кроме отмеченных </span
-        ><span class="text-danger">*</span>
-      </div>
-      <div class="d-flex gap-2">
-        <a
-          href="{{ url_for('formats.format_list') }}"
-          class="btn btn-outline-light"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку
-        </a>
-      </div>
-    </div>
-
     <form method="POST" action="{{ url_for('formats.add_format') }}" novalidate>
       {{ form.csrf_token }}
 
-      <!-- Вкладки -->
       <div class="card shadow-sm mb-4 transparent-card">
         <div class="card-header transparent-card-header">
           <ul
             class="nav nav-tabs card-header-tabs"
             id="formatTabs"
+            data-tabs-id="formatTabs"
             role="tablist"
           >
             <li class="nav-item" role="presentation">
@@ -49,7 +32,6 @@ content %}
         </div>
         <div class="card-body transparent-card-body">
           <div class="tab-content" id="formatTabsContent">
-            <!-- Вкладка: Основная информация -->
             <div class="tab-pane fade show active" id="main" role="tabpanel">
               <div class="mb-3">
                 {{ form.format.label(class="form-label fw-bold main-text-color")
@@ -60,7 +42,7 @@ content %}
                 placeholder="Например: 'A4'", id="formatCode") }} {% if
                 form.format.errors %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.format.errors %} {{ error }} {% endfor %}
+                  {% for error in form.format.errors %}{{ error }}{% endfor %}
                 </div>
                 {% endif %}
                 <div class="form-text text-white-50">
@@ -77,7 +59,7 @@ content %}
                     ""), type="number", min="0", placeholder="Например: '210'",
                     id="formatWidth") }} {% if form.width.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.width.errors %} {{ error }} {% endfor
+                      {% for error in form.width.errors %}{{ error }}{% endfor
                       %}
                     </div>
                     {% endif %}
@@ -94,8 +76,8 @@ content %}
                     ""), type="number", min="0", placeholder="Например: '297'",
                     id="formatHeight") }} {% if form.height.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.height.errors %} {{ error }} {%
-                      endfor %}
+                      {% for error in form.height.errors %}{{ error }}{% endfor
+                      %}
                     </div>
                     {% endif %}
                     <div class="form-text text-white-50">
@@ -115,7 +97,6 @@ content %}
                 </div>
               </div>
 
-              <!-- Визуализация формата -->
               <div class="mt-3 p-3 rounded transparent-alert">
                 <h6 class="fw-bold main-text-color">
                   <i class="bi bi-eye"></i> Предпросмотр формата
@@ -150,54 +131,27 @@ content %}
         </div>
       </div>
 
-      <!-- Кнопки действия -->
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div
-            class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-          >
-            <div>
-              <span class="text-white-50">
-                <i class="bi bi-info-circle"></i>
-                Поля с <span class="text-danger">*</span> обязательны для
-                заполнения
-              </span>
-            </div>
-            <div class="d-flex gap-2">
-              <a
-                href="{{ url_for('formats.format_list') }}"
-                class="btn btn-outline-light btn-lg"
-              >
-                <i class="bi bi-x-circle"></i> Отмена
-              </a>
-              {{ form.submit(class="btn btn-edit btn-lg") }}
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'partials/add_form_actions.html' %}
     </form>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // Обновление предпросмотра формата
-    const widthInput = document.getElementById("formatWidth");
-    const heightInput = document.getElementById("formatHeight");
-    const formatInput = document.getElementById("formatCode");
-    const preview = document.getElementById("formatPreview");
-    const formatLabel = document.getElementById("formatLabel");
-    const sizeLabel = document.getElementById("sizeLabel");
+    var widthInput = document.getElementById("formatWidth");
+    var heightInput = document.getElementById("formatHeight");
+    var formatInput = document.getElementById("formatCode");
+    var preview = document.getElementById("formatPreview");
+    var formatLabel = document.getElementById("formatLabel");
+    var sizeLabel = document.getElementById("sizeLabel");
 
     function updatePreview() {
-      const width = parseInt(widthInput.value) || 210;
-      const height = parseInt(heightInput.value) || 297;
-      const formatName = formatInput.value || "A4";
-
-      // Обновляем размеры предпросмотра (масштабируем для отображения)
-      const maxSize = 160;
-      let displayWidth, displayHeight;
-
+      var width = parseInt(widthInput.value) || 210;
+      var height = parseInt(heightInput.value) || 297;
+      var formatName = formatInput.value || "A4";
+      var maxSize = 160;
+      var displayWidth, displayHeight;
       if (width > height) {
         displayWidth = maxSize;
         displayHeight = (height / width) * maxSize;
@@ -205,45 +159,18 @@ content %}
         displayHeight = maxSize;
         displayWidth = (width / height) * maxSize;
       }
-
-      // Ограничиваем минимальный размер для наглядности
       displayWidth = Math.max(displayWidth, 40);
       displayHeight = Math.max(displayHeight, 40);
-
       preview.style.width = Math.min(displayWidth, maxSize) + "px";
       preview.style.height = Math.min(displayHeight, maxSize) + "px";
-
-      // Обновляем метки
       formatLabel.textContent = formatName;
-      sizeLabel.textContent = `${width} x ${height} мм`;
+      sizeLabel.textContent = width + " x " + height + " мм";
     }
 
     if (widthInput) widthInput.addEventListener("input", updatePreview);
     if (heightInput) heightInput.addEventListener("input", updatePreview);
     if (formatInput) formatInput.addEventListener("input", updatePreview);
-
-    // Инициализация предпросмотра
     updatePreview();
-
-    // --- Сохранение активной вкладки ---
-    const tabs = document.querySelectorAll(
-      '#formatTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeAddFormatTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeAddFormatTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
   });
 </script>
-
 {% endblock %}

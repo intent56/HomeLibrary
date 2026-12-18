@@ -1,0 +1,19 @@
+{# Заголовок страницы добавления + кнопка "Назад". Ожидает: add_title, add_icon,
+back_url, [back_label] (по умолчанию "Назад к списку"), [back_icon] (по
+умолчанию "bi-arrow-left") #}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="main-text-color">
+      <i class="bi {{ add_icon }}"></i> {{ add_title }}
+    </h2>
+    <span class="badge bg-opacity-75 text-white fs-6">
+      Все поля необязательны, кроме отмеченных </span
+    ><span class="text-danger">*</span>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ back_url }}" class="btn btn-outline-light">
+      <i class="bi {{ back_icon|default('bi-arrow-left') }}"></i>
+      {{ back_label|default('Назад к списку') }}
+    </a>
+  </div>
+</div>
