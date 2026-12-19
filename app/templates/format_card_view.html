@@ -2,30 +2,20 @@
 content %}
 <div class="row justify-content-center">
   <div class="col-lg-10">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-aspect-ratio"></i> Карточка формата
-        </h2>
-      </div>
-      <div class="d-flex gap-2">
-        <a
-          href="{{ url_for('formats.format_list', 
-                    page=return_page) }}"
-          class="btn btn-outline-light"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку
-        </a>
-      </div>
-    </div>
+    {% set card_title = 'Карточка формата' %} {% set card_icon =
+    'bi-aspect-ratio' %} {% set card_entity_name = format.format %} {% set
+    card_smart_back = true %} {% set card_return_to = return_to %} {% set
+    card_book_id = book_id %} {% set card_return_page = return_page %} {% set
+    card_search = search %} {% set card_author_search = author_search %} {% set
+    card_interpreter_search = interpreter_search %} {% set card_genre_search =
+    genre_search %} {% include 'partials/card_header.html' %}
 
-    <!-- Вкладки -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <ul
           class="nav nav-tabs card-header-tabs"
-          id="formatTabs"
+          id="formatViewTabs"
+          data-tabs-id="formatViewTabs"
           role="tablist"
         >
           <li class="nav-item" role="presentation">
@@ -55,8 +45,7 @@ content %}
         </ul>
       </div>
       <div class="card-body transparent-card-body">
-        <div class="tab-content" id="formatTabsContent">
-          <!-- Вкладка 1: Информация о формате -->
+        <div class="tab-content" id="formatViewTabsContent">
           <div class="tab-pane fade show active" id="info" role="tabpanel">
             <div class="row mb-4">
               <div class="col-md-4 text-center">
@@ -65,30 +54,27 @@ content %}
                 </div>
               </div>
               <div class="col-md-8">
-                <h3 class="mb-3 main-text-color fw-bold">
-                  {{ format.format }}
-                </h3>
                 <table class="table table-borderless transparent-table">
                   <tr>
-                    <th style="width: 35%" class="text-white-50">
-                      Код формата:
-                    </th>
+                    <th style="width: 35%">Код формата:</th>
                     <td>{{ format.format }}</td>
                   </tr>
                   <tr>
                     <th>Высота (мм):</th>
                     <td class="fw-bold">
-                      {% if format.height %} {{ format.height }} {% else %}
-                      <span class="text-white-50">не указано</span>
-                      {% endif %}
+                      {% if format.height %}{{ format.height }}{% else %}<span
+                        class="text-white-50"
+                        >не указано</span
+                      >{% endif %}
                     </td>
                   </tr>
                   <tr>
                     <th>Ширина (мм):</th>
                     <td class="fw-bold">
-                      {% if format.width %} {{ format.width }} {% else %}
-                      <span class="text-white-50">не указано</span>
-                      {% endif %}
+                      {% if format.width %}{{ format.width }}{% else %}<span
+                        class="text-white-50"
+                        >не указано</span
+                      >{% endif %}
                     </td>
                   </tr>
                   <tr>
@@ -102,20 +88,20 @@ content %}
                 </table>
               </div>
             </div>
-
             {% if format.comment %}
             <div class="mt-3">
               <h5 class="fw-bold main-text-color">
                 <i class="bi bi-chat"></i> Комментарий:
               </h5>
-              <div class="p-3 rounded transparent-comment">
+              <div
+                class="p-3 rounded transparent-comment comment-cell text-white"
+              >
                 {{ format.comment|safe }}
               </div>
             </div>
             {% endif %}
           </div>
 
-          <!-- Вкладка 2: Книги этого формата -->
           <div class="tab-pane fade" id="books" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-book"></i> Книги формата "{{ format.format }}":
@@ -149,11 +135,6 @@ content %}
                             border-color: rgba(255, 255, 255, 0.2);
                             background: transparent;
                           "
-                          onerror="
-                            this.onerror = null;
-                            this.src =
-                              'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                          "
                         />
                         {% else %}
                         <div
@@ -173,36 +154,31 @@ content %}
                         {% endif %}
                       </div>
                     </td>
-                    <td>
-                      <strong>{{ book.name }}</strong>
-                    </td>
+                    <td><strong>{{ book.name }}</strong></td>
                     <td>
                       {% if book.author_books %} {% for author in
                       book.author_books %}
                       <strong
-                        >{{ author.lastname }} {% if author.firstname %} {{
-                        author.firstname.0 }}.{% endif %} {% if
-                        author.secondname %} {{ author.secondname.0 }}.{% endif
-                        %}</strong
+                        >{{ author.lastname }}{% if author.firstname %} {{
+                        author.firstname.0 }}.{% endif %}{% if author.secondname
+                        %} {{ author.secondname.0 }}.{% endif %}</strong
                       ><br />
                       {% endfor %} {% else %}
                       <span class="text-white-50 small">Нет авторов</span>
                       {% endif %}
                     </td>
                     <td>
-                      {% if book.year_edition %}
-                      <strong>{{ book.year_edition }}</strong>
-                      {% else %}
-                      <span class="text-light-50"
+                      {% if book.year_edition %}<strong
+                        >{{ book.year_edition }}</strong
+                      >{% else %}<span class="text-light-50"
                         ><i class="bi bi-tag"></i>-</span
-                      >
-                      {% endif %}
+                      >{% endif %}
                     </td>
                     <td>
                       {% if book.publisher_books %} {% for publisher in
-                      book.publisher_books %}
-                      <strong>{{ publisher.name }}</strong><br />
-                      {% endfor %} {% else %}
+                      book.publisher_books %}<strong
+                        >{{ publisher.name }}</strong
+                      ><br />{% endfor %} {% else %}
                       <span class="text-light-50"
                         ><i class="bi bi-tag"></i> Нет издателя</span
                       >
@@ -214,7 +190,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ -->
             {% if pagination and pagination.pages > 1 %}
             <div class="pagination-container mt-3">
               <nav aria-label="Навигация по страницам">
@@ -227,25 +202,22 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('formats.format_card', format_id=format.id, page=1, return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      href="{{ url_for('formats.format_view', format_id=format.id, page=1, return_page=return_page) }}"
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('formats.format_card', format_id=format.id, page=pagination.prev_num, return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      href="{{ url_for('formats.format_view', format_id=format.id, page=pagination.prev_num, return_page=return_page) }}"
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination.page - 2 %} {% set right =
-                  pagination.page + 2 %} {% if left < 1 %}{% set left=1 %}{%
-                  endif %} {% if right> pagination.pages %}{% set right =
+                  {% set left = pagination.page - 2 %}{% set right =
+                  pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
+                  endif %} {% if right > pagination.pages %}{% set right =
                   pagination.pages %}{% endif %} {% if left > 1 %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
@@ -256,45 +228,40 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('formats.format_card', format_id=format.id, page=p, return_page=return_page) }}"
+                      href="{{ url_for('formats.format_view', format_id=format.id, page=p, return_page=return_page) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('formats.format_card', format_id=format.id, page=pagination.next_num, return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      href="{{ url_for('formats.format_view', format_id=format.id, page=pagination.next_num, return_page=return_page) }}"
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('formats.format_card', format_id=format.id, page=pagination.pages, return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      href="{{ url_for('formats.format_view', format_id=format.id, page=pagination.pages, return_page=return_page) }}"
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination.items|length }} из {{ pagination.total
                 }} книг
-                <span class="mx-2">|</span>
-                Страница {{ pagination.page }} из {{ pagination.pages }}
+                <span class="mx-2">|</span> Страница {{ pagination.page }} из {{
+                pagination.pages }}
               </div>
             </div>
             {% endif %} {% else %}
@@ -315,28 +282,6 @@ content %}
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Сохранение активной вкладки
-    const tabs = document.querySelectorAll(
-      '#formatTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeFormatTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeFormatTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

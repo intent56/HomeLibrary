@@ -2,69 +2,28 @@
 content %}
 <div class="row justify-content-center">
   <div class="col-lg-10">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-tags"></i> Карточка жанра
-        </h2>
-        <p class="text-white fw-bold fs-2 mt-4">{{ genre.name }}</p>
-      </div>
+    {% set card_title = 'Карточка жанра' %} {% set card_icon = 'bi-tags' %} {%
+    set card_entity_name = genre.name %} {% set card_smart_back = true %} {% set
+    card_return_to = return_to %} {% set card_book_id = book_id %} {% set
+    card_return_page = return_page %} {% set card_search = search %} {% set
+    card_author_search = author_search %} {% set card_interpreter_search =
+    interpreter_search %} {% set card_genre_search = genre_search %} {% include
+    'partials/card_header.html' %}
 
-      <div>
-        {% if return_to == 'book_detail' and book_id %}
-        <a
-          href="{{ url_for('main.book_detail', 
-                     book_id=book_id,
-                     page=return_page,
-                     search=search,
-                     author_search=author_search,
-                     interpreter_search=interpreter_search,
-                     genre_search=genre_search) }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к книге
-        </a>
-        {% elif return_to == 'genre_list' %}
-        <a
-          href="{{ url_for('genres.genre_list', 
-                     genre_id=genre.id,
-                     page=return_page,
-                     search=search) }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку авторов
-        </a>
-        {% else %}
-        <a
-          href="{{ url_for('main.book_list',
-                     page=return_page,
-                     search=search,
-                     author_search=author_search,
-                     interpreter_search=interpreter_search,
-                     genre_search=genre_search) }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку книг
-        </a>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Вкладки -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <ul
           class="nav nav-tabs card-header-tabs"
           id="genreViewTabs"
+          data-tabs-id="genreViewTabs"
           role="tablist"
         >
           <li class="nav-item" role="presentation">
             <button
               class="nav-link active"
-              id="main-tab"
+              id="info-tab"
               data-bs-toggle="tab"
-              data-bs-target="#main"
+              data-bs-target="#info"
               type="button"
               role="tab"
             >
@@ -87,11 +46,9 @@ content %}
       </div>
       <div class="card-body transparent-card-body">
         <div class="tab-content" id="genreViewTabsContent">
-          <!-- Вкладка 1: Информация о жанре -->
-          <div class="tab-pane fade show active" id="main" role="tabpanel">
+          <div class="tab-pane fade show active" id="info" role="tabpanel">
             <div class="row">
               <div class="col-md-4 mb-4 mb-md-0">
-                <!-- У жанра нет фото, используем иконку -->
                 <div
                   class="bg-transparent d-inline-flex align-items-center justify-content-center shadow-sm"
                   style="
@@ -120,20 +77,20 @@ content %}
                 </table>
               </div>
             </div>
-
             {% if genre.comment %}
             <div class="mt-4">
               <h5 class="fw-bold main-text-color">
                 <i class="bi bi-chat"></i> Комментарий:
               </h5>
-              <div class="p-3 rounded transparent-comment text-white">
+              <div
+                class="p-3 rounded transparent-comment comment-cell text-white"
+              >
                 {{ genre.comment|safe }}
               </div>
             </div>
             {% endif %}
           </div>
 
-          <!-- Вкладка 2: Книги в жанре -->
           <div class="tab-pane fade" id="books" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-book"></i> Книги в жанре:
@@ -167,11 +124,6 @@ content %}
                             border-color: rgba(255, 255, 255, 0.2);
                             background: transparent;
                           "
-                          onerror="
-                            this.onerror = null;
-                            this.src =
-                              'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                          "
                         />
                         {% else %}
                         <div
@@ -191,40 +143,35 @@ content %}
                         {% endif %}
                       </div>
                     </td>
-                    <td>
-                      <strong>{{ book.name }}</strong>
-                    </td>
+                    <td><strong>{{ book.name }}</strong></td>
                     <td>
                       {% if book.author_books %} {% for author in
                       book.author_books %}
                       <strong
-                        >{{ author.lastname }} {% if author.firstname %} {{
-                        author.firstname.0 }}.{% endif %} {% if
-                        author.secondname %} {{ author.secondname.0 }}.{% endif
-                        %}</strong
+                        >{{ author.lastname }}{% if author.firstname %} {{
+                        author.firstname.0 }}.{% endif %}{% if author.secondname
+                        %} {{ author.secondname.0 }}.{% endif %}</strong
                       ><br />
                       {% endfor %} {% else %}
                       <span class="text-light-50"
-                        ><i class="bi bi-tag"></i>Нет авторов</span
+                        ><i class="bi bi-tag"></i> Нет авторов</span
                       >
                       {% endif %}
                     </td>
                     <td>
-                      {% if book.year_edition %}
-                      <strong>{{ book.year_edition }}</strong>
-                      {% else %}
-                      <span class="text-light-50"
+                      {% if book.year_edition %}<strong
+                        >{{ book.year_edition }}</strong
+                      >{% else %}<span class="text-light-50"
                         ><i class="bi bi-tag"></i>-</span
-                      >
-                      {% endif %}
+                      >{% endif %}
                     </td>
                     <td>
                       {% if book.publisher_books %} {% for publisher in
-                      book.publisher_books %}
-                      <strong>{{ publisher.name }}</strong><br />
-                      {% endfor %} {% else %}
+                      book.publisher_books %}<strong
+                        >{{ publisher.name }}</strong
+                      ><br />{% endfor %} {% else %}
                       <span class="text-light-50"
-                        ><i class="bi bi-tag"></i>Нет издателей</span
+                        ><i class="bi bi-tag"></i> Нет издателей</span
                       >
                       {% endif %}
                     </td>
@@ -234,7 +181,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ -->
             {% if pagination and pagination.pages > 1 %}
             <div class="pagination-container mt-3">
               <nav aria-label="Навигация по страницам">
@@ -247,41 +193,20 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('genres.genre_view', 
-                              genre_id=genre.id, 
-                               books_page=1,
-                               book_id=book_id,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=return_page,
-                               return_to=return_to) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      href="{{ url_for('genres.genre_view', genre_id=genre.id, books_page=1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('genres.genre_view', 
-                              genre_id=genre.id, 
-                               books_page=pagination.prev_num,
-                               book_id=book_id,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=return_page,
-                               return_to=return_to) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      href="{{ url_for('genres.genre_view', genre_id=genre.id, books_page=pagination.prev_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination.page - 2 %} {% set right =
+                  {% set left = pagination.page - 2 %}{% set right =
                   pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
                   endif %} {% if right > pagination.pages %}{% set right =
                   pagination.pages %}{% endif %} {% if left > 1 %}
@@ -294,78 +219,45 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('genres.genre_view', 
-                               genre_id=genre.id, 
-                               books_page=p,
-                               book_id=book_id,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=return_page,
-                               return_to=return_to) }}"
+                      href="{{ url_for('genres.genre_view', genre_id=genre.id, books_page=p, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('genres.genre_view', 
-                              genre_id=genre.id, 
-                              books_page=pagination.next_num,
-                               book_id=book_id,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=return_page,
-                               return_to=return_to) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      href="{{ url_for('genres.genre_view', genre_id=genre.id, books_page=pagination.next_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('genres.genre_view', 
-                               genre_id=genre.id, 
-                               books_page=pagination.pages,
-                               book_id=book_id,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=return_page,
-                               return_to=return_to) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      href="{{ url_for('genres.genre_view', genre_id=genre.id, books_page=pagination.pages, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination.items|length }} из {{ pagination.total
                 }} книг
-                <span class="mx-2">|</span>
-                Страница {{ pagination.page }} из {{ pagination.pages }}
+                <span class="mx-2">|</span> Страница {{ pagination.page }} из {{
+                pagination.pages }}
               </div>
             </div>
             {% endif %} {% else %}
             <div class="alert alert-info transparent-alert">
-              <i class="bi bi-info-circle"></i>
-              В этом жанре пока нет книг
+              <i class="bi bi-info-circle"></i> В этом жанре пока нет книг
             </div>
             {% endif %}
           </div>
@@ -373,36 +265,14 @@ content %}
       </div>
       <div class="card-footer transparent-card-footer">
         <div class="d-flex justify-content-between align-items-center">
-          <span class="text-white-50">
-            <i class="bi bi-info-circle"></i> ID: {{ genre.id }}
-          </span>
+          <span class="text-white-50"
+            ><i class="bi bi-info-circle"></i> ID: {{ genre.id }}</span
+          >
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Сохранение активной вкладки
-    const tabs = document.querySelectorAll(
-      '#genreViewTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeGenreViewTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeGenreViewTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

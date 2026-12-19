@@ -1,0 +1,102 @@
+{# Заголовок карточки + подзаголовок + кнопка "Назад" (умная/простая) + опц.
+"Редактировать". Ожидает: card_title, card_icon, card_entity_name,
+card_back_url, card_back_label, [card_smart_back], [card_edit_url],
+[card_return_to], [card_book_id], [card_return_page], [card_search],
+[card_author_search], [card_interpreter_search], [card_genre_search] #}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="main-text-color">
+      <i class="bi {{ card_icon }}"></i> {{ card_title }}
+    </h2>
+    <p class="text-white fw-bold fs-2 mt-4">{{ card_entity_name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if card_smart_back %} {% if card_return_to == 'book_detail' and
+    card_book_id %}
+    <a
+      href="{{ url_for('main.book_detail',
+                     book_id=card_book_id,
+                     page=card_return_page,
+                     search=card_search,
+                     author_search=card_author_search,
+                     interpreter_search=card_interpreter_search,
+                     genre_search=card_genre_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к книге
+    </a>
+    {% elif card_return_to == 'author_list' %}
+    <a
+      href="{{ url_for('authors.author_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку авторов
+    </a>
+    {% elif card_return_to == 'publisher_list' %}
+    <a
+      href="{{ url_for('publishers.publisher_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку издателей
+    </a>
+    {% elif card_return_to == 'interpreter_list' %}
+    <a
+      href="{{ url_for('interpreters.interpreter_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку переводчиков
+    </a>
+    {% elif card_return_to == 'genre_list' %}
+    <a
+      href="{{ url_for('genres.genre_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку жанров
+    </a>
+    {% elif card_return_to == 'cover_list' %}
+    <a
+      href="{{ url_for('covers.cover_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку переплетов
+    </a>
+    {% elif card_return_to == 'format_list' %}
+    <a
+      href="{{ url_for('formats.format_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку форматов
+    </a>
+    {% elif card_return_to == 'language_list' %}
+    <a
+      href="{{ url_for('languages.language_list', page=card_return_page, search=card_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку языков
+    </a>
+    {% else %}
+    <a
+      href="{{ url_for('main.book_list',
+                     page=card_return_page,
+                     search=card_search,
+                     author_search=card_author_search,
+                     interpreter_search=card_interpreter_search,
+                     genre_search=card_genre_search) }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> Назад к списку книг
+    </a>
+    {% endif %} {% else %}
+    <a
+      href="{{ card_back_url }}"
+      class="btn btn-outline-light d-flex align-items-center"
+    >
+      <i class="bi bi-arrow-left"></i> {{ card_back_label|default('Назад') }}
+    </a>
+    {% endif %} {% if card_edit_url %}
+    <a href="{{ card_edit_url }}" class="btn btn-edit">
+      <i class="bi bi-pencil"></i> Редактировать
+    </a>
+    {% endif %}
+  </div>
+</div>

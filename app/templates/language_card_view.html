@@ -2,33 +2,20 @@
 content %}
 <div class="row justify-content-center">
   <div class="col-lg-10">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-globe"></i> Карточка языка
-        </h2>
-        <p class="text-white fw-bold fs-2 mt-4">{{ language.name }}</p>
-      </div>
+    {% set card_title = 'Карточка языка' %} {% set card_icon = 'bi-globe' %} {%
+    set card_entity_name = language.name %} {% set card_smart_back = true %} {%
+    set card_return_to = return_to %} {% set card_book_id = book_id %} {% set
+    card_return_page = return_page %} {% set card_search = search %} {% set
+    card_author_search = author_search %} {% set card_interpreter_search =
+    interpreter_search %} {% set card_genre_search = genre_search %} {% include
+    'partials/card_header.html' %}
 
-      <div class="d-flex gap-2">
-        <a
-          href="{{ url_for('languages.language_list', 
-                    page=return_page,
-                    search=return_search) }}"
-          class="btn btn-outline-light"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку языков
-        </a>
-      </div>
-    </div>
-
-    <!-- Вкладки -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <ul
           class="nav nav-tabs card-header-tabs"
-          id="languageCardTabs"
+          id="languageViewTabs"
+          data-tabs-id="languageViewTabs"
           role="tablist"
         >
           <li class="nav-item" role="presentation">
@@ -73,8 +60,7 @@ content %}
         </ul>
       </div>
       <div class="card-body transparent-card-body">
-        <div class="tab-content" id="languageCardTabsContent">
-          <!-- Вкладка 1: Информация о языке -->
+        <div class="tab-content" id="languageViewTabsContent">
           <div class="tab-pane fade show active" id="info" role="tabpanel">
             <div class="row">
               <div class="col-md-4 text-center">
@@ -92,10 +78,6 @@ content %}
                 </div>
               </div>
               <div class="col-md-8">
-                <h3 class="mb-3 main-text-color fw-bold fs-1">
-                  {{ language.name }}
-                </h3>
-
                 <table class="table table-borderless transparent-table">
                   <tr>
                     <th style="width: 35%">Код:</th>
@@ -117,7 +99,7 @@ content %}
                   <tr>
                     <th>Переводчиков с языка:</th>
                     <td>
-                      <span class="badger fs-6"
+                      <span class="badge fs-6"
                         >{{ pagination_interpreters.total if
                         pagination_interpreters else 0 }}</span
                       >
@@ -126,20 +108,20 @@ content %}
                 </table>
               </div>
             </div>
-
             {% if language.comment %}
             <div class="mt-4">
               <h5 class="fw-bold main-text-color">
                 <i class="bi bi-chat"></i> Комментарий:
               </h5>
-              <div class="p-3 rounded transparent-comment text-white">
+              <div
+                class="p-3 rounded transparent-comment comment-cell text-white"
+              >
                 {{ language.comment|safe }}
               </div>
             </div>
             {% endif %}
           </div>
 
-          <!-- Вкладка 2: Книги на этом языке -->
           <div class="tab-pane fade" id="books" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-book"></i> Книги на этом языке:
@@ -173,11 +155,6 @@ content %}
                             border-color: rgba(255, 255, 255, 0.2);
                             background: transparent;
                           "
-                          onerror="
-                            this.onerror = null;
-                            this.src =
-                              'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                          "
                         />
                         {% else %}
                         <div
@@ -197,36 +174,31 @@ content %}
                         {% endif %}
                       </div>
                     </td>
-                    <td>
-                      <strong>{{ book.name }}</strong>
-                    </td>
+                    <td><strong>{{ book.name }}</strong></td>
                     <td>
                       {% if book.author_books %} {% for author in
                       book.author_books %}
                       <strong
-                        >{{ author.lastname }} {% if author.firstname %} {{
-                        author.firstname.0 }}.{% endif %} {% if
-                        author.secondname %} {{ author.secondname.0 }}.{% endif
-                        %}</strong
+                        >{{ author.lastname }}{% if author.firstname %} {{
+                        author.firstname.0 }}.{% endif %}{% if author.secondname
+                        %} {{ author.secondname.0 }}.{% endif %}</strong
                       ><br />
                       {% endfor %} {% else %}
                       <span class="text-white-50 small">Нет авторов</span>
                       {% endif %}
                     </td>
                     <td>
-                      {% if book.year_edition %}
-                      <strong>{{ book.year_edition }}</strong>
-                      {% else %}
-                      <span class="text-light-50"
+                      {% if book.year_edition %}<strong
+                        >{{ book.year_edition }}</strong
+                      >{% else %}<span class="text-light-50"
                         ><i class="bi bi-tag"></i>-</span
-                      >
-                      {% endif %}
+                      >{% endif %}
                     </td>
                     <td>
                       {% if book.interpreter_books %} {% for interpreter in
-                      book.interpreter_books %}
-                      <strong>{{ interpreter.name }}</strong><br />
-                      {% endfor %} {% else %}
+                      book.interpreter_books %}<strong
+                        >{{ interpreter.fio }}</strong
+                      ><br />{% endfor %} {% else %}
                       <span class="text-light-50"
                         ><i class="bi bi-tag"></i>Нет переводчиков</span
                       >
@@ -238,7 +210,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ КНИГ -->
             {% if pagination_books and pagination_books.pages > 1 %}
             <div class="pagination-container mt-3">
               <nav aria-label="Навигация по страницам книг">
@@ -251,31 +222,20 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_books=1, 
-                               page_interpreters=pagination_interpreters.page if pagination_interpreters else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_books=1, page_interpreters=pagination_interpreters.page if pagination_interpreters else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination_books.page == 1 %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_books=pagination_books.prev_num, 
-                               page_interpreters=pagination_interpreters.page if pagination_interpreters else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_books=pagination_books.prev_num, page_interpreters=pagination_interpreters.page if pagination_interpreters else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination_books.page - 2 %} {% set right =
+                  {% set left = pagination_books.page - 2 %}{% set right =
                   pagination_books.page + 2 %} {% if left < 1 %}{% set left = 1
                   %}{% endif %} {% if right > pagination_books.pages %}{% set
                   right = pagination_books.pages %}{% endif %} {% if left > 1 %}
@@ -288,69 +248,50 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_books=p, 
-                               page_interpreters=pagination_interpreters.page if pagination_interpreters else 1,
-                               return_page=return_page) }}"
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_books=p, page_interpreters=pagination_interpreters.page if pagination_interpreters else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination_books.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination_books.page == pagination_books.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                                language_id=language.id, 
-                                page_books=pagination_books.next_num, 
-                                page_interpreters=pagination_interpreters.page if pagination_interpreters else 1,
-                                return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_books=pagination_books.next_num, page_interpreters=pagination_interpreters.page if pagination_interpreters else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination_books.page == pagination_books.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_books=pagination_books.pages, 
-                               page_interpreters=pagination_interpreters.page if pagination_interpreters else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_books=pagination_books.pages, page_interpreters=pagination_interpreters.page if pagination_interpreters else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination_books.items|length }} из {{
                 pagination_books.total }} книг
-                <span class="mx-2">|</span>
-                Страница {{ pagination_books.page }} из {{
-                pagination_books.pages }}
+                <span class="mx-2">|</span> Страница {{ pagination_books.page }}
+                из {{ pagination_books.pages }}
               </div>
             </div>
             {% endif %} {% else %}
             <div class="alert alert-warning transparent-alert mt-3">
-              <i class="bi bi-exclamation-triangle"></i>
-              На этом языке пока нет книг
+              <i class="bi bi-exclamation-triangle"></i> На этом языке пока нет
+              книг
             </div>
             {% endif %}
           </div>
 
-          <!-- Вкладка 3: Переводчики с языка -->
           <div class="tab-pane fade" id="interpreters" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-translate"></i> Переводчики с этого языка:
@@ -367,9 +308,7 @@ content %}
                 <tbody>
                   {% for interpreter in pagination_interpreters.items %}
                   <tr>
-                    <td>
-                      <strong>{{ interpreter.fio }}</strong>
-                    </td>
+                    <td><strong>{{ interpreter.fio }}</strong></td>
                     <td>
                       <div class="text-center">
                         <div class="btn-group btn-group-sm" role="group">
@@ -389,7 +328,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ ПЕРЕВОДЧИКОВ -->
             {% if pagination_interpreters and pagination_interpreters.pages > 1
             %}
             <div class="pagination-container mt-3">
@@ -403,31 +341,20 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_interpreters=1,
-                               page_books=pagination_books.page if pagination_books else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_interpreters=1, page_books=pagination_books.page if pagination_books else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination_interpreters.page == 1 %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_interpreters=pagination_interpreters.prev_num,
-                               page_books=pagination_books.page if pagination_books else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_interpreters=pagination_interpreters.prev_num, page_books=pagination_books.page if pagination_books else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination_interpreters.page - 2 %} {% set right
+                  {% set left = pagination_interpreters.page - 2 %}{% set right
                   = pagination_interpreters.page + 2 %} {% if left < 1 %}{% set
                   left = 1 %}{% endif %} {% if right >
                   pagination_interpreters.pages %}{% set right =
@@ -441,64 +368,47 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_interpreters=p,
-                               page_books=pagination_books.page if pagination_books else 1,
-                               return_page=return_page) }}"
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_interpreters=p, page_books=pagination_books.page if pagination_books else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination_interpreters.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination_interpreters.page == pagination_interpreters.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                                language_id=language.id, 
-                                page_interpreters=pagination_interpreters.next_num,
-                                page_books=pagination_books.page if pagination_books else 1,
-                                return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_interpreters=pagination_interpreters.next_num, page_books=pagination_books.page if pagination_books else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination_interpreters.page == pagination_interpreters.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('languages.language_card', 
-                               language_id=language.id, 
-                               page_interpreters=pagination_interpreters.pages,
-                               page_books=pagination_books.page if pagination_books else 1,
-                               return_page=return_page) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      href="{{ url_for('languages.language_view', language_id=language.id, page_interpreters=pagination_interpreters.pages, page_books=pagination_books.page if pagination_books else 1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination_interpreters.items|length }} из {{
                 pagination_interpreters.total }} переводчиков
-                <span class="mx-2">|</span>
-                Страница {{ pagination_interpreters.page }} из {{
+                <span class="mx-2">|</span> Страница {{
+                pagination_interpreters.page }} из {{
                 pagination_interpreters.pages }}
               </div>
             </div>
             {% endif %} {% else %}
             <div class="alert alert-warning transparent-alert mt-3">
-              <i class="bi bi-exclamation-triangle"></i>
-              Нет переводчиков, работающих с этого языка
+              <i class="bi bi-exclamation-triangle"></i> Нет переводчиков,
+              работающих с этого языка
             </div>
             {% endif %}
           </div>
@@ -506,36 +416,14 @@ content %}
       </div>
       <div class="card-footer transparent-card-footer">
         <div class="d-flex justify-content-between align-items-center">
-          <span class="text-white-50">
-            <i class="bi bi-info-circle"></i> ID: {{ language.id }}
-          </span>
+          <span class="text-white-50"
+            ><i class="bi bi-info-circle"></i> ID: {{ language.id }}</span
+          >
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<script>
-  // Сохранение активной вкладки
-  document.addEventListener("DOMContentLoaded", function () {
-    const tabs = document.querySelectorAll(
-      '#languageCardTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeLanguageCardTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeLanguageCardTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

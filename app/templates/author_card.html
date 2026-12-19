@@ -1,44 +1,21 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
 content %}
-<div class="row">
-  <div class="col-lg-10 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-person-badge"></i> Карточка автора
-        </h2>
-        <p class="text-white fw-bold fs-2 mt-4">{{ author.fio }}</p>
-      </div>
-      <div class="d-flex gap-2">
-        <!-- КНОПКА "НАЗАД К СПИСКУ" С СОХРАНЕНИЕМ ПАРАМЕТРОВ -->
-        <a
-          href="{{ url_for('authors.author_list', 
-                    page=return_page, 
-                    search=return_search) }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку авторов
-        </a>
-        <!-- КНОПКА "РЕДАКТИРОВАТЬ" -->
-        <a
-          href="{{ url_for('authors.edit_author', 
-                    author_id=author.id,
-                    return_page=return_page,
-                    return_search=return_search) }}"
-          class="btn btn-edit"
-        >
-          <i class="bi bi-pencil"></i> Редактировать
-        </a>
-      </div>
-    </div>
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    {% set card_title = 'Карточка автора' %} {% set card_icon =
+    'bi-person-badge' %} {% set card_entity_name = author.fio %} {% set
+    card_back_url = url_for('authors.author_list', page=return_page,
+    search=return_search) %} {% set card_back_label = 'Назад к списку авторов'
+    %} {% set card_edit_url = url_for('authors.edit_author',
+    author_id=author.id, return_page=return_page, return_search=return_search)
+    %} {% include 'partials/card_header.html' %}
 
-    <!-- Вкладки -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <ul
           class="nav nav-tabs card-header-tabs"
           id="authorCardTabs"
+          data-tabs-id="authorCardTabs"
           role="tablist"
         >
           <li class="nav-item" role="presentation">
@@ -70,7 +47,6 @@ content %}
       </div>
       <div class="card-body transparent-card-body">
         <div class="tab-content" id="authorCardTabsContent">
-          <!-- Вкладка 1: Информация об авторе -->
           <div class="tab-pane fade show active" id="info" role="tabpanel">
             <div class="row">
               <div class="col-md-4 text-center">
@@ -115,9 +91,8 @@ content %}
                         href="{{ author.ref_author }}"
                         target="_blank"
                         class="text-light"
+                        ><i class="bi bi-link-45deg"></i> Подробнее</a
                       >
-                        <i class="bi bi-link-45deg"></i> Подробнее
-                      </a>
                     </td>
                   </tr>
                   {% endif %}
@@ -142,7 +117,6 @@ content %}
             {% endif %}
           </div>
 
-          <!-- Вкладка 2: Книги автора -->
           <div class="tab-pane fade" id="books" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-book"></i> Книги автора
@@ -174,11 +148,6 @@ content %}
                           border-color: rgba(255, 255, 255, 0.2);
                           background: transparent;
                         "
-                        onerror="
-                          this.onerror = null;
-                          this.src =
-                            'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                        "
                       />
                       {% else %}
                       <div
@@ -197,14 +166,12 @@ content %}
                       </div>
                       {% endif %}
                     </td>
-                    <td>
-                      <strong>{{ book.name }}</strong>
-                    </td>
+                    <td><strong>{{ book.name }}</strong></td>
                     <td>
                       {% if book.publisher_books %} {% for publisher in
-                      book.publisher_books %}
-                      <strong>{{ publisher.name }}</strong><br />
-                      {% endfor %} {% else %}
+                      book.publisher_books %}<strong
+                        >{{ publisher.name }}</strong
+                      ><br />{% endfor %} {% else %}
                       <span class="text-light-50"
                         ><i class="bi bi-tag"></i> Нет издателя</span
                       >
@@ -214,13 +181,7 @@ content %}
                       <div class="text-center">
                         <div class="btn-group btn-group-sm" role="group">
                           <a
-                            href="{{ url_for('main.book_view', 
-                                book_id=book.id,
-                                page1=page if page else 1,
-                                id=author.id,
-                                return_search=return_search,
-                                return_page=return_page,
-                                return_to='author_card') }}"
+                            href="{{ url_for('main.book_view', book_id=book.id, page1=page if page else 1, id=author.id, return_search=return_search, return_page=return_page, return_to='author_card') }}"
                             class="btn btn-outline-light"
                             title="Просмотр книги"
                           >
@@ -235,7 +196,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ С СОХРАНЕНИЕМ ПАРАМЕТРОВ -->
             {% if pagination and pagination.pages > 1 %}
             <div class="pagination-container mt-3">
               <nav aria-label="Навигация по страницам">
@@ -248,31 +208,20 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('authors.author_card', 
-                               author_id=author.id, 
-                               page=1, 
-                               return_page=return_page, 
-                               return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      href="{{ url_for('authors.author_card', author_id=author.id, page=1, return_page=return_page, return_search=return_search) }}"
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('authors.author_card', 
-                               author_id=author.id, 
-                               page=pagination.prev_num, 
-                               return_page=return_page, 
-                               return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      href="{{ url_for('authors.author_card', author_id=author.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination.page - 2 %} {% set right =
+                  {% set left = pagination.page - 2 %}{% set right =
                   pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
                   endif %} {% if right > pagination.pages %}{% set right =
                   pagination.pages %}{% endif %} {% if left > 1 %}
@@ -285,63 +234,45 @@ content %}
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('authors.author_card', 
-                               author_id=author.id, 
-                               page=p, 
-                               return_page=return_page, 
-                               return_search=return_search) }}"
+                      href="{{ url_for('authors.author_card', author_id=author.id, page=p, return_page=return_page, return_search=return_search) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('authors.author_card', 
-                                author_id=author.id, 
-                                page=pagination.next_num, 
-                                return_page=return_page, 
-                                return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      href="{{ url_for('authors.author_card', author_id=author.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
-                      href="{{ url_for('authors.author_card', 
-                               author_id=author.id, 
-                               page=pagination.pages, 
-                               return_page=return_page, 
-                               return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      href="{{ url_for('authors.author_card', author_id=author.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination.items|length }} из {{ pagination.total
                 }} книг
-                <span class="mx-2">|</span>
-                Страница {{ pagination.page }} из {{ pagination.pages }}
+                <span class="mx-2">|</span> Страница {{ pagination.page }} из {{
+                pagination.pages }}
               </div>
             </div>
             {% endif %} {% else %}
             <div class="alert alert-warning transparent-alert mt-3">
-              <i class="bi bi-exclamation-triangle"></i>
-              У автора пока нет книг
+              <i class="bi bi-exclamation-triangle"></i> У автора пока нет книг
             </div>
             {% endif %}
           </div>
@@ -350,28 +281,6 @@ content %}
     </div>
   </div>
 </div>
-
-<script>
-  // Сохранение активной вкладки
-  document.addEventListener("DOMContentLoaded", function () {
-    const tabs = document.querySelectorAll(
-      '#authorCardTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeAuthorCardTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeAuthorCardTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

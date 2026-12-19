@@ -1,44 +1,21 @@
 {% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
 content %}
-<div class="row">
-  <div class="col-lg-10 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: main-text-color -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h2 class="main-text-color">
-          <i class="bi bi-translate"></i> Карточка переводчика
-        </h2>
-        <p class="text-white fw-bold fs-2 mt-3">{{ interpreter.fio }}</p>
-      </div>
-      <div class="d-flex gap-2">
-        <!-- КНОПКА "НАЗАД К СПИСКУ" С СОХРАНЕНИЕМ ПАРАМЕТРОВ -->
-        <a
-          href="{{ url_for('interpreters.interpreter_list', 
-                    page=return_page, 
-                    search=return_search) }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-arrow-left"></i> Назад к списку
-        </a>
-        <!-- КНОПКА "РЕДАКТИРОВАТЬ" -->
-        <a
-          href="{{ url_for('interpreters.edit_interpreter', 
-                    interpreter_id=interpreter.id,
-                    return_page=return_page,
-                    return_search=return_search) }}"
-          class="btn btn-edit"
-        >
-          <i class="bi bi-pencil"></i> Редактировать
-        </a>
-      </div>
-    </div>
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    {% set card_title = 'Карточка переводчика' %} {% set card_icon =
+    'bi-translate' %} {% set card_entity_name = interpreter.fio %} {% set
+    card_back_url = url_for('interpreters.interpreter_list', page=return_page,
+    search=return_search) %} {% set card_back_label = 'Назад к списку' %} {% set
+    card_edit_url = url_for('interpreters.edit_interpreter',
+    interpreter_id=interpreter.id, return_page=return_page,
+    return_search=return_search) %} {% include 'partials/card_header.html' %}
 
-    <!-- Вкладки -->
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <ul
           class="nav nav-tabs card-header-tabs"
-          id="interpreterTabs"
+          id="interpreterCardTabs"
+          data-tabs-id="interpreterCardTabs"
           role="tablist"
         >
           <li class="nav-item" role="presentation">
@@ -68,8 +45,7 @@ content %}
         </ul>
       </div>
       <div class="card-body transparent-card-body">
-        <div class="tab-content" id="interpreterTabsContent">
-          <!-- Вкладка 1: Информация о переводчике -->
+        <div class="tab-content" id="interpreterCardTabsContent">
           <div class="tab-pane fade show active" id="info" role="tabpanel">
             <div class="row">
               <div class="col-md-4 text-center mb-4 mb-md-0">
@@ -99,80 +75,70 @@ content %}
                 {% endif %}
               </div>
               <div class="col-md-8">
-
                 <table class="table table-borderless transparent-table">
                   <tr>
                     <th style="width: 35%">Фамилия:</th>
-                    <td class="fw-bold fs-5">
-                      {{ interpreter.lastname }}
-                    </td>
+                    <td class="fw-bold fs-5">{{ interpreter.lastname }}</td>
                   </tr>
                   {% if interpreter.firstname %}
                   <tr>
-                    <th style="width: 35%">Имя:</th>
-                    <td class="fw-bold fs-5">
-                      {{ interpreter.firstname }}
-                    </td>
+                    <th>Имя:</th>
+                    <td class="fw-bold fs-5">{{ interpreter.firstname }}</td>
                   </tr>
                   {% endif %} {% if interpreter.secondname %}
                   <tr>
-                    <th style="width: 35%">Отчество:</th>
-                    <td class="fw-bold fs-5">
-                      {{ interpreter.secondname }}
-                    </td>
+                    <th>Отчество:</th>
+                    <td class="fw-bold fs-5">{{ interpreter.secondname }}</td>
                   </tr>
                   {% endif %} {% if interpreter.ref_interpreter %}
                   <tr>
-                    <th style="width: 35%">>Ссылка:</th>
+                    <th>Ссылка:</th>
                     <td>
                       <a
                         href="{{ interpreter.ref_interpreter }}"
                         target="_blank"
                         class="text-light"
+                        ><i class="bi bi-link-45deg"></i> Подробнее</a
                       >
-                        <i class="bi bi-link-45deg"></i> Подробнее
-                      </a>
                     </td>
                   </tr>
                   {% endif %}
                   <tr>
                     <th>Всего книг:</th>
                     <td>
-                      <span
-                        class="badge bg-opacity-75 fs-6"
+                      <span class="badge fs-6"
                         >{{ interpreter.book_interpreters|length }}</span
                       >
                     </td>
                   </tr>
                   {% if interpreter.lang_interpreters %}
                   <tr>
-                    <th style="width: 35%">Языки:</th>
+                    <th>Языки:</th>
                     <td>
-                      {% for lang in interpreter.lang_interpreters %}
-                      <span class="badge bg-opacity-75"
+                      {% for lang in interpreter.lang_interpreters %}<span
+                        class="badge main-text-color me-1"
                         >{{ lang.name }}</span
-                      >
-                      {% endfor %}
+                      >{% endfor %}
                     </td>
                   </tr>
                   {% endif %}
                 </table>
               </div>
             </div>
-
             {% if interpreter.comment %}
             <div class="mt-4">
               <h5 class="fw-bold main-text-color">
                 <i class="bi bi-chat"></i> Комментарий:
               </h5>
-              <div class="p-3 rounded transparent-comment comment-cell text-white">
+              <div
+                class="p-3 rounded transparent-comment comment-cell text-white"
+              >
                 {{ interpreter.comment|safe }}
               </div>
             </div>
             {% endif %}
           </div>
 
-          <!-- Вкладка 2: Книги переводчика -->
           <div class="tab-pane fade" id="books" role="tabpanel">
             <h5 class="fw-bold main-text-color">
               <i class="bi bi-book"></i> Книги переводчика:
@@ -184,7 +150,7 @@ content %}
                   <tr>
                     <th style="width: 10%" class="text-center">Обложка</th>
                     <th style="width: 30%">Название</th>
-                    <th style="width: 30%">Автор</th>
+                    <th style="width: 30%">Авторы</th>
                     <th style="width: 20%" class="text-center">Действия</th>
                   </tr>
                 </thead>
@@ -193,53 +159,45 @@ content %}
                   <tr>
                     <td>
                       <div class="text-center">
-                      {% if book.cover %}
-                      <img
-                        src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
-                        alt="{{ book.name }}"
-                        class="img-thumbnail book-cover-thumbnail"
-                        style="
-                          width: 40px;
-                          height: 56px;
-                          object-fit: cover;
-                          border-color: rgba(255, 255, 255, 0.2);
-                          background: transparent;
-                        "
-                        onerror="
-                          this.onerror = null;
-                          this.src =
-                            'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'56\' viewBox=\'0 0 40 56\'%3E%3Crect width=\'40\' height=\'56\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'20\' y=\'28\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'20\' y=\'38\' font-family=\'Arial\' font-size=\'8\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
-                        "
-                      />
-                      {% else %}
-                      <div
-                        class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
-                        style="
-                          width: 40px;
-                          height: 56px;
-                          border-color: rgba(255, 255, 255, 0.2);
-                          background: transparent;
-                        "
-                      >
-                        <i
-                          class="bi bi-book text-white-50"
-                          style="font-size: 1.2rem"
-                        ></i>
+                        {% if book.cover %}
+                        <img
+                          src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
+                          alt="{{ book.name }}"
+                          class="img-thumbnail book-cover-thumbnail"
+                          style="
+                            width: 40px;
+                            height: 56px;
+                            object-fit: cover;
+                            border-color: rgba(255, 255, 255, 0.2);
+                            background: transparent;
+                          "
+                        />
+                        {% else %}
+                        <div
+                          class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
+                          style="
+                            width: 40px;
+                            height: 56px;
+                            border-color: rgba(255, 255, 255, 0.2);
+                            background: transparent;
+                          "
+                        >
+                          <i
+                            class="bi bi-book text-white-50"
+                            style="font-size: 1.2rem"
+                          ></i>
+                        </div>
+                        {% endif %}
                       </div>
-                      {% endif %}
-                     </div>  
                     </td>
-                    <td>
-                      <strong">{{ book.name }}</strong>
-                    </td>
+                    <td><strong>{{ book.name }}</strong></td>
                     <td>
                       {% if book.author_books %} {% for author in
                       book.author_books %}
                       <strong
-                        >{{ author.lastname }} {% if author.firstname %} {{
-                        author.firstname.0 }}.{% endif %} {% if
-                        author.secondname %} {{ author.secondname.0 }}.{% endif
-                        %}</strong
+                        >{{ author.lastname }}{% if author.firstname %} {{
+                        author.firstname.0 }}.{% endif %}{% if author.secondname
+                        %} {{ author.secondname.0 }}.{% endif %}</strong
                       ><br />
                       {% endfor %} {% else %}
                       <span class="text-light-50"
@@ -251,13 +209,7 @@ content %}
                       <div class="text-center">
                         <div class="btn-group btn-group-sm" role="group">
                           <a
-                            href="{{ url_for('main.book_view', 
-                                book_id=book.id,
-                                page1=page if page else 1,
-                                id=interpreter.id,
-                                return_search=return_search,
-                                return_page=return_page,
-                                return_to='interpreter_card') }}"
+                            href="{{ url_for('main.book_view', book_id=book.id, page1=page if page else 1, id=interpreter.id, return_search=return_search, return_page=return_page, return_to='interpreter_card') }}"
                             class="btn btn-outline-light"
                             title="Просмотр книги"
                           >
@@ -272,7 +224,6 @@ content %}
               </table>
             </div>
 
-            <!-- ПАГИНАЦИЯ -->
             {% if pagination and pagination.pages > 1 %}
             <div class="pagination-container mt-3">
               <nav aria-label="Навигация по страницам">
@@ -286,9 +237,8 @@ content %}
                     <a
                       class="page-link"
                       href="{{ url_for('interpreters.interpreter_card', interpreter_id=interpreter.id, page=1, return_page=return_page, return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-double-left"></i>
-                    </a>
+                      ><i class="bi bi-chevron-double-left"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
@@ -296,14 +246,12 @@ content %}
                     <a
                       class="page-link"
                       href="{{ url_for('interpreters.interpreter_card', interpreter_id=interpreter.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-left"></i>
-                    </a>
+                      ><i class="bi bi-chevron-left"></i
+                    ></a>
                   </li>
-
-                  {% set left = pagination.page - 2 %} {% set right =
-                  pagination.page + 2 %} {% if left < 1 %}{% set left=1 %}{%
-                  endif %} {% if right> pagination.pages %}{% set right =
+                  {% set left = pagination.page - 2 %}{% set right =
+                  pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
+                  endif %} {% if right > pagination.pages %}{% set right =
                   pagination.pages %}{% endif %} {% if left > 1 %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
@@ -315,25 +263,22 @@ content %}
                     <a
                       class="page-link"
                       href="{{ url_for('interpreters.interpreter_card', interpreter_id=interpreter.id, page=p, return_page=return_page, return_search=return_search) }}"
+                      >{{ p }}</a
                     >
-                      {{ p }}
-                    </a>
                   </li>
                   {% endfor %} {% if right < pagination.pages %}
                   <li class="page-item disabled">
                     <span class="page-link">...</span>
                   </li>
                   {% endif %}
-
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
                   >
                     <a
                       class="page-link"
                       href="{{ url_for('interpreters.interpreter_card', interpreter_id=interpreter.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-right"></i>
-                    </a>
+                      ><i class="bi bi-chevron-right"></i
+                    ></a>
                   </li>
                   <li
                     class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
@@ -341,24 +286,21 @@ content %}
                     <a
                       class="page-link"
                       href="{{ url_for('interpreters.interpreter_card', interpreter_id=interpreter.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
-                    >
-                      <i class="bi bi-chevron-double-right"></i>
-                    </a>
+                      ><i class="bi bi-chevron-double-right"></i
+                    ></a>
                   </li>
                 </ul>
               </nav>
-
               <div class="text-center text-white-50 small mt-2">
                 Показано: {{ pagination.items|length }} из {{ pagination.total
                 }} книг
-                <span class="mx-2">|</span>
-                Страница {{ pagination.page }} из {{ pagination.pages }}
+                <span class="mx-2">|</span> Страница {{ pagination.page }} из {{
+                pagination.pages }}
               </div>
             </div>
             {% endif %} {% else %}
             <div class="alert alert-info transparent-alert">
-              <i class="bi bi-info-circle"></i>
-              У переводчика пока нет книг
+              <i class="bi bi-info-circle"></i> У переводчика пока нет книг
             </div>
             {% endif %}
           </div>
@@ -366,36 +308,14 @@ content %}
       </div>
       <div class="card-footer transparent-card-footer">
         <div class="d-flex justify-content-between align-items-center">
-          <span class="text-white-50">
-            <i class="bi bi-info-circle"></i> ID: {{ interpreter.id }}
-          </span>
+          <span class="text-white-50"
+            ><i class="bi bi-info-circle"></i> ID: {{ interpreter.id }}</span
+          >
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Сохранение активной вкладки
-    const tabs = document.querySelectorAll(
-      '#interpreterTabs button[data-bs-toggle="tab"]',
-    );
-    tabs.forEach((tab) => {
-      tab.addEventListener("shown.bs.tab", function (e) {
-        localStorage.setItem("activeInterpreterTab", e.target.id);
-      });
-    });
-
-    const activeTab = localStorage.getItem("activeInterpreterTab");
-    if (activeTab) {
-      const tabElement = document.getElementById(activeTab);
-      if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-      }
-    }
-  });
-</script>
-
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}
