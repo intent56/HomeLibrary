@@ -1,0 +1,547 @@
+{# Общий partial для вкладок карточки книги (book_detail / book_detail_view).
+Ожидает: book, book_detail_edit_mode, [return_page], [return_to], [search],
+[author_search], [interpreter_search], [genre_search], [id], [page1],
+[return_search] #}
+<div class="card shadow-sm mb-4 transparent-card">
+  <div class="card-header transparent-card-header">
+    <ul
+      class="nav nav-tabs card-header-tabs"
+      id="{{ book_detail_tabs_id|default('bookDetailTabs') }}"
+      data-tabs-id="{{ book_detail_tabs_id|default('bookDetailTabs') }}"
+      role="tablist"
+    >
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link active"
+          id="info-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#info"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-info-circle"></i> Основное
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="authors-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#authors"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-people"></i> Авторы
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="interpreters-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#interpreters"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-translate"></i> Переводчики
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="publishers-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#publishers"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-building"></i> Издатели
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="genres-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#genres"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-tags"></i> Жанры
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="content-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#content"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-text-paragraph"></i> Содержание
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          class="nav-link"
+          id="cover-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#cover"
+          type="button"
+          role="tab"
+        >
+          <i class="bi bi-image"></i> Обложка
+        </button>
+      </li>
+    </ul>
+  </div>
+  <div class="card-body transparent-card-body">
+    <div
+      class="tab-content"
+      id="{{ book_detail_tabs_id|default('bookDetailTabs') }}Content"
+    >
+      <!-- Вкладка 1: Основное -->
+      <div class="tab-pane fade show active" id="info" role="tabpanel">
+        <div class="row">
+          <div class="col-md-12">
+            <table class="table table-borderless transparent-table">
+              <tr>
+                <th style="width: 20%">Название:</th>
+                <td class="fw-bold fs-5">{{ book.name }}</td>
+              </tr>
+              {% if book.fullname %}
+              <tr>
+                <th>Полное название:</th>
+                <td class="fw-bold fs-5">{{ book.fullname }}</td>
+              </tr>
+              {% endif %}
+              <tr>
+                <th>Местоположение:</th>
+                <td class="fw-bold fs-5">{{ book.location }}</td>
+              </tr>
+              {% if book.year_edition %}
+              <tr>
+                <th>Год издания:</th>
+                <td class="fw-bold fs-5">{{ book.year_edition }}</td>
+              </tr>
+              {% endif %} {% if book.pages %}
+              <tr>
+                <th>Страниц:</th>
+                <td class="fw-bold fs-5">{{ book.pages }}</td>
+              </tr>
+              {% endif %} {% if book.price %}
+              <tr>
+                <th>Цена:</th>
+                <td class="fw-bold fs-5">{{ "%.2f"|format(book.price) }} ₽</td>
+              </tr>
+              {% endif %} {% if book.circulation %}
+              <tr>
+                <th>Тираж:</th>
+                <td class="fw-bold fs-5">{{ book.circulation }}</td>
+              </tr>
+              {% endif %} {% if book.isbn %}
+              <tr>
+                <th>ISBN:</th>
+                <td class="fw-bold fs-5">{{ book.isbn }}</td>
+              </tr>
+              {% endif %} {% if book.barcode %}
+              <tr>
+                <th>Штрих-код:</th>
+                <td class="fw-bold fs-5">{{ book.barcode }}</td>
+              </tr>
+              {% endif %} {% if book.seria_global %}
+              <tr>
+                <th>Глобальная серия:</th>
+                <td class="fw-bold fs-5">{{ book.seria_global }}</td>
+              </tr>
+              {% endif %} {% if book.seria_local %}
+              <tr>
+                <th>Локальная серия:</th>
+                <td class="fw-bold fs-5">{{ book.seria_local }}</td>
+              </tr>
+              {% endif %} {% if book.edition %}
+              <tr>
+                <th>Издание:</th>
+                <td class="fw-bold fs-5">{{ book.edition }}</td>
+              </tr>
+              {% endif %} {% if book.lang %}
+              <tr>
+                <th>Язык:</th>
+                <td>
+                  <span class="badge bg-info fs-6"
+                    ><i class="bi bi-globe"></i> {{ book.lang.name }}
+                    <span class="badge bg-light text-dark ms-1"
+                      >{{ book.lang.code }}</span
+                    ></span
+                  >
+                </td>
+              </tr>
+              {% endif %} {% if book.cvr %}
+              <tr>
+                <th>Переплет:</th>
+                <td class="fw-bold fs-5">{{ book.cvr.name }}</td>
+              </tr>
+              {% endif %} {% if book.fmt %}
+              <tr>
+                <th>Формат:</th>
+                <td class="fw-bold fs-5">{{ book.fmt.name }}</td>
+              </tr>
+              {% endif %} {% if book.add_info %}
+              <tr>
+                <th>Дополнительная информация:</th>
+                <td class="fw-bold fs-5">{{ book.add_info }}</td>
+              </tr>
+              {% endif %}
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Авторы -->
+      <div class="tab-pane fade" id="authors" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-people"></i> Авторы книги
+          </h5>
+          {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('authors.select_authors', book_id=book.id) }}"
+            class="btn btn-edit"
+          >
+            <i class="bi bi-pencil"></i> Редактировать авторов
+          </a>
+          {% endif %}
+        </div>
+        {% if book.author_books %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for author in book.author_books %}
+          <div
+            class="card p-3 transparent-card"
+            style="min-width: 200px; flex: 1"
+          >
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                {% if author.photo %}
+                <img
+                  src="data:image/jpeg;base64,{{ author.photo|b64encode }}"
+                  alt="{{ author.fio }}"
+                  style="width: 50px; height: 50px; object-fit: cover"
+                />
+                {% else %}
+                <div
+                  class="bg-transparent d-flex align-items-center justify-content-center"
+                  style="width: 50px; height: 50px"
+                >
+                  <i
+                    class="bi bi-person text-white-50"
+                    style="font-size: 1.5rem"
+                  ></i>
+                </div>
+                {% endif %}
+              </div>
+              <div>
+                <strong class="text-white fs-5">{{ author.fio }}</strong>
+                <br />
+                {% if book_detail_edit_mode %}
+                <small class="text-white-50">
+                  <a
+                    href="{{ url_for('authors.author_view', author_id=author.id, book_id=book.id, return_to='book_detail', books_page=1, return_page=return_page, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search) }}"
+                    class="text-light text-decoration-none"
+                  >
+                    <i class="bi bi-eye"></i> Просмотр
+                  </a>
+                </small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning transparent-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          У книги пока нет авторов. {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('authors.select_authors', book_id=book.id) }}"
+            class="alert-link"
+            >Добавить авторов</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Вкладка 3: Переводчики -->
+      <div class="tab-pane fade" id="interpreters" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-translate"></i> Переводчики книги
+          </h5>
+          {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('interpreters.select_interpreters', book_id=book.id) }}"
+            class="btn btn-edit"
+          >
+            <i class="bi bi-pencil"></i> Редактировать переводчиков
+          </a>
+          {% endif %}
+        </div>
+        {% if book.interpreter_books %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for interpreter in book.interpreter_books %}
+          <div
+            class="card p-3 transparent-card"
+            style="min-width: 200px; flex: 1"
+          >
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                {% if interpreter.photo %}
+                <img
+                  src="data:image/jpeg;base64,{{ interpreter.photo|b64encode }}"
+                  alt="{{ interpreter.fio }}"
+                  style="width: 50px; height: 50px; object-fit: cover"
+                />
+                {% else %}
+                <div
+                  class="bg-transparent d-flex align-items-center justify-content-center"
+                  style="width: 50px; height: 50px"
+                >
+                  <i
+                    class="bi bi-person text-white-50"
+                    style="font-size: 1.5rem"
+                  ></i>
+                </div>
+                {% endif %}
+              </div>
+              <div>
+                <strong class="text-white fs-5">{{ interpreter.fio }}</strong>
+                <br />
+                {% if book_detail_edit_mode %}
+                <small class="text-white-50">
+                  <a
+                    href="{{ url_for('interpreters.interpreter_view', interpreter_id=interpreter.id, book_id=book.id, return_to='book_detail', books_page=1, return_page=return_page, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search) }}"
+                    class="text-light text-decoration-none"
+                  >
+                    <i class="bi bi-eye"></i> Просмотр
+                  </a>
+                </small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning transparent-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          У книги пока нет переводчиков. {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('interpreters.select_interpreters', book_id=book.id) }}"
+            class="alert-link"
+            >Добавить переводчиков</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Вкладка 4: Издатели -->
+      <div class="tab-pane fade" id="publishers" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-building"></i> Издатели книги
+          </h5>
+          {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('publishers.select_publishers', book_id=book.id) }}"
+            class="btn btn-edit"
+          >
+            <i class="bi bi-pencil"></i> Редактировать издателей
+          </a>
+          {% endif %}
+        </div>
+        {% if book.publisher_books %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for publisher in book.publisher_books %}
+          <div
+            class="card p-3 transparent-card"
+            style="min-width: 200px; flex: 1"
+          >
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                <div
+                  class="bg-transparent d-flex align-items-center justify-content-center"
+                  style="width: 50px; height: 50px"
+                >
+                  <i
+                    class="bi bi-building text-white-50"
+                    style="font-size: 1.5rem"
+                  ></i>
+                </div>
+              </div>
+              <div>
+                <strong class="text-white fs-5">{{ publisher.name }}</strong>
+                <br />
+                {% if book_detail_edit_mode %}
+                <small class="text-white-50">
+                  <a
+                    href="{{ url_for('publishers.publisher_view', publisher_id=publisher.id, book_id=book.id, return_to='book_detail', books_page=1, return_page=return_page, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search) }}"
+                    class="text-light text-decoration-none"
+                  >
+                    <i class="bi bi-eye"></i> Просмотр
+                  </a>
+                </small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning transparent-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          У книги пока нет издателей. {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('publishers.select_publishers', book_id=book.id) }}"
+            class="alert-link"
+            >Добавить издателей</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Вкладка 5: Жанры -->
+      <div class="tab-pane fade" id="genres" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-tags"></i> Жанры книги
+          </h5>
+          {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('genres.select_genres', book_id=book.id) }}"
+            class="btn btn-edit"
+          >
+            <i class="bi bi-pencil"></i> Редактировать жанры
+          </a>
+          {% endif %}
+        </div>
+        {% if book.genre_books %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for genre in book.genre_books %}
+          <div
+            class="card p-3 transparent-card"
+            style="min-width: 200px; flex: 1"
+          >
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                <div
+                  class="bg-transparent d-flex align-items-center justify-content-center"
+                  style="width: 50px; height: 50px"
+                >
+                  <i
+                    class="bi bi-tag text-white-50"
+                    style="font-size: 1.5rem"
+                  ></i>
+                </div>
+              </div>
+              <div>
+                <strong class="text-white fs-5">{{ genre.name }}</strong>
+                <br />
+                {% if book_detail_edit_mode %}
+                <small class="text-white-50">
+                  <a
+                    href="{{ url_for('genres.genre_view', genre_id=genre.id, book_id=book.id, return_to='book_detail', books_page=1, return_page=return_page, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search) }}"
+                    class="text-light text-decoration-none"
+                  >
+                    <i class="bi bi-eye"></i> Просмотр
+                  </a>
+                </small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-warning transparent-alert">
+          <i class="bi bi-exclamation-triangle"></i>
+          У книги пока нет жанров. {% if book_detail_edit_mode %}
+          <a
+            href="{{ url_for('genres.select_genres', book_id=book.id) }}"
+            class="alert-link"
+            >Добавить жанры</a
+          >
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Вкладка 6: Содержание -->
+      <div class="tab-pane fade" id="content" role="tabpanel">
+        {% if book.summary %}
+        <div class="mb-4">
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-chat"></i> Аннотация
+          </h5>
+          <div class="p-3 bg-transparent rounded text-white fs-5">
+            {{ book.summary }}
+          </div>
+        </div>
+        {% endif %} {% if book.content %}
+        <div>
+          <h5 class="fw-bold main-text-color">
+            <i class="bi bi-text-paragraph"></i> Содержание
+          </h5>
+          <div class="p-3 bg-transparent rounded text-white fs-5">
+            {{ book.content }}
+          </div>
+        </div>
+        {% endif %} {% if not book.summary and not book.content %}
+        <div class="alert alert-info transparent-alert">
+          <i class="bi bi-info-circle"></i> Нет информации о содержании книги
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Вкладка 7: Обложка -->
+      <div class="tab-pane fade" id="cover" role="tabpanel">
+        <div class="text-center">
+          {% if book.cover %}
+          <img
+            src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
+            alt="{{ book.name }}"
+            class="img-fluid rounded shadow-sm"
+            style="max-height: 400px"
+          />
+          <p class="text-white-50 mt-2">
+            <i class="bi bi-image"></i> Обложка книги
+          </p>
+          {% else %}
+          <div
+            class="bg-transparent d-flex align-items-center justify-content-center rounded"
+            style="height: 300px"
+          >
+            <div>
+              <i class="bi bi-book display-1 text-white-50"></i>
+              <p class="text-white-50 mt-2">Обложка не загружена</p>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer transparent-card-footer">
+    <div
+      class="d-flex justify-content-between align-items-center flex-wrap gap-2"
+    >
+      <div>
+        <span class="text-white-50"
+          ><i class="bi bi-info-circle"></i> ID: {{ book.id }}</span
+        >
+      </div>
+    </div>
+  </div>
+</div>

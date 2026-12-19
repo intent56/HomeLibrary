@@ -290,13 +290,80 @@ def book_view(book_id):
     return_page = request.args.get('return_page', 1, type=int)
     return_to = request.args.get('return_to', '')
 
+    # Вычисляем back_url по return_to
+    back_url = None
+    back_label = 'Назад'
+
+    if return_to == 'author_card':
+        back_url = url_for('authors.author_card', author_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к автору'
+    elif return_to == 'interpreter_card':
+        back_url = url_for('interpreters.interpreter_card', interpreter_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к переводчику'
+    elif return_to == 'publisher_card':
+        back_url = url_for('publishers.publisher_card', publisher_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к издателю'
+    elif return_to == 'genre_card':
+        back_url = url_for('genres.genre_card', genre_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к жанру'
+    elif return_to == 'cover_card':
+        back_url = url_for('covers.cover_card', cover_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к переплету'
+    elif return_to == 'language_card':
+        back_url = url_for('languages.language_card', language_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к языку'
+    elif return_to == 'format_card':
+        back_url = url_for('formats.format_card', format_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к формату'
+    elif return_to == 'edit_author':
+        back_url = url_for('authors.edit_author', author_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к автору'
+    elif return_to == 'edit_cover':
+        back_url = url_for('covers.edit_cover', cover_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к переплету'
+    elif return_to == 'edit_format':
+        back_url = url_for('formats.edit_format', format_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к формату'
+    elif return_to == 'edit_genre':
+        back_url = url_for('genres.edit_genre', genre_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к жанру'
+    elif return_to == 'edit_publisher':
+        back_url = url_for('publishers.edit_publisher', publisher_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к издателю'
+    elif return_to == 'edit_interpreter':
+        back_url = url_for('interpreters.edit_interpreter', interpreter_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к переводчику'
+    elif return_to == 'edit_language':
+        back_url = url_for('languages.edit_language', language_id=id, page=page1,
+                           return_search=return_search, return_page=return_page)
+        back_label = 'Назад к языку'
+    else:
+        # fallback — назад к списку книг
+        back_url = url_for('main.book_list', page=return_page)
+        back_label = 'Назад к списку книг'
+
     return render_template('book_detail_view.html',
                            book=book,
                            id=id,
                            page1=page1,
                            return_search=return_search,
                            return_page=return_page,
-                           return_to=return_to)
+                           return_to=return_to,
+                           back_url=back_url,
+                           back_label=back_label)
 
 
 @bp.route('/init_db')
