@@ -1,36 +1,17 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
-    jsonify,
-    session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Format,
-)
-from app.main.forms import (
-    FormFormat,
-)
+from app.models.main import Book, Format
+from app.main.forms import FormFormat
 from app.formats import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #format_list
 #add_format
@@ -45,13 +26,9 @@ def format_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Всего переводчиков в БД — не зависит от поиска
     total_formats = Format.query.count()
 
-    # Базовый запрос
     query = Format.query
-
-    # Поиск по названию формата
     if search:
         search_pattern = f'%{search}%'
         query = query.filter(
@@ -60,19 +37,17 @@ def format_list():
                 Format.comment.ilike(search_pattern)
             )
         )
-
-    # Сортировка по названию формата
     query = query.order_by(Format.format)
 
-    # Пагинация
     pagination = query.paginate(
         page=page,
         per_page=Config.ITEMS_PER_PAGE_FORMAT,
         error_out=False
     )
 
-    total_books_with_formats = sum(len(f.fmt_books)
-                                   for f in Format.query.all())
+    total_books_with_formats = db.session.query(Book.id).filter(
+        Book.id_format.isnot(None)
+    ).count()
 
     context = dict(
         formats=pagination.items,
@@ -112,7 +87,6 @@ def edit_format(format_id):
     format = Format.query.get_or_404(format_id)
     form = FormFormat(obj=format)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
@@ -151,7 +125,6 @@ def edit_format(format_id):
 def delete_format(format_id):
     format = Format.query.get_or_404(format_id)
     try:
-        # Проверяем, есть ли книги с этим форматом
         if format.fmt_books:
             flash(
                 f'Невозможно удалить формат "{format.format}", так как он используется в {len(format.fmt_books)} книгах!', 'danger')
@@ -171,6 +144,8 @@ def delete_format(format_id):
 @bp.route('/search/formats_ajax')
 def search_formats_ajax():
     """Поиск форматов для HTMX и модальных окон (возвращает HTML)"""
+    from markupsafe import escape
+
     query = request.args.get('q', '').strip()
 
     if len(query) < 1:
@@ -184,10 +159,10 @@ def search_formats_ajax():
         return '<div class="text-muted p-3">Форматы не найдены.</div>'
 
     html = ''.join([
-        f'<a href="#" class="list-group-item list-group-item-action" data-id="{fmt.id}" data-name="{fmt.format}">'
+        f'<a href="#" class="list-group-item list-group-item-action" data-id="{fmt.id}" data-name="{escape(fmt.format)}">'
         f'<div class="d-flex w-100 justify-content-between">'
-        f'<h6 class="mb-1">{fmt.format}</h6>'
-        f'<small>{fmt.height or "?"}x{fmt.width or "?"} мм</small>'
+        f'<h6 class="mb-1">{escape(fmt.format)}</h6>'
+        f'<small>{escape(fmt.height or "?")}x{escape(fmt.width or "?")} мм</small>'
         f'</div>'
         f'</a>'
         for fmt in formats
@@ -199,12 +174,10 @@ def search_formats_ajax():
 def format_card(format_id):
     format = Format.query.get_or_404(format_id)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     return_page = request.args.get('return_page', 1, type=int)
-    return_search = request.args.get('return_search', 1, type=int)
+    return_search = request.args.get('return_search', '')
 
-    # Пагинация для книг с этим переплетом
     books_query = Book.query.filter_by(
         id_format=format_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -228,7 +201,6 @@ def format_view(format_id):
     page = request.args.get('page', 1, type=int)
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Пагинация для книг этого формата
     books_query = Book.query.filter_by(
         id_format=format_obj.id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -242,5 +214,3 @@ def format_view(format_id):
                            books=pagination.items,
                            pagination=pagination,
                            return_page=return_page)
-
-

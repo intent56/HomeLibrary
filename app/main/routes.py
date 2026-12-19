@@ -1,22 +1,11 @@
-import io
 from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
-    jsonify,
-    session,
 )
 from app.extensions import db
 from app.models.main import (
@@ -28,34 +17,12 @@ from app.models.main import (
     Format,
     Language,
     Interpreter,
-    book_genres,
-    book_authors,
-    book_interpreters,
-    book_publishers,
-    interpreter_languages,
     Source,
     Aggregator,
 )
-from app.main.forms import (
-    FormAuthor,
-    FormInterpreter,
-    FormPublisher,
-    FormFormat,
-    FormGenre,
-    FormCover,
-    FormLanguage,
-    FormBook,
-    FormSource,
-    FormAggregator,
-)
+from app.main.forms import FormBook
 from app.main import bp
-
-from app.main.misc import get_html
 from config import Config
-# Настройка логирования
-logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger(__name__)
-
 
 @bp.route("/")
 def init():
@@ -65,9 +32,7 @@ def init():
 @bp.route('/index/')
 def index():
     total_books = Book.query.count()
-
-    return render_template('index.html',
-                           total_books=total_books)
+    return render_template('index.html', total_books=total_books)
 
 
 @bp.route('/books')
@@ -78,30 +43,24 @@ def book_list():
     interpreter_search = request.args.get('interpreter_search', '').strip()
     genre_search = request.args.get('genre_search', '').strip()
 
-    # Всего книг в БД — не зависит от поиска
     total_books = Book.query.count()
 
-    # Базовый запрос
     query = Book.query
 
-    # Поиск по названию
     if search:
         search_pattern = f'%{search}%'
         query = query.filter(Book.name.ilike(search_pattern))
 
-    # Поиск по автору
     if author_search:
         author_pattern = f'%{author_search}%'
         query = query.filter(Book.author_books.any(
             Author.lastname.ilike(author_pattern)))
 
-    # Поиск по переводчику
     if interpreter_search:
         interpreter_pattern = f'%{interpreter_search}%'
         query = query.filter(Book.interpreter_books.any(
             Interpreter.lastname.ilike(interpreter_pattern)))
 
-    # Поиск по жанру
     if genre_search:
         genre_pattern = f'%{genre_search}%'
         query = query.filter(
@@ -110,10 +69,8 @@ def book_list():
             )
         )
 
-    # Сортировка по названию книги
     query = query.order_by(Book.name.asc())
 
-    # Пагинация
     pagination = query.paginate(
         page=page,
         per_page=Config.ITEMS_PER_PAGE_BOOK,
@@ -140,7 +97,6 @@ def book_list():
 def add_book():
     form = FormBook()
 
-    # Заполняем choices для SelectField ПЕРЕД рендерингом
     form.id_cover.choices = [(0, 'Не указан')] + [(
         c.id, f'{c.code} - {c.name}') for c in Cover.query.order_by(Cover.name).all()]
     form.id_language.choices = [(0, 'Не указан')] + [(
@@ -151,7 +107,6 @@ def add_book():
     if form.validate_on_submit():
         try:
             book = Book()
-            # Сбрасываем FileField перед populate_obj
             form.cover.data = None
             form.populate_obj(book)
 
@@ -160,8 +115,6 @@ def add_book():
             if book.id_format == 0:
                 book.id_format = None
 
-            # Обработка загрузки обложки:
-            # при добавлении новой книги, если файл не выбран — book.cover = None
             if 'cover' in request.files:
                 file = request.files['cover']
                 if file and file.filename:
@@ -189,7 +142,6 @@ def edit_book(book_id):
     book = Book.query.get_or_404(book_id)
     form = FormBook(obj=book)
 
-    # === ЗАПОЛНЯЕМ CHOICES ДЛЯ SELECT-ПОЛЕЙ ПЕРЕД РЕНДЕРИНГОМ ===
     form.id_cover.choices = [(0, 'Не указан')] + [
         (c.id, f'{c.code} - {c.name}')
         for c in Cover.query.order_by(Cover.name).all()
@@ -205,8 +157,8 @@ def edit_book(book_id):
 
     if form.validate_on_submit():
         try:
-            current_cover = book.cover           # ← снимок из БД
-            form.cover.data = None               # ← защита от FileStorage
+            current_cover = book.cover
+            form.cover.data = None
             form.populate_obj(book)
 
             if book.id_cover == 0:
@@ -218,7 +170,7 @@ def edit_book(book_id):
             if new_file and new_file.filename:
                 book.cover = new_file.read()
             else:
-                book.cover = current_cover       # ← сохраняем существующую обложку
+                book.cover = current_cover
 
             db.session.commit()
             flash('Книга успешно обновлена!', 'success')
@@ -244,7 +196,6 @@ def delete_book(book_id):
         db.session.rollback()
         flash(f'Ошибка при удалении книги: {str(e)}', 'danger')
 
-    # Получаем параметры для возврата на ту же страницу
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     author_search = request.args.get('author_search', '')
@@ -262,7 +213,6 @@ def delete_book(book_id):
 @bp.route('/book/<int:book_id>')
 def book_detail(book_id):
     book = Book.query.get_or_404(book_id)
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     author_search = request.args.get('author_search', '')
@@ -283,14 +233,12 @@ def book_detail(book_id):
 @bp.route('/book/<int:book_id>/view')
 def book_view(book_id):
     book = Book.query.get_or_404(book_id)
-    # Получаем параметры для возврата
     id = request.args.get('id', 1, type=int)
     page1 = request.args.get('page1', 1, type=int)
     return_search = request.args.get('return_search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_to = request.args.get('return_to', '')
 
-    # Вычисляем back_url по return_to
     back_url = None
     back_label = 'Назад'
 
@@ -351,7 +299,6 @@ def book_view(book_id):
                            return_search=return_search, return_page=return_page)
         back_label = 'Назад к языку'
     else:
-        # fallback — назад к списку книг
         back_url = url_for('main.book_list', page=return_page)
         back_label = 'Назад к списку книг'
 
@@ -370,7 +317,6 @@ def book_view(book_id):
 def init_db():
     """Инициализация справочников"""
 
-    # Добавляем начальные источники
     sources_data = [
         {
             'name': 'Google Books',
@@ -429,7 +375,6 @@ def init_db():
             )
             db.session.add(source)
 
-    # Добавляем начальные агрегаторы
     aggregators_data = [
         {
             'name': 'Ozon',
@@ -480,13 +425,12 @@ def init_db():
                 code=data['code'],
                 url_template=data['url_template'],
                 icon=data['icon'],
+                search_type=data['search_type'],
                 comment=data['comment'],
                 created_at=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             )
-        db.session.add(aggregator)
+            db.session.add(aggregator)
 
     db.session.commit()
     flash('Справочники успешно инициализированы!', 'success')
     return redirect(url_for('main.index'))
-
-

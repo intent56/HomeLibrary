@@ -1,38 +1,18 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
     jsonify,
     session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Interpreter,
-    Language,
-    book_interpreters,
-)
-from app.main.forms import (
-    FormInterpreter,
-)
+from app.models.main import Book, Interpreter, Language, book_interpreters
+from app.main.forms import FormInterpreter
 from app.interpreters import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #interpreter_list
 #add_interpreter
@@ -47,13 +27,11 @@ from config import Config
 #interpreter_card
 #interpreter_view
 
-
 @bp.route('/interpreters')
 def interpreter_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Всего переводчиков в БД — не зависит от поиска
     total_interpreters = Interpreter.query.count()
 
     query = Interpreter.query
@@ -90,31 +68,29 @@ def add_interpreter():
     if form.validate_on_submit():
         try:
             interpreter = Interpreter()
-            # Сбрасываем FileField перед populate_obj
             form.photo.data = None
             form.populate_obj(interpreter)
-            interpreter.fio = f"{interpreter.lastname} {interpreter.firstname or ''} {interpreter.secondname or ''}".strip(
-            )
+            interpreter.fio = (
+                f"{interpreter.lastname} "
+                f"{interpreter.firstname or ''} "
+                f"{interpreter.secondname or ''}"
+            ).strip()
 
-            # Обработка загрузки фото
             if 'photo' in request.files:
                 file = request.files['photo']
                 if file and file.filename:
                     interpreter.photo = file.read()
 
-            db.session.add(interpreter)
-            db.session.commit()
-
-            # Добавление языков
             language_ids = request.form.getlist('language_ids')
             if language_ids:
                 languages = Language.query.filter(
                     Language.id.in_(language_ids)).all()
                 interpreter.lang_interpreters.extend(languages)
-                db.session.commit()
+
+            db.session.add(interpreter)
+            db.session.commit()
 
             flash('Переводчик успешно добавлен!', 'success')
-           # Возврат: в выбор переводчиков для книги — только если book_id валиден
             book_id = request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
@@ -122,7 +98,6 @@ def add_interpreter():
                     return redirect(url_for(
                         'interpreters.select_interpreters', book_id=book_id))
 
-            # Иначе — в общий список переводчиков
             return redirect(url_for('interpreters.interpreter_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
@@ -142,7 +117,6 @@ def edit_interpreter(interpreter_id):
     interpreter = Interpreter.query.get_or_404(interpreter_id)
     form = FormInterpreter(obj=interpreter)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
@@ -156,23 +130,17 @@ def edit_interpreter(interpreter_id):
         error_out=False
     )
 
-    # Все языки из справочника — для вкладки «Языки»
     all_languages = Language.query.order_by(Language.name).all()
 
-    # ID языков, уже связанных с переводчиком — для предустановки чекбоксов
-    # при GET-запросе (и для восстановления при ошибке валидации)
     if request.method == 'GET':
         selected_language_ids = {l.id for l in interpreter.lang_interpreters}
     else:
-        # При POST берём то, что пришло в форме (если форма не прошла валидацию,
-        # нужно показать введённое пользователем, а не из БД)
         selected_language_ids = set(
             request.form.getlist('language_ids', type=int)
         )
 
     if form.validate_on_submit():
         try:
-            # --- Фото: сохраняем текущее, если новый файл не выбран ---
             current_photo = interpreter.photo
             form.photo.data = None
             form.populate_obj(interpreter)
@@ -189,19 +157,16 @@ def edit_interpreter(interpreter_id):
             else:
                 interpreter.photo = current_photo
 
-            # --- Языки: синхронизируем связи в этой же транзакции ---
             new_language_ids = set(
                 request.form.getlist('language_ids', type=int)
             )
             current_language_ids = {
                 l.id for l in interpreter.lang_interpreters}
 
-            # Удаляем отвязанные
             for lang in list(interpreter.lang_interpreters):
                 if lang.id not in new_language_ids:
                     interpreter.lang_interpreters.remove(lang)
 
-            # Добавляем новые
             ids_to_add = new_language_ids - current_language_ids
             if ids_to_add:
                 languages = Language.query.filter(
@@ -251,36 +216,27 @@ def select_interpreters(book_id):
     """Страница выбора переводчиков для книги."""
     book = Book.query.get_or_404(book_id)
 
-    # Получаем исходный список переводчиков из БД
     original_interpreters = book.interpreter_books
     original_interpreter_ids = [i.id for i in original_interpreters]
 
-    # Инициализируем сессионные списки изменений
     session_key = f'book_{book_id}_interpreters_changes'
     if session_key not in session:
-        session[session_key] = {
-            'added': [],
-            'removed': []
-        }
+        session[session_key] = {'added': [], 'removed': []}
 
-    # Применяем изменения из сессии
     added_ids = session[session_key]['added']
     removed_ids = session[session_key]['removed']
 
-    # Формируем финальный список для отображения
     final_interpreters = []
     for interpreter in original_interpreters:
         if interpreter.id not in removed_ids:
             final_interpreters.append(interpreter)
 
-    # Добавляем новых переводчиков (временные объекты только для отображения)
     for interpreter_id in added_ids:
         if interpreter_id not in original_interpreter_ids:
             interpreter = Interpreter.query.get(interpreter_id)
             if interpreter and interpreter.id not in removed_ids:
                 final_interpreters.append(interpreter)
 
-    # Проверяем, есть ли реальные изменения
     has_changes = bool(added_ids) or bool(removed_ids)
 
     return render_template('select_interpreters.html',
@@ -331,12 +287,9 @@ def add_interpreter_to_book_session(book_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если переводчик был в списке удаленных, убираем его оттуда
     if interpreter_id in session[session_key]['removed']:
         session[session_key]['removed'].remove(interpreter_id)
-    # Иначе добавляем в список добавленных (если еще не добавлен)
     elif interpreter_id not in session[session_key]['added']:
-        # Проверяем, не существует ли уже связь в БД
         exists = db.session.query(book_interpreters).filter_by(
             id_book=book_id,
             id_interpreter=interpreter_id
@@ -345,7 +298,6 @@ def add_interpreter_to_book_session(book_id):
         if not exists:
             session[session_key]['added'].append(interpreter_id)
         else:
-            # Если связь уже есть в БД, ничего не делаем
             return jsonify({'warning': 'Переводчик уже добавлен к книге'}), 200
 
     session.modified = True
@@ -361,11 +313,9 @@ def remove_interpreter_from_book_session(book_id, interpreter_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если переводчик был в списке добавленных, просто убираем его оттуда
     if interpreter_id in session[session_key]['added']:
         session[session_key]['added'].remove(interpreter_id)
     else:
-        # Иначе добавляем в список удаленных
         if interpreter_id not in session[session_key]['removed']:
             session[session_key]['removed'].append(interpreter_id)
 
@@ -386,15 +336,12 @@ def save_interpreters_changes(book_id):
     changes = session[session_key]
 
     try:
-        # Применяем удаления
         for interpreter_id in changes['removed']:
             interpreter = Interpreter.query.get(interpreter_id)
             if interpreter and interpreter in book.interpreter_books:
                 book.interpreter_books.remove(interpreter)
 
-        # Применяем добавления
         for interpreter_id in changes['added']:
-            # Проверяем, не была ли связь уже создана в БД
             exists = db.session.query(book_interpreters).filter_by(
                 id_book=book_id,
                 id_interpreter=interpreter_id
@@ -406,8 +353,6 @@ def save_interpreters_changes(book_id):
                     book.interpreter_books.append(interpreter)
 
         db.session.commit()
-
-        # Очищаем сессию
         session.pop(session_key, None)
         session.modified = True
 
@@ -435,12 +380,10 @@ def interpreter_card(interpreter_id):
     interpreter = Interpreter.query.get_or_404(interpreter_id)
     page = request.args.get('page', 1, type=int)
 
-    # Получаем параметры для возврата
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    # Получаем книги переводчика с пагинацией
     books_query = Book.query.join(book_interpreters).filter(
         book_interpreters.c.id_interpreter == interpreter_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -465,7 +408,6 @@ def interpreter_view(interpreter_id):
     books_page = request.args.get('books_page', 1, type=int)
     book_id = request.args.get('book_id', type=int)
 
-    # Получаем параметры для возврата
     return_to = request.args.get('return_to')
     search = request.args.get('search', '')
     author_search = request.args.get('author_search', '')
@@ -473,7 +415,6 @@ def interpreter_view(interpreter_id):
     genre_search = request.args.get('genre_search', '')
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Получаем книги переводчика с пагинацией
     books_query = Book.query.join(book_interpreters).filter(
         book_interpreters.c.id_interpreter == interpreter_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -494,5 +435,3 @@ def interpreter_view(interpreter_id):
                            interpreter_search=interpreter_search,
                            genre_search=genre_search,
                            return_page=return_page)
-
-

@@ -1,37 +1,18 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
     jsonify,
     session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Author,
-    book_authors,
-)
-from app.main.forms import (
-    FormAuthor,
-)
+from app.models.main import Book, Author, book_authors
+from app.main.forms import FormAuthor
 from app.authors import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #author_list
 #add_author
@@ -46,29 +27,23 @@ from config import Config
 #author_card
 #author_view
 
-
 @bp.route('/authors')
 def author_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Общее число авторов в БД — не зависит от поиска
     total_authors = Author.query.count()
 
-    # Базовый запрос
     query = Author.query
 
-    # Поиск по ФИО
     if search:
         search_pattern = f'%{search}%'
         query = query.filter(
-            Author.lastname.ilike(f'{search_pattern}%')
+            Author.lastname.ilike(search_pattern)
         )
 
-    # Сортировка по ФИО
     query = query.order_by(Author.fio)
 
-    # Пагинация
     pagination = query.paginate(
         page=page,
         per_page=Config.ITEMS_PER_PAGE_AUTHOR,
@@ -95,9 +70,6 @@ def add_author():
     if form.validate_on_submit():
         try:
             author = Author()
-
-            # Не даём populate_obj затащить FileStorage в author.photo
-            # (photo — LargeBinary, ждёт bytes или None)
             form.photo.data = None
             form.populate_obj(author)
 
@@ -107,8 +79,6 @@ def add_author():
                 f"{author.secondname or ''}"
             ).strip()
 
-            # Обработка загрузки фото:
-            # для новой записи, если файл не выбран — author.photo = None
             if 'photo' in request.files:
                 file = request.files['photo']
                 if file and file.filename:
@@ -118,10 +88,13 @@ def add_author():
             db.session.commit()
 
             flash('Автор успешно добавлен!', 'success')
-            return redirect(
-                url_for('authors.select_authors',
-                        book_id=request.args.get('book_id', 0))
-            )
+            book_id = request.args.get('book_id', type=int)
+            if book_id:
+                book = Book.query.get(book_id)
+                if book:
+                    return redirect(url_for(
+                        'authors.select_authors', book_id=book_id))
+            return redirect(url_for('authors.author_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при добавлении автора: {str(e)}', 'danger')
@@ -154,10 +127,7 @@ def edit_author(author_id):
 
     if form.validate_on_submit():
         try:
-            # 1) Запоминаем текущее фото из БД (bytes или None)
             current_photo = author.photo
-
-            # 2) Не даём populate_obj затащить FileStorage в author.photo
             form.photo.data = None
             form.populate_obj(author)
 
@@ -167,12 +137,11 @@ def edit_author(author_id):
                 f"{author.secondname or ''}"
             ).strip()
 
-            # 3) Фото: новый файл — заменяем, иначе — восстанавливаем старое
             new_file = request.files.get('photo')
             if new_file and new_file.filename:
                 author.photo = new_file.read()
             else:
-                author.photo = current_photo   # ← сохраняем существующее
+                author.photo = current_photo
 
             db.session.commit()
             flash('Автор успешно обновлен!', 'success')
@@ -209,13 +178,13 @@ def delete_author(author_id):
     page = request.args.get('page', 1, type=int)
     return redirect(url_for('authors.author_list', page=page))
 
+
 @bp.route('/search/authors')
 def search_authors():
     query = request.args.get('q', '').strip()
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        # Возвращаем пустой ответ с предложением добавить автора
         return render_template('search_authors.html',
                                authors=[],
                                book_id=book_id)
@@ -224,12 +193,10 @@ def search_authors():
         Author.lastname.ilike(f'%{query}%')).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        # Для HTMX запросов возвращаем HTML
         return render_template('search_authors.html',
                                authors=authors,
                                book_id=book_id)
     else:
-        # Для обычных запросов возвращаем JSON
         return jsonify([{
             'id': a.id,
             'fio': a.fio,
@@ -242,36 +209,27 @@ def search_authors():
 def select_authors(book_id):
     book = Book.query.get_or_404(book_id)
 
-    # Получаем исходный список авторов из БД
     original_authors = book.author_books
     original_author_ids = [a.id for a in original_authors]
 
-    # Инициализируем сессионные списки изменений
     session_key = f'book_{book_id}_authors_changes'
     if session_key not in session:
-        session[session_key] = {
-            'added': [],
-            'removed': []
-        }
+        session[session_key] = {'added': [], 'removed': []}
 
-    # Применяем изменения из сессии
     added_ids = session[session_key]['added']
     removed_ids = session[session_key]['removed']
 
-    # Формируем финальный список для отображения
     final_authors = []
     for author in original_authors:
         if author.id not in removed_ids:
             final_authors.append(author)
 
-    # Добавляем новых авторов (временные объекты только для отображения)
     for author_id in added_ids:
         if author_id not in original_author_ids:
             author = Author.query.get(author_id)
             if author and author.id not in removed_ids:
                 final_authors.append(author)
 
-    # Проверяем, есть ли реальные изменения
     has_changes = bool(added_ids) or bool(removed_ids)
 
     return render_template('select_authors.html',
@@ -300,12 +258,9 @@ def add_author_to_book_session(book_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если автор был в списке удаленных, убираем его оттуда
     if author_id in session[session_key]['removed']:
         session[session_key]['removed'].remove(author_id)
-    # Иначе добавляем в список добавленных (если еще не добавлен)
     elif author_id not in session[session_key]['added']:
-        # Проверяем, не существует ли уже связь в БД
         exists = db.session.query(book_authors).filter_by(
             id_book=book_id,
             id_author=author_id
@@ -314,7 +269,6 @@ def add_author_to_book_session(book_id):
         if not exists:
             session[session_key]['added'].append(author_id)
         else:
-            # Если связь уже есть в БД, ничего не делаем
             return jsonify({'warning': 'Автор уже добавлен к книге'}), 200
 
     session.modified = True
@@ -330,11 +284,9 @@ def remove_author_from_book_session(book_id, author_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если автор был в списке добавленных, просто убираем его оттуда
     if author_id in session[session_key]['added']:
         session[session_key]['added'].remove(author_id)
     else:
-        # Иначе добавляем в список удаленных
         if author_id not in session[session_key]['removed']:
             session[session_key]['removed'].append(author_id)
 
@@ -350,20 +302,17 @@ def save_authors_changes(book_id):
 
     if session_key not in session:
         flash('Нет изменений для сохранения', 'info')
-        return redirect(url_for('main.book_list'))
+        return redirect(url_for('main.book_detail', book_id=book_id))
 
     changes = session[session_key]
 
     try:
-        # Применяем удаления
         for author_id in changes['removed']:
             author = Author.query.get(author_id)
             if author and author in book.author_books:
                 book.author_books.remove(author)
 
-        # Применяем добавления
         for author_id in changes['added']:
-            # Проверяем, не была ли связь уже создана в БД (на случай параллельных изменений)
             exists = db.session.query(book_authors).filter_by(
                 id_book=book_id,
                 id_author=author_id
@@ -375,8 +324,6 @@ def save_authors_changes(book_id):
                     book.author_books.append(author)
 
         db.session.commit()
-
-        # Очищаем сессию
         session.pop(session_key, None)
         session.modified = True
 
@@ -385,7 +332,7 @@ def save_authors_changes(book_id):
         db.session.rollback()
         flash(f'Ошибка при сохранении изменений: {str(e)}', 'danger')
 
-    return redirect(url_for('main.book_list'))
+    return redirect(url_for('main.book_detail', book_id=book_id))
 
 
 @bp.route('/book/<int:book_id>/authors/cancel', methods=['POST'])
@@ -395,7 +342,7 @@ def cancel_authors_changes(book_id):
     session.pop(session_key, None)
     session.modified = True
     flash('Изменения отменены', 'info')
-    return redirect(url_for('main.book_list'))
+    return redirect(url_for('main.book_detail', book_id=book_id))
 
 
 @bp.route('/author/<int:author_id>/card')
@@ -403,12 +350,10 @@ def author_card(author_id):
     author = Author.query.get_or_404(author_id)
     page = request.args.get('page', 1, type=int)
 
-    # Получаем параметры для возврата
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    # Получаем книги автора с пагинацией
     books_query = Book.query.join(book_authors).filter(
         book_authors.c.id_author == author_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -432,7 +377,6 @@ def author_view(author_id):
     author = Author.query.get_or_404(author_id)
     books_page = request.args.get('books_page', 1, type=int)
     book_id = request.args.get('book_id', type=int)
-    # Получаем параметры для возврата
     return_to = request.args.get('return_to')
     search = request.args.get('search', '')
     author_search = request.args.get('author_search', '')
@@ -440,7 +384,6 @@ def author_view(author_id):
     genre_search = request.args.get('genre_search', '')
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Получаем книги автора с пагинацией
     books_query = Book.query.join(book_authors).filter(
         book_authors.c.id_author == author_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -461,5 +404,3 @@ def author_view(author_id):
                            interpreter_search=interpreter_search,
                            genre_search=genre_search,
                            return_page=return_page)
-
-

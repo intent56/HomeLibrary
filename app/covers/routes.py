@@ -1,36 +1,17 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
-    jsonify,
-    session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Cover,
-)
-from app.main.forms import (
-    FormCover,
-)
+from app.models.main import Book, Cover
+from app.main.forms import FormCover
 from app.covers import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #cover_list
 #add_cover
@@ -38,7 +19,6 @@ from config import Config
 #delete_cover
 #cover_card
 #cover_view
-
 
 @bp.route('/covers')
 def cover_list():
@@ -90,7 +70,6 @@ def add_cover():
             cover = Cover()
             form.populate_obj(cover)
 
-            # Проверяем уникальность кода
             existing = Cover.query.filter_by(code=cover.code).first()
             if existing:
                 flash(f'Код "{cover.code}" уже существует!', 'danger')
@@ -112,7 +91,6 @@ def edit_cover(cover_id):
     cover = Cover.query.get_or_404(cover_id)
     form = FormCover(obj=cover)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     return_page = request.args.get('return_page', 1, type=int)
 
@@ -128,7 +106,6 @@ def edit_cover(cover_id):
         try:
             form.populate_obj(cover)
 
-            # Проверяем уникальность кода (исключая текущую запись)
             existing = Cover.query.filter(
                 Cover.code == cover.code, Cover.id != cover.id).first()
             if existing:
@@ -182,11 +159,9 @@ def delete_cover(cover_id):
 def cover_card(cover_id):
     cover = Cover.query.get_or_404(cover_id)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Пагинация для книг с этим переплетом
     books_query = Book.query.filter_by(
         id_cover=cover_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -207,11 +182,9 @@ def cover_card(cover_id):
 def cover_view(cover_id):
     cover = Cover.query.get_or_404(cover_id)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Пагинация для книг с этим переплетом
     books_query = Book.query.filter_by(
         id_cover=cover_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -226,5 +199,3 @@ def cover_view(cover_id):
                            pagination=pagination,
                            page=page,
                            return_page=return_page)
-
-

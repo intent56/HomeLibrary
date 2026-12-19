@@ -1,38 +1,18 @@
-import io
 from datetime import datetime
-import requests
-import time
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
-    jsonify,
-    session,
 )
 from app.extensions import db
-from app.models.main import (
-    Source,
-)
-from app.main.forms import (
-    FormSource,
-)
-import urllib.parse
-
+from app.models.main import Source
+from app.main.forms import FormSource
 from app.sources import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #source_list
 #add_source
@@ -40,8 +20,6 @@ from config import Config
 #delete_source
 #toggle_source_htmx
 #delete_source_htmx
-#delete_source
-
 
 @bp.route('/sources')
 def source_list():
@@ -91,7 +69,7 @@ def add_source():
             db.session.add(source)
             db.session.commit()
             flash('Источник успешно добавлен!', 'success')
-            return redirect(url_for('main.source_list'))
+            return redirect(url_for('sources.source_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при добавлении источника: {str(e)}', 'danger')
@@ -109,7 +87,7 @@ def edit_source(source_id):
             form.populate_obj(source)
             db.session.commit()
             flash('Источник успешно обновлен!', 'success')
-            return redirect(url_for('main.source_list'))
+            return redirect(url_for('sources.source_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении источника: {str(e)}', 'danger')
@@ -132,7 +110,7 @@ def toggle_source_htmx(source_id):
     except SQLAlchemyError as e:
         db.session.rollback()
         return '<span class="badge status-badge">Ошибка</span>', 500
-    
+
 
 @bp.route('/source/<int:source_id>/delete-htmx', methods=['DELETE'])
 def delete_source_htmx(source_id):

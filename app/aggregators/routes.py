@@ -1,44 +1,25 @@
-import io
 from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
-    jsonify,
-    session,
 )
 from app.extensions import db
-from app.models.main import (
-    Aggregator,
-)
-from app.main.forms import (
-    FormAggregator,
-)
+from app.models.main import Aggregator
+from app.main.forms import FormAggregator
 from app.aggregators import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #aggregator_list
 #add_aggregator
 #edit_aggregator
-#toggle_aggregator
 #toggle_aggregator_htmx
 #delete_aggregator_htmx
 #delete_aggregator
-
 
 @bp.route('/aggregators')
 def aggregator_list():
@@ -139,7 +120,6 @@ def delete_aggregator_htmx(aggregator_id):
     try:
         db.session.delete(aggregator)
         db.session.commit()
-        # Возвращаем пустой ответ для удаления строки
         return '', 200
     except SQLAlchemyError as e:
         db.session.rollback()

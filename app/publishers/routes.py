@@ -1,37 +1,18 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
     jsonify,
     session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Publisher,
-    book_publishers,
-)
-from app.main.forms import (
-    FormPublisher,
-)
+from app.models.main import Book, Publisher, book_publishers
+from app.main.forms import FormPublisher
 from app.publishers import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #publisher_list
 #add_publisher
@@ -46,13 +27,11 @@ from config import Config
 #publisher_card
 #publisher_view
 
-
 @bp.route('/publishers')
 def publisher_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Всего издателей в БД — не зависит от поиска
     total_publishers = Publisher.query.count()
 
     query = Publisher.query
@@ -68,6 +47,7 @@ def publisher_list():
         per_page=Config.ITEMS_PER_PAGE_PUBLISHER,
         error_out=False
     )
+
     context = dict(
         publishers=pagination.items,
         pagination=pagination,
@@ -102,7 +82,6 @@ def add_publisher():
                     return redirect(url_for(
                         'publishers.select_publishers', book_id=book_id))
 
-            # Иначе — в общий список издателей
             return redirect(url_for('publishers.publisher_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
@@ -116,7 +95,6 @@ def edit_publisher(publisher_id):
     publisher = Publisher.query.get_or_404(publisher_id)
     form = FormPublisher(obj=publisher)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
@@ -171,36 +149,27 @@ def select_publishers(book_id):
     """Страница выбора издателей для книги."""
     book = Book.query.get_or_404(book_id)
 
-    # Получаем исходный список издателей из БД
     original_publishers = book.publisher_books
     original_publisher_ids = [p.id for p in original_publishers]
 
-    # Инициализируем сессионные списки изменений
     session_key = f'book_{book_id}_publishers_changes'
     if session_key not in session:
-        session[session_key] = {
-            'added': [],
-            'removed': []
-        }
+        session[session_key] = {'added': [], 'removed': []}
 
-    # Применяем изменения из сессии
     added_ids = session[session_key]['added']
     removed_ids = session[session_key]['removed']
 
-    # Формируем финальный список для отображения
     final_publishers = []
     for publisher in original_publishers:
         if publisher.id not in removed_ids:
             final_publishers.append(publisher)
 
-    # Добавляем новых издателей (временные объекты только для отображения)
     for publisher_id in added_ids:
         if publisher_id not in original_publisher_ids:
             publisher = Publisher.query.get(publisher_id)
             if publisher and publisher.id not in removed_ids:
                 final_publishers.append(publisher)
 
-    # Проверяем, есть ли реальные изменения
     has_changes = bool(added_ids) or bool(removed_ids)
 
     return render_template('select_publishers.html',
@@ -250,12 +219,9 @@ def add_publisher_to_book_session(book_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если издатель был в списке удаленных, убираем его оттуда
     if publisher_id in session[session_key]['removed']:
         session[session_key]['removed'].remove(publisher_id)
-    # Иначе добавляем в список добавленных (если еще не добавлен)
     elif publisher_id not in session[session_key]['added']:
-        # Проверяем, не существует ли уже связь в БД
         exists = db.session.query(book_publishers).filter_by(
             id_book=book_id,
             id_publisher=publisher_id
@@ -264,7 +230,6 @@ def add_publisher_to_book_session(book_id):
         if not exists:
             session[session_key]['added'].append(publisher_id)
         else:
-            # Если связь уже есть в БД, ничего не делаем
             return jsonify({'warning': 'Издатель уже добавлен к книге'}), 200
 
     session.modified = True
@@ -280,11 +245,9 @@ def remove_publisher_from_book_session(book_id, publisher_id):
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
 
-    # Если издатель был в списке добавленных, просто убираем его оттуда
     if publisher_id in session[session_key]['added']:
         session[session_key]['added'].remove(publisher_id)
     else:
-        # Иначе добавляем в список удаленных
         if publisher_id not in session[session_key]['removed']:
             session[session_key]['removed'].append(publisher_id)
 
@@ -305,15 +268,12 @@ def save_publishers_changes(book_id):
     changes = session[session_key]
 
     try:
-        # Применяем удаления
         for publisher_id in changes['removed']:
             publisher = Publisher.query.get(publisher_id)
             if publisher and publisher in book.publisher_books:
                 book.publisher_books.remove(publisher)
 
-        # Применяем добавления
         for publisher_id in changes['added']:
-            # Проверяем, не была ли связь уже создана в БД
             exists = db.session.query(book_publishers).filter_by(
                 id_book=book_id,
                 id_publisher=publisher_id
@@ -325,8 +285,6 @@ def save_publishers_changes(book_id):
                     book.publisher_books.append(publisher)
 
         db.session.commit()
-
-        # Очищаем сессию
         session.pop(session_key, None)
         session.modified = True
 
@@ -353,12 +311,10 @@ def publisher_card(publisher_id):
     publisher = Publisher.query.get_or_404(publisher_id)
     page = request.args.get('page', 1, type=int)
 
-    # Получаем параметры для возврата
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    # Получаем книги автора с пагинацией
     books_query = Book.query.join(book_publishers).filter(
         book_publishers.c.id_publisher == publisher_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -382,7 +338,7 @@ def publisher_view(publisher_id):
     publisher = Publisher.query.get_or_404(publisher_id)
     books_page = request.args.get('books_page', 1, type=int)
     book_id = request.args.get('book_id', type=int)
-    # Получаем параметры для возврата
+
     return_to = request.args.get('return_to')
     search = request.args.get('search', '')
     author_search = request.args.get('author_search', '')
@@ -390,7 +346,6 @@ def publisher_view(publisher_id):
     genre_search = request.args.get('genre_search', '')
     return_page = request.args.get('return_page', 1, type=int)
 
-    # Получаем книги издателя с пагинацией
     books_query = Book.query.join(book_publishers).filter(
         book_publishers.c.id_publisher == publisher_id).order_by(Book.name.asc())
     pagination = books_query.paginate(
@@ -411,5 +366,3 @@ def publisher_view(publisher_id):
                            interpreter_search=interpreter_search,
                            genre_search=genre_search,
                            return_page=return_page)
-
-

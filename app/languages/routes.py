@@ -1,38 +1,18 @@
-import io
-from datetime import datetime
-import requests
-from sqlalchemy import and_, or_
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-import logging
-import urllib.parse
-import base64
+from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 from flask import (
     render_template,
     url_for,
-    current_app,
     request,
     redirect,
-    send_from_directory,
-    send_file,
     flash,
     jsonify,
-    session,
 )
 from app.extensions import db
-from app.models.main import (
-    Book,
-    Language,
-    Interpreter,
-    interpreter_languages,
-)
-from app.main.forms import (
-    FormLanguage,
-)
+from app.models.main import Book, Language, Interpreter, interpreter_languages
+from app.main.forms import FormLanguage
 from app.languages import bp
-
-from app.main.misc import get_html
 from config import Config
-
 
 #language_list
 #add_language
@@ -51,13 +31,11 @@ from config import Config
 #remove_language_from_interpreter
 #search_languages_ajax
 
-
 @bp.route('/languages')
 def language_list():
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '').strip()
 
-    # Всего языков в БД — не зависит от поиска
     total_languages = Language.query.count()
 
     query = Language.query
@@ -105,14 +83,12 @@ def add_language():
             db.session.commit()
 
             flash('Язык успешно добавлен!', 'success')
-            # Возврат: в выбор переводчиков для книги — только если book_id валиден
             book_id = request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
                     return redirect(url_for(
                         'languages.select_languages', book_id=book_id))
-            # Иначе — в общий список языков
             return redirect(url_for('languages.language_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
@@ -126,7 +102,6 @@ def edit_language(language_id):
     language = Language.query.get_or_404(language_id)
     form = FormLanguage(obj=language)
 
-    # Получаем параметры для возврата
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
@@ -242,12 +217,10 @@ def language_card(language_id):
     page_books = request.args.get('page_books', 1, type=int)
     page_interpreters = request.args.get('page_interpreters', 1, type=int)
 
-    # Получаем параметры для возврата
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    # Пагинация для книг на этом языке
     books_query = Book.query.filter_by(
         id_language=language_id).order_by(Book.name.asc())
     pagination_books = books_query.paginate(
@@ -256,12 +229,6 @@ def language_card(language_id):
         error_out=False
     )
 
-    # Пагинация для переводчиков с этого языка
-    # Используем связь interpreter_langs для получения списка переводчиков
-    interpreters_query = language.interpreter_langs
-    # Применяем пагинацию к списку, полученному из relationship
-    # Для этого используем метод .paginate() на самом запросе, но relationship
-    # возвращает список, а не запрос. Поэтому нужно построить запрос заново.
     interpreters_query = Interpreter.query.join(interpreter_languages).filter(
         interpreter_languages.c.id_language == language_id
     ).order_by(Interpreter.fio.asc())
@@ -289,13 +256,11 @@ def language_view(language_id):
     page_books = request.args.get('page_books', 1, type=int)
     page_interpreters = request.args.get('page_interpreters', 1, type=int)
 
-    # Получаем параметры для возврата
     return_to = request.args.get('return_to')
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    # Пагинация для книг на этом языке
     books_query = Book.query.filter_by(
         id_language=language_id).order_by(Book.name.asc())
     pagination_books = books_query.paginate(
@@ -304,12 +269,6 @@ def language_view(language_id):
         error_out=False
     )
 
-    # Пагинация для переводчиков с этого языка
-    # Используем связь interpreter_langs для получения списка переводчиков
-    interpreters_query = language.interpreter_langs
-    # Применяем пагинацию к списку, полученному из relationship
-    # Для этого используем метод .paginate() на самом запросе, но relationship
-    # возвращает список, а не запрос. Поэтому нужно построить запрос заново.
     interpreters_query = Interpreter.query.join(interpreter_languages).filter(
         interpreter_languages.c.id_language == language_id
     ).order_by(Interpreter.fio.asc())
@@ -349,7 +308,6 @@ def search_interpreter_languages():
     if len(query) < 2:
         return render_template('search_interpreter_languages.html', languages=[], interpreter_id=interpreter_id)
 
-    # Исключаем уже добавленные языки
     interpreter = Interpreter.query.get(interpreter_id)
     existing_ids = [
         lang.id for lang in interpreter.lang_interpreters] if interpreter else []
@@ -404,6 +362,8 @@ def remove_language_from_interpreter(interpreter_id, language_id):
 @bp.route('/search/languages_ajax')
 def search_languages_ajax():
     """Поиск языков для HTMX и модальных окон (возвращает HTML)"""
+    from markupsafe import escape
+
     query = request.args.get('q', '').strip()
     book_id = request.args.get('book_id', 0, type=int)
 
@@ -421,14 +381,12 @@ def search_languages_ajax():
         return '<div class="text-muted p-3">Языки не найдены.</div>'
 
     html = ''.join([
-        f'<a href="#" class="list-group-item list-group-item-action" data-id="{lang.id}" data-name="{lang.name}">'
+        f'<a href="#" class="list-group-item list-group-item-action" data-id="{lang.id}" data-name="{escape(lang.name)}">'
         f'<div class="d-flex w-100 justify-content-between">'
-        f'<h6 class="mb-1">{lang.name}</h6>'
-        f'<small>{lang.code}</small>'
+        f'<h6 class="mb-1">{escape(lang.name)}</h6>'
+        f'<small>{escape(lang.code)}</small>'
         f'</div>'
         f'</a>'
         for lang in languages
     ])
     return html
-
-
