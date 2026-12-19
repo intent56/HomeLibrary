@@ -4,7 +4,6 @@ from sqlalchemy import Integer, String, Numeric, Text, ForeignKey, Column, Large
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 
-
 # book_authors Книги и их авторы
 book_authors = db.Table(
     "book_authors",
@@ -12,14 +11,12 @@ book_authors = db.Table(
     Column("id_author", ForeignKey("authors.id"), primary_key=True),
 )
 
-
 # book_interpreters Книги и их переводчики
 book_interpreters = db.Table(
     "book_interpreters",
     Column("id_book", ForeignKey("books.id"), primary_key=True),
     Column("id_interpreter", ForeignKey("interpreters.id"), primary_key=True),
 )
-
 
 # book_genres Книги и их жанры
 book_genres = db.Table(
@@ -35,14 +32,12 @@ book_publishers = db.Table(
     Column("id_publisher", ForeignKey("publishers.id"), primary_key=True),
 )
 
-
 # interpreter_languages Переводчики и их языки
 interpreter_languages = db.Table(
     "interpreter_languages",
     Column("id_interpreter", ForeignKey("interpreters.id"), primary_key=True),
     Column("id_language", ForeignKey("languages.id"), primary_key=True),
 )
-
 
 # publishers Справочник издателей книг
 class Publisher(db.Model):
@@ -53,11 +48,11 @@ class Publisher(db.Model):
         String(100), unique=True, nullable=False
     )  # Название издательства
     ref_publisher: Mapped[str] = mapped_column(
-        String, nullable=True
+        String(255), nullable=True
     )  # Ссылка на информацию об издателе
-    comment: Mapped[str] = mapped_column(String, nullable=True)  # Комментарий
+    comment: Mapped[str] = mapped_column(Text, nullable=True)  # Комментарий
     about: Mapped[bytes] = mapped_column(LargeBinary, nullable=True)  # Об издателе
-    about_mime: Mapped[str] = mapped_column(String, nullable=True)  # mime-type about
+    about_mime: Mapped[str] = mapped_column(String(100), nullable=True)  # mime-type about
     book_publishers: Mapped[List["Book"]] = relationship(
         secondary=book_publishers,
         back_populates="publisher_books",
@@ -65,7 +60,6 @@ class Publisher(db.Model):
 
     def __repr__(self):
         return "Publisher('{0}')".format(self.name)
-
 
 # formats Справочник форматов книг
 class Format(db.Model):
@@ -82,7 +76,6 @@ class Format(db.Model):
 
     def __repr__(self):
         return "Format('{0}')".format(self.format)
-
 
 # genres Справочник жанров книг
 class Genre(db.Model):
@@ -101,7 +94,6 @@ class Genre(db.Model):
     def __repr__(self):
         return "Genre('{0}')".format(self.name)
 
-
 # covers Справочник переплетов книг
 class Cover(db.Model):
     __tablename__ = "covers"
@@ -118,7 +110,6 @@ class Cover(db.Model):
 
     def __repr__(self):
         return "Cover('{0}')".format(self.name)
-
 
 # languages Справочник языков книг
 class Language(db.Model):
@@ -139,8 +130,7 @@ class Language(db.Model):
     )
 
     def __repr__(self):
-        return "Language('{0}'.'{1}')".format(self.code, self.name)
-
+        return "Language('{0}','{1}')".format(self.code, self.name)
 
 # authors Справочник авторов книг
 class Author(db.Model):
@@ -152,15 +142,15 @@ class Author(db.Model):
     secondname: Mapped[str] = mapped_column(String(100), nullable=True)  # Отчество
     fio: Mapped[str] = mapped_column(Text, nullable=False)  # ФИО
     ref_author: Mapped[str] = mapped_column(
-        String, nullable=True
+        String(255), nullable=True
     )  # Ссылка на информацию об авторе
     ref_photo: Mapped[str] = mapped_column(
-        String, nullable=True
+        String(255), nullable=True
     )  # Ссылка на файл с фото
     comment: Mapped[str] = mapped_column(Text, nullable=True)  # Комментарий
     photo: Mapped[bytes] = mapped_column(LargeBinary, nullable=True)
     about: Mapped[str] = mapped_column(Text, nullable=True)  # Об авторе
-    about_mime: Mapped[str] = mapped_column(String, nullable=True)  # mime-type about
+    about_mime: Mapped[str] = mapped_column(String(100), nullable=True)  # mime-type about
     book_authors: Mapped[List["Book"]] = relationship(
         secondary=book_authors,
         back_populates="author_books",
@@ -168,7 +158,6 @@ class Author(db.Model):
 
     def __repr__(self):
         return "Author('{0}','{1}')".format(self.lastname, self.fio)
-
 
 # interpreters Справочник переводчиков книг
 class Interpreter(db.Model):
@@ -180,15 +169,15 @@ class Interpreter(db.Model):
     secondname: Mapped[str] = mapped_column(String(100), nullable=True)  # Отчество
     fio: Mapped[str] = mapped_column(Text, nullable=False)  # ФИО
     ref_interpreter: Mapped[str] = mapped_column(
-        String, nullable=True
+        String(255), nullable=True
     )  # Ссылка на информацию о переводчике
     ref_photo: Mapped[str] = mapped_column(
-        String, nullable=True
+        String(255), nullable=True
     )  # Ссылка на файл с фото
     comment: Mapped[str] = mapped_column(Text, nullable=True)  # Комментарий
     photo: Mapped[bytes] = mapped_column(LargeBinary, nullable=True)
     about: Mapped[str] = mapped_column(Text, nullable=True)  # О переводчике
-    about_mime: Mapped[str] = mapped_column(String, nullable=True)  # mime-type about
+    about_mime: Mapped[str] = mapped_column(String(100), nullable=True)  # mime-type about
     book_interpreters: Mapped[List["Book"]] = relationship(
         secondary=book_interpreters,
         back_populates="interpreter_books",
@@ -200,7 +189,6 @@ class Interpreter(db.Model):
 
     def __repr__(self):
         return "Interpreter('{0}','{1}')".format(self.lastname, self.fio)
-
 
 # books Список книг
 class Book(db.Model):
@@ -275,7 +263,7 @@ class Book(db.Model):
 # Источники информации в Интернете
 class Source(db.Model):
     __tablename__ = "sources"
-    
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     code: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
@@ -286,23 +274,22 @@ class Source(db.Model):
     chk_interpreters: Mapped[bool] = mapped_column(Boolean, default=True)
     comment: Mapped[str] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(20), nullable=True)
-    
+
     def __repr__(self):
         return f"Source('{self.name}','{self.code}')"
 
-
 class Aggregator(db.Model):
     __tablename__ = "aggregators"
-    
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     code: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     url_template: Mapped[str] = mapped_column(String(255), nullable=False)  # Шаблон URL с {query}
     icon: Mapped[str] = mapped_column(String(50), nullable=True)  # Иконка Bootstrap
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    search_type: Mapped[str] = mapped_column(String(20), default='standard')  # 'standard' или 'redirect'
+    search_type: Mapped[str] = mapped_column(String(20), default='standard', nullable=False)  # 'standard' или 'redirect'
     comment: Mapped[str] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(20), nullable=True)
-    
+
     def __repr__(self):
         return f"Aggregator('{self.name}','{self.code}')"
