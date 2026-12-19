@@ -2,13 +2,12 @@
 content %}
 <div class="row">
   <div class="col-lg-10 mx-auto">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="main-text-color">
           <i class="bi bi-globe"></i> Выбор языков для переводчика
         </h2>
-        <h3 class="text-white">{{ interpreter.fio }}</h3>
+        <p class="text-white fw-bold fs-2 mt-4">{{ interpreter.fio }}</p>
       </div>
       <div>
         <a
@@ -16,7 +15,7 @@ content %}
           class="btn btn-outline-light"
           id="cancelBtn"
         >
-          <i class="bi bi-arrow-left"></i> Назад к списку
+          <i class="bi bi-arrow-left main-text-color"></i> Назад к списку
         </a>
       </div>
     </div>
@@ -30,9 +29,12 @@ content %}
       </div>
       <div class="card-body transparent-card-body">
         <div class="mb-3">
-          <label for="languageSearch" class="form-label fw-bold main-text-color"
-            >Введите название или код языка</label
+          <label
+            for="languageSearch"
+            class="form-label fw-bold main-text-color"
           >
+            Введите название или код языка
+          </label>
           <form
             hx-get="{{ url_for('languages.search_interpreter_languages') }}"
             hx-trigger="keyup changed delay:300ms from:#languageSearch"
@@ -41,9 +43,9 @@ content %}
             hx-select="#searchResults"
           >
             <div class="input-group">
-              <span class="input-group-text custom-input-group"
-                ><i class="bi bi-globe"></i
-              ></span>
+              <span class="input-group-text custom-input-group">
+                <i class="bi bi-globe main-text-color"></i>
+              </span>
               <input
                 type="text"
                 class="form-control custom-search-input"
@@ -84,9 +86,9 @@ content %}
         class="card-header transparent-card-header d-flex justify-content-between align-items-center"
       >
         <h5 class="mb-0 main-text-color">
-          <i class="bi bi-globe-check"></i> Выбранные языки
+          <i class="bi bi-globe"></i> Выбранные языки
         </h5>
-        <span class="badge bg-light bg-opacity-75 text-dark"
+        <span class="badge main-text-color"
           >Языков: {{ selected_languages|length }}</span
         >
       </div>
@@ -98,9 +100,9 @@ content %}
             class="list-group-item transparent-list-group-item d-flex justify-content-between align-items-center"
           >
             <div>
-              <i class="bi bi-globe me-2" style="color: var(--main-color)"></i>
+              <i class="bi bi-globe me-2 main-text-color"></i>
               <strong class="text-white">{{ language.name }}</strong>
-              <span class="badge bg-secondary bg-opacity-75 text-white ms-2"
+              <span class="badge lang-code-badge ms-2"
                 >{{ language.code }}</span
               >
               {% if language.comment %}
@@ -169,62 +171,56 @@ content %}
     </div>
   </div>
 </div>
-
+{% endblock %} {% block scripts %}
 <script>
-  function addLanguage(languageId) {
-    const button = document.querySelector(
-      `.add-language-btn[data-language-id="${languageId}"]`,
-    );
-    if (button) {
-      button.disabled = true;
-      button.innerHTML =
-        '<span class="spinner-border spinner-border-sm" role="status"></span>';
-    }
+  document.addEventListener("DOMContentLoaded", function () {
+    function addLanguage(languageId) {
+      var button = document.querySelector(
+        '.add-language-btn[data-language-id="' + languageId + '"]',
+      );
+      if (button) {
+        button.disabled = true;
+        button.innerHTML =
+          '<span class="spinner-border spinner-border-sm" role="status"></span>';
+      }
 
-    fetch(
-      '{{ url_for("languages.add_language_to_interpreter", interpreter_id=interpreter.id) }}',
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      fetch(
+        '{{ url_for("languages.add_language_to_interpreter", interpreter_id=interpreter.id) }}',
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "language_id=" + languageId + "&csrf_token={{ csrf_token() }}",
         },
-        body: "language_id=" + languageId + "&csrf_token={{ csrf_token() }}",
-      },
-    )
-      .then((response) => {
-        if (response.ok) {
-          location.reload();
-        } else {
+      )
+        .then(function (response) {
+          if (response.ok) {
+            location.reload();
+          } else {
+            alert("Ошибка при добавлении языка");
+            if (button) {
+              button.disabled = false;
+              button.innerHTML = "Добавить";
+            }
+          }
+        })
+        .catch(function (error) {
+          console.error("Error:", error);
           alert("Ошибка при добавлении языка");
           if (button) {
             button.disabled = false;
             button.innerHTML = "Добавить";
           }
-        }
-      })
-      .catch((error) => {
-        console.error("Error:", error);
-        alert("Ошибка при добавлении языка");
-        if (button) {
-          button.disabled = false;
-          button.innerHTML = "Добавить";
-        }
-      });
-  }
-
-  document.body.addEventListener("htmx:afterSwap", function (evt) {
-    if (evt.detail.target.id === "searchResults") {
-      document.querySelectorAll(".add-language-btn").forEach((btn) => {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          const languageId = this.dataset.languageId;
-          if (languageId) {
-            addLanguage(languageId);
-          }
         });
-      });
     }
+
+    // Делегирование: работает и после HTMX-свопа, и при первой загрузке
+    document.body.addEventListener("click", function (e) {
+      var btn = e.target.closest(".add-language-btn");
+      if (!btn) return;
+      e.preventDefault();
+      var languageId = btn.dataset.languageId;
+      if (languageId) addLanguage(languageId);
+    });
   });
 </script>
-
 {% endblock %}
