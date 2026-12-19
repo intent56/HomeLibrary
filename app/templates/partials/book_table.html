@@ -22,6 +22,11 @@
             alt="{{ book.name }}"
             class="img-thumbnail book-cover"
             style="width: 50px; height: 70px; object-fit: cover"
+            onerror="
+              this.onerror = null;
+              this.src =
+                'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'70\' viewBox=\'0 0 50 70\'%3E%3Crect width=\'50\' height=\'70\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'25\' y=\'35\' font-family=\'Arial\' font-size=\'10\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'25\' y=\'48\' font-family=\'Arial\' font-size=\'10\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
+            "
           />
           {% else %}
           <div
@@ -35,9 +40,9 @@
         <td>
           <strong>{{ book.name }}</strong>
           {% if book.pages %}
-          <br /><span class="badge bg-info">{{ book.pages }} стр.</span>
+          <br /><span class="badge status-badge">{{ book.pages }} стр.</span>
           {% endif %} {% if book.price %}
-          <span class="badge bg-success"
+          <span class="badge status-badge"
             >{{ "%.2f"|format(book.price) }} ₽</span
           >
           {% endif %}
@@ -46,20 +51,20 @@
           {% if book.author_books %} {% for author in book.author_books %}
           <a
             href="{{ url_for('authors.author_view',
-                               author_id=author.id,
-                               book_id=book.id,
-                               return_to='book_table',
-                               books_page=1,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=pagination.page if pagination else 1) }}"
+                                 author_id=author.id,
+                                 book_id=book.id,
+                                 return_to='book_table',
+                                 books_page=1,
+                                 search=search,
+                                 author_search=author_search,
+                                 interpreter_search=interpreter_search,
+                                 genre_search=genre_search,
+                                 return_page=pagination.page if pagination else 1) }}"
             class="badge mb-1 d-block text-decoration-none book-entity-link"
             title="Просмотр карточки автора"
           >
-            <i class="bi bi-person"></i> {{ author.lastname }} {% if
-            author.firstname %} {{ author.firstname.0 }}.{% endif %} {% if
+            <i class="bi bi-person"></i> {{ author.lastname }}{% if
+            author.firstname %} {{ author.firstname.0 }}.{% endif %}{% if
             author.secondname %} {{ author.secondname.0 }}.{% endif %}
           </a>
           {% endfor %} {% else %}
@@ -73,22 +78,22 @@
           book.interpreter_books %}
           <a
             href="{{ url_for('interpreters.interpreter_view',
-                               interpreter_id=interpreter.id,
-                               book_id=book.id,
-                               return_to='book_table',
-                               books_page=1,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=pagination.page if pagination else 1) }}"
+                                 interpreter_id=interpreter.id,
+                                 book_id=book.id,
+                                 return_to='book_table',
+                                 books_page=1,
+                                 search=search,
+                                 author_search=author_search,
+                                 interpreter_search=interpreter_search,
+                                 genre_search=genre_search,
+                                 return_page=pagination.page if pagination else 1) }}"
             class="badge mb-1 d-block text-decoration-none book-entity-link"
             title="Просмотр карточки переводчика"
           >
-            <i class="bi bi-translate"></i> {{ interpreter.lastname }} {% if
-            interpreter.firstname %} {{ interpreter.firstname.0 }}.{% endif %}
-            {% if interpreter.secondname %} {{ interpreter.secondname.0 }}.{%
-            endif %}
+            <i class="bi bi-translate"></i> {{ interpreter.lastname }}{% if
+            interpreter.firstname %} {{ interpreter.firstname.0 }}.{% endif %}{%
+            if interpreter.secondname %} {{ interpreter.secondname.0 }}.{% endif
+            %}
           </a>
           {% endfor %} {% else %}
           <span class="text-light-50"
@@ -100,15 +105,15 @@
           {% if book.genre_books %} {% for genre in book.genre_books %}
           <a
             href="{{ url_for('genres.genre_view',
-                               genre_id=genre.id,
-                               book_id=book.id,
-                               return_to='book_table',
-                               books_page=1,
-                               search=search,
-                               author_search=author_search,
-                               interpreter_search=interpreter_search,
-                               genre_search=genre_search,
-                               return_page=pagination.page if pagination else 1) }}"
+                                 genre_id=genre.id,
+                                 book_id=book.id,
+                                 return_to='book_table',
+                                 books_page=1,
+                                 search=search,
+                                 author_search=author_search,
+                                 interpreter_search=interpreter_search,
+                                 genre_search=genre_search,
+                                 return_page=pagination.page if pagination else 1) }}"
             class="badge mb-1 d-block text-decoration-none book-entity-link"
             title="Просмотр карточки жанра"
           >
