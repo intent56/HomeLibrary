@@ -1,198 +1,240 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set edit_title = 'Редактирование агрегатора' %} {% set edit_icon =
-'bi-pencil-square' %} {% set edit_entity_name = aggregator.name %} {% set
-back_url = request.args.get('next') or url_for('aggregators.aggregator_list') %}
-{% set back_label = 'Назад' %} {% set smart_back = true %} {% include
-'partials/edit_page_header.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set edit_title = 'Редактирование агрегатора' %}
+  {%
+    set edit_icon =
+    'bi-pencil-square'
+  %}
+  {% set edit_entity_name = aggregator.name %}
+  {%
+    set
+    back_url = request.args.get('next') or url_for('aggregators.aggregator_list')
+  %}
+  {% set back_label = 'Назад' %}
+  {% set smart_back = true %}
+  {%
+    include
+    'partials/edit_page_header.html'
+  %}
 
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <form
-      method="POST"
-      action="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
-      novalidate
-    >
-      {{ form.csrf_token }}
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <form
+        method="POST"
+        action="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
+        novalidate
+      >
+        {{ form.csrf_token }}
 
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-body transparent-card-body">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-3">
-                {{ form.name.label(class="form-label fw-bold main-text-color")
-                }}
-                <span class="text-danger">*</span>
-                {{ form.name(class="form-control custom-input" + (" is-invalid"
-                if form.name.errors else ""), placeholder="Например: Ozon") }}
-                {% if form.name.errors %}
+        <div class="card shadow-sm mb-4 transparent-card">
+          <div class="card-body transparent-card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form.name.label(class="form-label fw-bold main-text-color") }}
+                  <span class="text-danger">*</span>
+                  {{
+                    form.name(class="form-control custom-input" + (" is-invalid"
+                    if form.name.errors else ""), placeholder="Например: Ozon")
+                  }}
+                  {% if form.name.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.name.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text text-white-50">Название агрегатора</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form.code.label(class="form-label fw-bold main-text-color") }}
+                  <span class="text-danger">*</span>
+                  {{
+                    form.code(class="form-control custom-input" + (" is-invalid"
+                    if form.code.errors else ""), placeholder="Например: ozon")
+                  }}
+                  {% if form.code.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.code.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text text-white-50">
+                    Уникальный код агрегатора
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{
+                form.url_template.label(class="form-label fw-bold
+                main-text-color")
+              }}
+              <span class="text-danger">*</span>
+              {{
+                form.url_template(class="form-control custom-input" + ("
+                is-invalid" if form.url_template.errors else ""),
+                placeholder="https://www.ozon.ru/search/?text={query}")
+              }}
+              {%
+                if
+                form.url_template.errors
+              %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.name.errors %}{{ error }}{% endfor %}
+                  {% for error in form.url_template.errors %}{{ error }}{% endfor %}
                 </div>
-                {% endif %}
-                <div class="form-text text-white-50">Название агрегатора</div>
+              {% endif %}
+              <div class="form-text text-white-50">
+                Шаблон URL с <code class="text-white-50">{query}</code> — вместо
+                него будет подставлен поисковый запрос
+                <br />
+                <small class="text-white-50"
+                  >Пример:
+                  <code class="text-white-50"
+                    >https://example.com/search?q={query}</code
+                  ></small
+                >
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="mb-3">
-                {{ form.code.label(class="form-label fw-bold main-text-color")
-                }}
-                <span class="text-danger">*</span>
-                {{ form.code(class="form-control custom-input" + (" is-invalid"
-                if form.code.errors else ""), placeholder="Например: ozon") }}
-                {% if form.code.errors %}
+
+            <div class="mb-3">
+              {{ form.icon.label(class="form-label fw-bold main-text-color") }}
+              {{
+                form.icon(class="form-control custom-input" + (" is-invalid" if
+                form.icon.errors else ""), placeholder="bi-box-seam")
+              }}
+              {%
+                if
+                form.icon.errors
+              %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.code.errors %}{{ error }}{% endfor %}
+                  {% for error in form.icon.errors %}{{ error }}{% endfor %}
                 </div>
-                {% endif %}
-                <div class="form-text text-white-50">
-                  Уникальный код агрегатора
+              {% endif %}
+              <div class="form-text text-white-50">
+                Иконка из библиотеки
+                <a
+                  href="https://icons.getbootstrap.com/"
+                  target="_blank"
+                  class="text-light"
+                  >Bootstrap Icons</a
+                >
+                <br />
+                <small class="text-white-50"
+                  >Пример: <code class="text-white-50">bi-box-seam</code>,
+                  <code class="text-white-50">bi-bag</code>,
+                  <code class="text-white-50">bi-book</code></small
+                >
+              </div>
+              <div class="mt-2">
+                <span class="badge bg-light bg-opacity-75 text-dark"
+                  >Предпросмотр:</span
+                >
+                <i
+                  class="bi {{ form.icon.data or 'bi-box-seam' }} fs-4 main-text-color"
+                  id="iconPreview"
+                ></i>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3 form-check">
+                  {{ form.is_active(class="form-check-input custom-checkbox") }}
+                  {{
+                    form.is_active.label(class="form-check-label
+                    main-text-color")
+                  }}
+                  <div class="form-text text-white-50">
+                    Если активно, агрегатор будет доступен для поиска
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{
+                    form.search_type.label(class="form-label fw-bold
+                    main-text-color")
+                  }}
+                  {{
+                    form.search_type(class="form-select
+                    custom-select" + (" is-invalid" if form.search_type.errors else
+                    ""))
+                  }}
+                  {% if form.search_type.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.search_type.errors %}
+                        {{ error }}
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text text-white-50">
+                    <strong>Стандартный</strong> — открытие URL с запросом<br />
+                    <strong>Редирект</strong> — специальная обработка с
+                    перекодировкой
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="mb-3">
-            {{ form.url_template.label(class="form-label fw-bold
-            main-text-color") }}
-            <span class="text-danger">*</span>
-            {{ form.url_template(class="form-control custom-input" + ("
-            is-invalid" if form.url_template.errors else ""),
-            placeholder="https://www.ozon.ru/search/?text={query}") }} {% if
-            form.url_template.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.url_template.errors %}{{ error }}{% endfor %}
+            <div class="mb-3">
+              {{ form.comment.label(class="form-label fw-bold main-text-color") }}
+              {{
+                form.comment(class="form-control custom-input", rows="3",
+                placeholder="Дополнительная информация об агрегаторе...")
+              }}
+              <div class="form-text text-white-50">Комментарии, примечания</div>
             </div>
-            {% endif %}
-            <div class="form-text text-white-50">
-              Шаблон URL с <code class="text-white-50">{query}</code> — вместо
-              него будет подставлен поисковый запрос
-              <br />
-              <small class="text-white-50"
-                >Пример:
-                <code class="text-white-50"
-                  >https://example.com/search?q={query}</code
-                ></small
-              >
-            </div>
-          </div>
-
-          <div class="mb-3">
-            {{ form.icon.label(class="form-label fw-bold main-text-color") }} {{
-            form.icon(class="form-control custom-input" + (" is-invalid" if
-            form.icon.errors else ""), placeholder="bi-box-seam") }} {% if
-            form.icon.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.icon.errors %}{{ error }}{% endfor %}
-            </div>
-            {% endif %}
-            <div class="form-text text-white-50">
-              Иконка из библиотеки
-              <a
-                href="https://icons.getbootstrap.com/"
-                target="_blank"
-                class="text-light"
-                >Bootstrap Icons</a
-              >
-              <br />
-              <small class="text-white-50"
-                >Пример: <code class="text-white-50">bi-box-seam</code>,
-                <code class="text-white-50">bi-bag</code>,
-                <code class="text-white-50">bi-book</code></small
-              >
-            </div>
-            <div class="mt-2">
-              <span class="badge bg-light bg-opacity-75 text-dark"
-                >Предпросмотр:</span
-              >
-              <i
-                class="bi {{ form.icon.data or 'bi-box-seam' }} fs-4 main-text-color"
-                id="iconPreview"
-              ></i>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-3 form-check">
-                {{ form.is_active(class="form-check-input custom-checkbox") }}
-                {{ form.is_active.label(class="form-check-label
-                main-text-color") }}
-                <div class="form-text text-white-50">
-                  Если активно, агрегатор будет доступен для поиска
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="mb-3">
-                {{ form.search_type.label(class="form-label fw-bold
-                main-text-color") }} {{ form.search_type(class="form-select
-                custom-select" + (" is-invalid" if form.search_type.errors else
-                "")) }} {% if form.search_type.errors %}
-                <div class="invalid-feedback d-block">
-                  {% for error in form.search_type.errors %}{{ error }}{% endfor
-                  %}
-                </div>
-                {% endif %}
-                <div class="form-text text-white-50">
-                  <strong>Стандартный</strong> — открытие URL с запросом<br />
-                  <strong>Редирект</strong> — специальная обработка с
-                  перекодировкой
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            {{ form.comment.label(class="form-label fw-bold main-text-color") }}
-            {{ form.comment(class="form-control custom-input", rows="3",
-            placeholder="Дополнительная информация об агрегаторе...") }}
-            <div class="form-text text-white-50">Комментарии, примечания</div>
           </div>
         </div>
-      </div>
 
-      {% include 'partials/edit_form_actions.html' %}
-    </form>
+        {% include 'partials/edit_form_actions.html' %}
+      </form>
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Предпросмотр иконки
-    const iconInput = document.getElementById("icon");
-    const iconPreview = document.getElementById("iconPreview");
-    if (iconInput && iconPreview) {
-      const initialIcon = iconInput.value.trim() || "bi-box-seam";
-      iconPreview.className = "bi " + initialIcon + " fs-4 main-text-color";
-      iconInput.addEventListener("input", function () {
-        const iconClass = this.value.trim() || "bi-box-seam";
-        iconPreview.className = "bi " + iconClass + " fs-4 main-text-color";
-      });
-    }
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Предпросмотр иконки
+      const iconInput = document.getElementById("icon");
+      const iconPreview = document.getElementById("iconPreview");
+      if (iconInput && iconPreview) {
+        const initialIcon = iconInput.value.trim() || "bi-box-seam";
+        iconPreview.className = "bi " + initialIcon + " fs-4 main-text-color";
+        iconInput.addEventListener("input", function () {
+          const iconClass = this.value.trim() || "bi-box-seam";
+          iconPreview.className = "bi " + iconClass + " fs-4 main-text-color";
+        });
+      }
 
-    // Валидация URL шаблона
-    const urlTemplateInput = document.getElementById("url_template");
-    if (urlTemplateInput) {
-      urlTemplateInput.addEventListener("blur", function () {
-        const value = this.value.trim();
-        if (value && !value.includes("{query}")) {
-          this.classList.add("is-invalid");
-          let feedback = this.parentElement.querySelector(".invalid-feedback");
-          if (!feedback) {
-            feedback = document.createElement("div");
-            feedback.className = "invalid-feedback d-block";
-            feedback.textContent = "Шаблон URL должен содержать {query}";
-            this.parentElement.appendChild(feedback);
+      // Валидация URL шаблона
+      const urlTemplateInput = document.getElementById("url_template");
+      if (urlTemplateInput) {
+        urlTemplateInput.addEventListener("blur", function () {
+          const value = this.value.trim();
+          if (value && !value.includes("{query}")) {
+            this.classList.add("is-invalid");
+            let feedback =
+              this.parentElement.querySelector(".invalid-feedback");
+            if (!feedback) {
+              feedback = document.createElement("div");
+              feedback.className = "invalid-feedback d-block";
+              feedback.textContent = "Шаблон URL должен содержать {query}";
+              this.parentElement.appendChild(feedback);
+            }
+          } else {
+            this.classList.remove("is-invalid");
+            const feedback =
+              this.parentElement.querySelector(".invalid-feedback");
+            if (feedback) feedback.remove();
           }
-        } else {
-          this.classList.remove("is-invalid");
-          const feedback =
-            this.parentElement.querySelector(".invalid-feedback");
-          if (feedback) feedback.remove();
-        }
-      });
-    }
-  });
-</script>
+        });
+      }
+    });
+  </script>
 {% endblock %}

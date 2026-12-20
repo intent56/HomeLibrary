@@ -1,297 +1,342 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
-<div class="row justify-content-center">
-  <div class="col-lg-10">
-    {% set card_title = 'Карточка автора' %} {% set card_icon =
-    'bi-person-badge' %} {% set card_entity_name = author.fio %} {% set
-    card_smart_back = true %} {% set card_return_to = return_to %} {% set
-    card_book_id = book_id %} {% set card_return_page = return_page %} {% set
-    card_search = search %} {% set card_author_search = author_search %} {% set
-    card_interpreter_search = interpreter_search %} {% set card_genre_search =
-    genre_search %} {% include 'partials/card_header.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      {% set card_title = 'Карточка автора' %}
+      {%
+        set card_icon =
+        'bi-person-badge'
+      %}
+      {% set card_entity_name = author.fio %}
+      {%
+        set
+        card_smart_back = true
+      %}
+      {% set card_return_to = return_to %}
+      {%
+        set
+        card_book_id = book_id
+      %}
+      {% set card_return_page = return_page %}
+      {%
+        set
+        card_search = search
+      %}
+      {% set card_author_search = author_search %}
+      {%
+        set
+        card_interpreter_search = interpreter_search
+      %}
+      {%
+        set card_genre_search =
+        genre_search
+      %}
+      {% include 'partials/card_header.html' %}
 
-    <div class="card shadow-sm mb-4 transparent-card">
-      <div class="card-header transparent-card-header">
-        <ul
-          class="nav nav-tabs card-header-tabs"
-          id="authorViewTabs"
-          data-tabs-id="authorViewTabs"
-          role="tablist"
-        >
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active"
-              id="info-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#info"
-              type="button"
-              role="tab"
-            >
-              <i class="bi bi-info-circle"></i> Информация об авторе
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link"
-              id="books-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#books"
-              type="button"
-              role="tab"
-            >
-              <i class="bi bi-book"></i> Книги автора
-            </button>
-          </li>
-        </ul>
-      </div>
-      <div class="card-body transparent-card-body">
-        <div class="tab-content" id="authorViewTabsContent">
-          <div class="tab-pane fade show active" id="info" role="tabpanel">
-            <div class="row">
-              <div class="col-md-4 text-center mb-4 mb-md-0">
-                {% if author.photo %}
-                <img
-                  src="data:image/jpeg;base64,{{ author.photo|b64encode }}"
-                  alt="{{ author.fio }}"
-                  class="img-fluid shadow-sm"
-                  style="
+      <div class="card shadow-sm mb-4 transparent-card">
+        <div class="card-header transparent-card-header">
+          <ul
+            class="nav nav-tabs card-header-tabs"
+            id="authorViewTabs"
+            data-tabs-id="authorViewTabs"
+            role="tablist"
+          >
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link active"
+                id="info-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#info"
+                type="button"
+                role="tab"
+              >
+                <i class="bi bi-info-circle"></i> Информация об авторе
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link"
+                id="books-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#books"
+                type="button"
+                role="tab"
+              >
+                <i class="bi bi-book"></i> Книги автора
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body transparent-card-body">
+          <div class="tab-content" id="authorViewTabsContent">
+            <div class="tab-pane fade show active" id="info" role="tabpanel">
+              <div class="row">
+                <div class="col-md-4 text-center mb-4 mb-md-0">
+                  {% if author.photo %}
+                    <img
+                      src="data:image/jpeg;base64,{{ author.photo|b64encode }}"
+                      alt="{{ author.fio }}"
+                      class="img-fluid shadow-sm"
+                      style="
                     width: 200px;
                     height: 200px;
                     object-fit: cover;
                     border: 2px solid rgba(255, 255, 255, 0.3);
                   "
-                />
-                {% else %}
-                <div
-                  class="bg-transparent d-inline-flex align-items-center justify-content-center shadow-sm"
-                  style="
+                    />
+                  {% else %}
+                    <div
+                      class="bg-transparent d-inline-flex align-items-center justify-content-center shadow-sm"
+                      style="
                     width: 200px;
                     height: 200px;
                     border: 2px solid rgba(255, 255, 255, 0.3);
                   "
-                >
-                  <i class="bi bi-person display-1 main-text-color"></i>
-                </div>
-                {% endif %}
-              </div>
-              <div class="col-md-8">
-                <table class="table table-borderless transparent-table">
-                  <tr>
-                    <th style="width: 35%">Фамилия:</th>
-                    <td class="fw-bold fs-5">{{ author.lastname }}</td>
-                  </tr>
-                  {% if author.firstname %}
-                  <tr>
-                    <th>Имя:</th>
-                    <td class="fw-bold fs-5">{{ author.firstname }}</td>
-                  </tr>
-                  {% endif %} {% if author.secondname %}
-                  <tr>
-                    <th>Отчество:</th>
-                    <td class="fw-bold fs-5">{{ author.secondname }}</td>
-                  </tr>
-                  {% endif %} {% if author.ref_author %}
-                  <tr>
-                    <th>Ссылка:</th>
-                    <td>
-                      <a
-                        href="{{ author.ref_author }}"
-                        target="_blank"
-                        class="text-light"
-                        ><i class="bi bi-link-45deg"></i> Подробнее</a
-                      >
-                    </td>
-                  </tr>
+                    >
+                      <i class="bi bi-person display-1 main-text-color"></i>
+                    </div>
                   {% endif %}
-                  <tr>
-                    <th class="text-white-50">Всего книг:</th>
-                    <td>
-                      <span class="badge fs-6"
-                        >{{ author.book_authors|length }}</span
-                      >
-                    </td>
-                  </tr>
-                </table>
+                </div>
+                <div class="col-md-8">
+                  <table class="table table-borderless transparent-table">
+                    <tr>
+                      <th style="width: 35%">Фамилия:</th>
+                      <td class="fw-bold fs-5">{{ author.lastname }}</td>
+                    </tr>
+                    {% if author.firstname %}
+                      <tr>
+                        <th>Имя:</th>
+                        <td class="fw-bold fs-5">{{ author.firstname }}</td>
+                      </tr>
+                    {% endif %}
+                    {% if author.secondname %}
+                      <tr>
+                        <th>Отчество:</th>
+                        <td class="fw-bold fs-5">{{ author.secondname }}</td>
+                      </tr>
+                    {% endif %}
+                    {% if author.ref_author %}
+                      <tr>
+                        <th>Ссылка:</th>
+                        <td>
+                          <a
+                            href="{{ author.ref_author }}"
+                            target="_blank"
+                            class="text-light"
+                            ><i class="bi bi-link-45deg"></i> Подробнее</a
+                          >
+                        </td>
+                      </tr>
+                    {% endif %}
+                    <tr>
+                      <th class="text-white-50">Всего книг:</th>
+                      <td>
+                        <span class="badge fs-6"
+                          >{{ author.book_authors|length }}</span
+                        >
+                      </td>
+                    </tr>
+                  </table>
+                </div>
               </div>
+              {% if author.comment %}
+                <div class="mt-4">
+                  <h5 class="fw-bold main-text-color">
+                    <i class="bi bi-chat"></i> Комментарий:
+                  </h5>
+                  <div
+                    class="p-3 rounded transparent-comment comment-cell text-white"
+                  >
+                    {{ author.comment|safe }}
+                  </div>
+                </div>
+              {% endif %}
             </div>
-            {% if author.comment %}
-            <div class="mt-4">
-              <h5 class="fw-bold main-text-color">
-                <i class="bi bi-chat"></i> Комментарий:
-              </h5>
-              <div
-                class="p-3 rounded transparent-comment comment-cell text-white"
-              >
-                {{ author.comment|safe }}
-              </div>
-            </div>
-            {% endif %}
-          </div>
 
-          <div class="tab-pane fade" id="books" role="tabpanel">
-            <h5 class="fw-bold main-text-color">
-              <i class="bi bi-book"></i> Книги автора:
-            </h5>
-            {% if books %}
-            <div class="table-responsive">
-              <table class="table table-hover transparent-table">
-                <thead class="transparent-table-header">
-                  <tr>
-                    <th style="width: 10%" class="text-center">Обложка</th>
-                    <th style="width: 45%">Название</th>
-                    <th style="width: 10%">Год</th>
-                    <th style="width: 35%">Издатель</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for book in books %}
-                  <tr>
-                    <td>
-                      {% if book.cover %}
-                      <img
-                        src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
-                        alt="{{ book.name }}"
-                        class="img-thumbnail book-cover-thumbnail"
-                        style="
+            <div class="tab-pane fade" id="books" role="tabpanel">
+              <h5 class="fw-bold main-text-color">
+                <i class="bi bi-book"></i> Книги автора:
+              </h5>
+              {% if books %}
+                <div class="table-responsive">
+                  <table class="table table-hover transparent-table">
+                    <thead class="transparent-table-header">
+                      <tr>
+                        <th style="width: 10%" class="text-center">Обложка</th>
+                        <th style="width: 45%">Название</th>
+                        <th style="width: 10%">Год</th>
+                        <th style="width: 35%">Издатель</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for book in books %}
+                        <tr>
+                          <td>
+                            {% if book.cover %}
+                              <img
+                                src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
+                                alt="{{ book.name }}"
+                                class="img-thumbnail book-cover-thumbnail"
+                                style="
                           width: 40px;
                           height: 56px;
                           object-fit: cover;
                           border-color: rgba(255, 255, 255, 0.2);
                           background: transparent;
                         "
-                      />
-                      {% else %}
-                      <div
-                        class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
-                        style="
+                              />
+                            {% else %}
+                              <div
+                                class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
+                                style="
                           width: 40px;
                           height: 56px;
                           border-color: rgba(255, 255, 255, 0.2);
                           background: transparent;
                         "
-                      >
-                        <i
-                          class="bi bi-book text-white-50"
-                          style="font-size: 1.2rem"
-                        ></i>
-                      </div>
-                      {% endif %}
-                    </td>
-                    <td><strong>{{ book.name }}</strong></td>
-                    <td>
-                      {% if book.year_edition %}<strong
-                        >{{ book.year_edition }}</strong
-                      >{% else %}<strong class="main-text-color">-</strong>{%
-                      endif %}
-                    </td>
-                    <td>
-                      {% if book.publisher_books %} {% for publisher in
-                      book.publisher_books %}<strong
-                        >{{ publisher.name }}</strong
-                      ><br />{% endfor %} {% else %}
-                      <span class="text-light-50"
-                        ><i class="bi bi-tag"></i> Нет издателя</span
-                      >
-                      {% endif %}
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
+                              >
+                                <i
+                                  class="bi bi-book text-white-50"
+                                  style="font-size: 1.2rem"
+                                ></i>
+                              </div>
+                            {% endif %}
+                          </td>
+                          <td><strong>{{ book.name }}</strong></td>
+                          <td>
+                            {% if book.year_edition %}
+                              <strong>{{ book.year_edition }}</strong>
+                            {% else %}
+                              <strong class="main-text-color">-</strong>
+                            {% endif %}
+                          </td>
+                          <td>
+                            {% if book.publisher_books %}
+                              {%
+                                for publisher in
+                                book.publisher_books
+                              %}
+                                <strong>{{ publisher.name }}</strong><br />
+                              {% endfor %}
+                            {% else %}
+                              <span class="text-light-50"
+                                ><i class="bi bi-tag"></i> Нет издателя</span
+                              >
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
 
-            {% if pagination and pagination.pages > 1 %}
-            <div class="pagination-container mt-3">
-              <nav aria-label="Навигация по страницам">
-                <ul
-                  class="pagination pagination-sm justify-content-center mb-0"
-                  id="transparentPagination"
-                >
-                  <li
-                    class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-                  >
-                    <a
-                      class="page-link"
-                      href="{{ url_for('authors.author_view', author_id=author.id, books_page=1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
-                      ><i class="bi bi-chevron-double-left"></i
-                    ></a>
-                  </li>
-                  <li
-                    class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-                  >
-                    <a
-                      class="page-link"
-                      href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.prev_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
-                      ><i class="bi bi-chevron-left"></i
-                    ></a>
-                  </li>
-                  {% set left = pagination.page - 2 %}{% set right =
-                  pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
-                  endif %} {% if right > pagination.pages %}{% set right =
-                  pagination.pages %}{% endif %} {% if left > 1 %}
-                  <li class="page-item disabled">
-                    <span class="page-link">...</span>
-                  </li>
-                  {% endif %} {% for p in range(left, right + 1) %}
-                  <li
-                    class="page-item {% if p == pagination.page %}active{% endif %}"
-                  >
-                    <a
-                      class="page-link"
-                      href="{{ url_for('authors.author_view', author_id=author.id, books_page=p, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
-                      >{{ p }}</a
-                    >
-                  </li>
-                  {% endfor %} {% if right < pagination.pages %}
-                  <li class="page-item disabled">
-                    <span class="page-link">...</span>
-                  </li>
-                  {% endif %}
-                  <li
-                    class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-                  >
-                    <a
-                      class="page-link"
-                      href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.next_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
-                      ><i class="bi bi-chevron-right"></i
-                    ></a>
-                  </li>
-                  <li
-                    class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-                  >
-                    <a
-                      class="page-link"
-                      href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.pages, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
-                      ><i class="bi bi-chevron-double-right"></i
-                    ></a>
-                  </li>
-                </ul>
-              </nav>
-              <div class="text-center text-white-50 small mt-2">
-                Показано: {{ pagination.items|length }} из {{ pagination.total
-                }} книг
-                <span class="mx-2">|</span> Страница {{ pagination.page }} из {{
-                pagination.pages }}
-              </div>
+                {% if pagination and pagination.pages > 1 %}
+                  <div class="pagination-container mt-3">
+                    <nav aria-label="Навигация по страницам">
+                      <ul
+                        class="pagination pagination-sm justify-content-center mb-0"
+                        id="transparentPagination"
+                      >
+                        <li
+                          class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                        >
+                          <a
+                            class="page-link"
+                            href="{{ url_for('authors.author_view', author_id=author.id, books_page=1, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                            ><i class="bi bi-chevron-double-left"></i
+                          ></a>
+                        </li>
+                        <li
+                          class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                        >
+                          <a
+                            class="page-link"
+                            href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.prev_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                            ><i class="bi bi-chevron-left"></i
+                          ></a>
+                        </li>
+                        {% set left = pagination.page - 2 %}{%
+                          set right =
+                          pagination.page + 2
+                        %}
+                        {% if left < 1 %}
+                          {% set left = 1 %}
+                        {% endif %}
+                        {% if right > pagination.pages %}{%
+                          set right =
+                          pagination.pages
+                        %}{% endif %}
+                        {% if left > 1 %}
+                          <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                          </li>
+                        {% endif %}
+                        {% for p in range(left, right + 1) %}
+                          <li
+                            class="page-item {% if p == pagination.page %}active{% endif %}"
+                          >
+                            <a
+                              class="page-link"
+                              href="{{ url_for('authors.author_view', author_id=author.id, books_page=p, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                              >{{ p }}</a
+                            >
+                          </li>
+                        {% endfor %}
+                        {% if right < pagination.pages %}
+                          <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                          </li>
+                        {% endif %}
+                        <li
+                          class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                        >
+                          <a
+                            class="page-link"
+                            href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.next_num, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                            ><i class="bi bi-chevron-right"></i
+                          ></a>
+                        </li>
+                        <li
+                          class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                        >
+                          <a
+                            class="page-link"
+                            href="{{ url_for('authors.author_view', author_id=author.id, books_page=pagination.pages, book_id=book_id, search=search, author_search=author_search, interpreter_search=interpreter_search, genre_search=genre_search, return_page=return_page, return_to=return_to) }}"
+                            ><i class="bi bi-chevron-double-right"></i
+                          ></a>
+                        </li>
+                      </ul>
+                    </nav>
+                    <div class="text-center text-white-50 small mt-2">
+                      Показано: {{ pagination.items|length }} из
+                      {{ pagination.total }} книг
+                      <span class="mx-2">|</span> Страница {{ pagination.page }}
+                      из {{ pagination.pages }}
+                    </div>
+                  </div>
+                {% endif %}
+              {% else %}
+                <div class="alert alert-info transparent-alert">
+                  <i class="bi bi-info-circle"></i> У автора пока нет книг
+                </div>
+              {% endif %}
             </div>
-            {% endif %} {% else %}
-            <div class="alert alert-info transparent-alert">
-              <i class="bi bi-info-circle"></i> У автора пока нет книг
-            </div>
-            {% endif %}
           </div>
         </div>
-      </div>
-      <div class="card-footer transparent-card-footer">
-        <div class="d-flex justify-content-between align-items-center">
-          <span class="text-white-50"
-            ><i class="bi bi-info-circle"></i> ID: {{ author.id }}</span
-          >
+        <div class="card-footer transparent-card-footer">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-white-50"
+              ><i class="bi bi-info-circle"></i> ID: {{ author.id }}</span
+            >
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

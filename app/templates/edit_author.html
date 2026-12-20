@@ -1,450 +1,517 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set edit_title = 'Редактирование автора' %} {% set edit_icon =
-'bi-pencil-square' %} {% set edit_entity_name = author.fio %} {% set back_url =
-url_for('authors.author_list', page=return_page, search=return_search) %} {% set
-back_label = 'Назад к списку' %} {% include 'partials/edit_page_header.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set edit_title = 'Редактирование автора' %}
+  {%
+    set edit_icon =
+    'bi-pencil-square'
+  %}
+  {% set edit_entity_name = author.fio %}
+  {%
+    set back_url =
+    url_for('authors.author_list', page=return_page, search=return_search)
+  %}
+  {%
+    set
+    back_label = 'Назад к списку'
+  %}
+  {% include 'partials/edit_page_header.html' %}
 
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <form
-      method="POST"
-      action="{{ url_for('authors.edit_author', author_id=author.id) }}"
-      enctype="multipart/form-data"
-      novalidate
-      id="editAuthorForm"
-    >
-      {{ form.csrf_token }}
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <form
+        method="POST"
+        action="{{ url_for('authors.edit_author', author_id=author.id) }}"
+        enctype="multipart/form-data"
+        novalidate
+        id="editAuthorForm"
+      >
+        {{ form.csrf_token }}
 
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-header transparent-card-header">
-          <ul
-            class="nav nav-tabs card-header-tabs"
-            id="authorTabs"
-            data-tabs-id="authorTabs"
-            role="tablist"
-          >
-            <li class="nav-item" role="presentation">
-              <button
-                class="nav-link active"
-                id="main-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#main"
-                type="button"
-                role="tab"
-              >
-                <i class="bi bi-person-badge"></i> Основное
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button
-                class="nav-link"
-                id="books-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#books"
-                type="button"
-                role="tab"
-              >
-                <i class="bi bi-book"></i> Книги
-              </button>
-            </li>
-          </ul>
-        </div>
-        <div class="card-body transparent-card-body">
-          <div class="tab-content" id="authorTabsContent">
-            <!-- Вкладка 1: Основная информация -->
-            <div class="tab-pane fade show active" id="main" role="tabpanel">
-              <div class="row">
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    {{ form.lastname.label(class="form-label fw-bold
-                    main-text-color") }}
-                    <span class="text-danger">*</span>
-                    {{ form.lastname(class="form-control custom-input" + ("
-                    is-invalid" if form.lastname.errors else ""),
-                    placeholder="Например: Иванов", id="authorLastname") }} {%
-                    if form.lastname.errors %}
-                    <div class="invalid-feedback d-block">
-                      {% for error in form.lastname.errors %}{{ error }}{%
-                      endfor %}
-                    </div>
-                    {% endif %}
-                    <div class="form-text text-white-50">Фамилия автора</div>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    {{ form.firstname.label(class="form-label fw-bold
-                    main-text-color") }} {{ form.firstname(class="form-control
-                    custom-input", placeholder="Например: Иван",
-                    id="authorFirstname") }}
-                    <div class="form-text text-white-50">Имя автора</div>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    {{ form.secondname.label(class="form-label fw-bold
-                    main-text-color") }} {{ form.secondname(class="form-control
-                    custom-input", placeholder="Например: Иванович",
-                    id="authorSecondname") }}
-                    <div class="form-text text-white-50">Отчество автора</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="alert custom-alert" role="alert">
-                <i class="bi bi-info-circle"></i>
-                <strong>ФИО будет сформировано автоматически:</strong>
-                <span id="fioPreview" class="fw-bold ms-2 main-text-color"
-                  >{{ author.fio }}</span
+        <div class="card shadow-sm mb-4 transparent-card">
+          <div class="card-header transparent-card-header">
+            <ul
+              class="nav nav-tabs card-header-tabs"
+              id="authorTabs"
+              data-tabs-id="authorTabs"
+              role="tablist"
+            >
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="main-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#main"
+                  type="button"
+                  role="tab"
                 >
-              </div>
-
-              <div class="mt-3">
-                <div class="mb-3">
-                  {{ form.ref_author.label(class="form-label fw-bold
-                  main-text-color") }}
-                  <div class="input-group">
-                    <span class="input-group-text custom-input-group">
-                      <i class="bi bi-globe main-text-color"></i>
-                    </span>
-                    {{ form.ref_author(class="form-control custom-input",
-                    placeholder="Например:
-                    https://ru.wikipedia.org/wiki/Иванов_Иван_Иванович",
-                    id="authorRef") }}
+                  <i class="bi bi-person-badge"></i> Основное
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="books-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#books"
+                  type="button"
+                  role="tab"
+                >
+                  <i class="bi bi-book"></i> Книги
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body transparent-card-body">
+            <div class="tab-content" id="authorTabsContent">
+              <!-- Вкладка 1: Основная информация -->
+              <div class="tab-pane fade show active" id="main" role="tabpanel">
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      {{
+                        form.lastname.label(class="form-label fw-bold
+                        main-text-color")
+                      }}
+                      <span class="text-danger">*</span>
+                      {{
+                        form.lastname(class="form-control custom-input" + ("
+                        is-invalid" if form.lastname.errors else ""),
+                        placeholder="Например: Иванов", id="authorLastname")
+                      }}
+                      {% if form.lastname.errors %}
+                        <div class="invalid-feedback d-block">
+                          {% for error in form.lastname.errors %}
+                            {{ error }}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                      <div class="form-text text-white-50">Фамилия автора</div>
+                    </div>
                   </div>
-                  <div class="form-text text-white-50">
-                    Ссылка на страницу с информацией об авторе
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      {{
+                        form.firstname.label(class="form-label fw-bold
+                        main-text-color")
+                      }}
+                      {{
+                        form.firstname(class="form-control
+                        custom-input", placeholder="Например: Иван",
+                        id="authorFirstname")
+                      }}
+                      <div class="form-text text-white-50">Имя автора</div>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      {{
+                        form.secondname.label(class="form-label fw-bold
+                        main-text-color")
+                      }}
+                      {{
+                        form.secondname(class="form-control
+                        custom-input", placeholder="Например: Иванович",
+                        id="authorSecondname")
+                      }}
+                      <div class="form-text text-white-50">Отчество автора</div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="mb-3">
-                  <label
-                    for="authorPhoto"
-                    class="form-label fw-bold main-text-color"
-                    >Фото автора</label
+                <div class="alert custom-alert" role="alert">
+                  <i class="bi bi-info-circle"></i>
+                  <strong>ФИО будет сформировано автоматически:</strong>
+                  <span id="fioPreview" class="fw-bold ms-2 main-text-color"
+                    >{{ author.fio }}</span
                   >
-                  {% if author.photo %}
-                  <div class="mb-2">
-                    <img
-                      src="data:image/jpeg;base64,{{ author.photo|b64encode }}"
-                      alt="{{ author.fio }}"
-                      style="
+                </div>
+
+                <div class="mt-3">
+                  <div class="mb-3">
+                    {{
+                      form.ref_author.label(class="form-label fw-bold
+                      main-text-color")
+                    }}
+                    <div class="input-group">
+                      <span class="input-group-text custom-input-group">
+                        <i class="bi bi-globe main-text-color"></i>
+                      </span>
+                      {{
+                        form.ref_author(class="form-control custom-input",
+                        placeholder="Например:
+                        https://ru.wikipedia.org/wiki/Иванов_Иван_Иванович",
+                        id="authorRef")
+                      }}
+                    </div>
+                    <div class="form-text text-white-50">
+                      Ссылка на страницу с информацией об авторе
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label
+                      for="authorPhoto"
+                      class="form-label fw-bold main-text-color"
+                      >Фото автора</label
+                    >
+                    {% if author.photo %}
+                      <div class="mb-2">
+                        <img
+                          src="data:image/jpeg;base64,{{ author.photo|b64encode }}"
+                          alt="{{ author.fio }}"
+                          style="
                         max-height: 100px;
                         border-radius: 8px;
                         border: 2px solid rgba(255, 255, 255, 0.3);
                       "
+                        />
+                        <br />
+                        <small class="text-white-50">Текущее фото</small>
+                      </div>
+                    {% endif %}
+                    <input
+                      type="file"
+                      class="form-control custom-file-input"
+                      id="authorPhoto"
+                      name="photo"
+                      accept="image/*"
                     />
-                    <br />
-                    <small class="text-white-50">Текущее фото</small>
-                  </div>
-                  {% endif %}
-                  <input
-                    type="file"
-                    class="form-control custom-file-input"
-                    id="authorPhoto"
-                    name="photo"
-                    accept="image/*"
-                  />
-                  <div class="form-text text-white-50">
-                    Загрузите новое фото автора (JPG, PNG, GIF) — заменит
-                    существующее
-                  </div>
-                  <div
-                    id="photoPreviewContainer"
-                    style="display: none"
-                    class="mt-2"
-                  >
-                    <img
-                      id="photoPreview"
-                      src=""
-                      alt="Новое фото"
-                      style="
+                    <div class="form-text text-white-50">
+                      Загрузите новое фото автора (JPG, PNG, GIF) — заменит
+                      существующее
+                    </div>
+                    <div
+                      id="photoPreviewContainer"
+                      style="display: none"
+                      class="mt-2"
+                    >
+                      <img
+                        id="photoPreview"
+                        src=""
+                        alt="Новое фото"
+                        style="
                         max-height: 150px;
                         border-radius: 8px;
                         border: 2px solid rgba(255, 255, 255, 0.3);
                       "
-                    />
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div class="mb-3">
-                  {{ form.comment.label(class="form-label fw-bold
-                  main-text-color") }} {{ form.comment(class="form-control
-                  custom-input", rows="4", placeholder="Дополнительная
-                  информация об авторе...", id="authorComment") }}
-                  <div class="form-text text-white-50">
-                    Комментарии, примечания, дополнительная информация
+                  <div class="mb-3">
+                    {{
+                      form.comment.label(class="form-label fw-bold
+                      main-text-color")
+                    }}
+                    {{
+                      form.comment(class="form-control
+                      custom-input", rows="4", placeholder="Дополнительная
+                      информация об авторе...", id="authorComment")
+                    }}
+                    <div class="form-text text-white-50">
+                      Комментарии, примечания, дополнительная информация
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Вкладка 2: Книги -->
-            <div class="tab-pane fade" id="books" role="tabpanel">
-              <h5 class="fw-bold main-text-color">
-                <i class="bi bi-book"></i> Книги автора
-              </h5>
-              {% if books %}
-              <div class="table-responsive mt-3">
-                <table class="table table-hover transparent-table">
-                  <thead class="transparent-table-header">
-                    <tr>
-                      <th style="width: 10%" class="text-center">Обложка</th>
-                      <th style="width: 40%">Название</th>
-                      <th style="width: 30%">Издатель</th>
-                      <th style="width: 20%" class="text-center">Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for book in books %}
-                    <tr>
-                      <td>
-                        <div class="text-center">
-                          {% if book.cover %}
-                          <img
-                            src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
-                            alt="{{ book.name }}"
-                            class="img-thumbnail book-cover-thumbnail"
-                            style="
+              <!-- Вкладка 2: Книги -->
+              <div class="tab-pane fade" id="books" role="tabpanel">
+                <h5 class="fw-bold main-text-color">
+                  <i class="bi bi-book"></i> Книги автора
+                </h5>
+                {% if books %}
+                  <div class="table-responsive mt-3">
+                    <table class="table table-hover transparent-table">
+                      <thead class="transparent-table-header">
+                        <tr>
+                          <th style="width: 10%" class="text-center">
+                            Обложка
+                          </th>
+                          <th style="width: 40%">Название</th>
+                          <th style="width: 30%">Издатель</th>
+                          <th style="width: 20%" class="text-center">
+                            Действия
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for book in books %}
+                          <tr>
+                            <td>
+                              <div class="text-center">
+                                {% if book.cover %}
+                                  <img
+                                    src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
+                                    alt="{{ book.name }}"
+                                    class="img-thumbnail book-cover-thumbnail"
+                                    style="
                               width: 40px;
                               height: 56px;
                               object-fit: cover;
                               border-color: rgba(255, 255, 255, 0.2);
                               background: transparent;
                             "
-                          />
-                          {% else %}
-                          <div
-                            class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
-                            style="
+                                  />
+                                {% else %}
+                                  <div
+                                    class="bg-transparent d-inline-flex align-items-center justify-content-center img-thumbnail"
+                                    style="
                               width: 40px;
                               height: 56px;
                               border-color: rgba(255, 255, 255, 0.2);
                               background: transparent;
                             "
-                          >
-                            <i
-                              class="bi bi-book text-white-50"
-                              style="font-size: 1.2rem"
-                            ></i>
-                          </div>
-                          {% endif %}
-                        </div>
-                      </td>
-                      <td><strong>{{ book.name }}</strong></td>
-                      <td>
-                        {% if book.publisher_books %} {% for publisher in
-                        book.publisher_books %}
-                        <strong>{{ publisher.name }}</strong>
-                        {% endfor %} {% else %}
-                        <span class="text-light-50"
-                          ><i class="bi bi-tag"></i> Нет издателя</span
-                        >
-                        {% endif %}
-                      </td>
-                      <td>
-                        <div class="text-center">
-                          <div class="btn-group btn-group-sm" role="group">
-                            <a
-                              href="{{ url_for('main.book_view',
-                                                 book_id=book.id,
-                                                 page1=page if page else 1,
-                                                 id=author.id,
-                                                 return_search=return_search,
-                                                 return_page=return_page,
-                                                 return_to='edit_author') }}"
-                              class="btn btn-outline-light"
-                              title="Просмотр книги"
-                            >
-                              <i class="bi bi-eye main-text-color"></i>
-                            </a>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
+                                  >
+                                    <i
+                                      class="bi bi-book text-white-50"
+                                      style="font-size: 1.2rem"
+                                    ></i>
+                                  </div>
+                                {% endif %}
+                              </div>
+                            </td>
+                            <td><strong>{{ book.name }}</strong></td>
+                            <td>
+                              {% if book.publisher_books %}
+                                {%
+                                  for publisher in
+                                  book.publisher_books
+                                %}
+                                  <strong>{{ publisher.name }}</strong>
+                                {% endfor %}
+                              {% else %}
+                                <span class="text-light-50"
+                                  ><i class="bi bi-tag"></i> Нет издателя</span
+                                >
+                              {% endif %}
+                            </td>
+                            <td>
+                              <div class="text-center">
+                                <div
+                                  class="btn-group btn-group-sm"
+                                  role="group"
+                                >
+                                  <a
+                                    href="{{
+                                      url_for('main.book_view',
+                                      book_id=book.id,
+                                      page1=page if page else 1,
+                                      id=author.id,
+                                      return_search=return_search,
+                                      return_page=return_page,
+                                      return_to='edit_author')
+                                    }}"
+                                    class="btn btn-outline-light"
+                                    title="Просмотр книги"
+                                  >
+                                    <i class="bi bi-eye main-text-color"></i>
+                                  </a>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
 
-              {% if pagination and pagination.pages > 1 %}
-              <div class="pagination-container mt-3">
-                <nav aria-label="Навигация по страницам">
-                  <ul
-                    class="pagination pagination-sm justify-content-center mb-0"
-                    id="transparentPagination"
-                  >
-                    <li
-                      class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-                    >
-                      <a
-                        class="page-link"
-                        href="{{ url_for('authors.edit_author', author_id=author.id, page=1, return_page=return_page, return_search=return_search) }}"
-                      >
-                        <i class="bi bi-chevron-double-left"></i>
-                      </a>
-                    </li>
-                    <li
-                      class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
-                    >
-                      <a
-                        class="page-link"
-                        href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
-                      >
-                        <i class="bi bi-chevron-left"></i>
-                      </a>
-                    </li>
-                    {% set left = pagination.page - 2 %} {% set right =
-                    pagination.page + 2 %} {% if left < 1 %}{% set left = 1 %}{%
-                    endif %} {% if right > pagination.pages %}{% set right =
-                    pagination.pages %}{% endif %} {% if left > 1 %}
-                    <li class="page-item disabled">
-                      <span class="page-link">...</span>
-                    </li>
-                    {% endif %} {% for p in range(left, right + 1) %}
-                    <li
-                      class="page-item {% if p == pagination.page %}active{% endif %}"
-                    >
-                      <a
-                        class="page-link"
-                        href="{{ url_for('authors.edit_author', author_id=author.id, page=p, return_page=return_page, return_search=return_search) }}"
-                        >{{ p }}</a
-                      >
-                    </li>
-                    {% endfor %} {% if right < pagination.pages %}
-                    <li class="page-item disabled">
-                      <span class="page-link">...</span>
-                    </li>
-                    {% endif %}
-                    <li
-                      class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-                    >
-                      <a
-                        class="page-link"
-                        href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
-                      >
-                        <i class="bi bi-chevron-right"></i>
-                      </a>
-                    </li>
-                    <li
-                      class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
-                    >
-                      <a
-                        class="page-link"
-                        href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
-                      >
-                        <i class="bi bi-chevron-double-right"></i>
-                      </a>
-                    </li>
-                  </ul>
-                </nav>
-                <div class="text-center text-white-50 small mt-2">
-                  Показано: {{ pagination.items|length }} из {{ pagination.total
-                  }} книг
-                  <span class="mx-2">|</span>
-                  Страница {{ pagination.page }} из {{ pagination.pages }}
-                </div>
+                  {% if pagination and pagination.pages > 1 %}
+                    <div class="pagination-container mt-3">
+                      <nav aria-label="Навигация по страницам">
+                        <ul
+                          class="pagination pagination-sm justify-content-center mb-0"
+                          id="transparentPagination"
+                        >
+                          <li
+                            class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                          >
+                            <a
+                              class="page-link"
+                              href="{{ url_for('authors.edit_author', author_id=author.id, page=1, return_page=return_page, return_search=return_search) }}"
+                            >
+                              <i class="bi bi-chevron-double-left"></i>
+                            </a>
+                          </li>
+                          <li
+                            class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                          >
+                            <a
+                              class="page-link"
+                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
+                            >
+                              <i class="bi bi-chevron-left"></i>
+                            </a>
+                          </li>
+                          {% set left = pagination.page - 2 %}
+                          {%
+                            set right =
+                            pagination.page + 2
+                          %}
+                          {% if left < 1 %}
+                            {% set left = 1 %}
+                          {% endif %}
+                          {% if right > pagination.pages %}{%
+                            set right =
+                            pagination.pages
+                          %}{% endif %}
+                          {% if left > 1 %}
+                            <li class="page-item disabled">
+                              <span class="page-link">...</span>
+                            </li>
+                          {% endif %}
+                          {% for p in range(left, right + 1) %}
+                            <li
+                              class="page-item {% if p == pagination.page %}active{% endif %}"
+                            >
+                              <a
+                                class="page-link"
+                                href="{{ url_for('authors.edit_author', author_id=author.id, page=p, return_page=return_page, return_search=return_search) }}"
+                                >{{ p }}</a
+                              >
+                            </li>
+                          {% endfor %}
+                          {% if right < pagination.pages %}
+                            <li class="page-item disabled">
+                              <span class="page-link">...</span>
+                            </li>
+                          {% endif %}
+                          <li
+                            class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                          >
+                            <a
+                              class="page-link"
+                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
+                            >
+                              <i class="bi bi-chevron-right"></i>
+                            </a>
+                          </li>
+                          <li
+                            class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                          >
+                            <a
+                              class="page-link"
+                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
+                            >
+                              <i class="bi bi-chevron-double-right"></i>
+                            </a>
+                          </li>
+                        </ul>
+                      </nav>
+                      <div class="text-center text-white-50 small mt-2">
+                        Показано: {{ pagination.items|length }} из
+                        {{ pagination.total }} книг
+                        <span class="mx-2">|</span>
+                        Страница {{ pagination.page }} из {{ pagination.pages }}
+                      </div>
+                    </div>
+                  {% endif %}
+                {% else %}
+                  <div class="alert alert-warning transparent-alert mt-3">
+                    <i class="bi bi-exclamation-triangle"></i> Автор пока не
+                    связан ни с одной книгой
+                  </div>
+                {% endif %}
               </div>
-              {% endif %} {% else %}
-              <div class="alert alert-warning transparent-alert mt-3">
-                <i class="bi bi-exclamation-triangle"></i> Автор пока не связан
-                ни с одной книгой
-              </div>
-              {% endif %}
             </div>
           </div>
         </div>
-      </div>
 
-      {% include 'partials/edit_form_actions.html' %}
-    </form>
+        {% include 'partials/edit_form_actions.html' %}
+      </form>
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // --- Предпросмотр фото ---
-    const photoInput = document.getElementById("authorPhoto");
-    if (photoInput) {
-      photoInput.addEventListener("change", function () {
-        const file = this.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            const preview = document.getElementById("photoPreview");
-            const container = document.getElementById("photoPreviewContainer");
-            preview.src = e.target.result;
-            container.style.display = "block";
-          };
-          reader.readAsDataURL(file);
-        }
-      });
-    }
-
-    // --- Предпросмотр ФИО ---
-    const lastname = document.getElementById("authorLastname");
-    const firstname = document.getElementById("authorFirstname");
-    const secondname = document.getElementById("authorSecondname");
-    const preview = document.getElementById("fioPreview");
-
-    function updateFioPreview() {
-      const parts = [];
-      if (lastname && lastname.value) parts.push(lastname.value);
-      if (firstname && firstname.value) parts.push(firstname.value);
-      if (secondname && secondname.value) parts.push(secondname.value);
-      if (preview) {
-        preview.textContent = parts.length ? parts.join(" ") : "Не указано";
-        preview.className =
-          "fw-bold ms-2 " +
-          (parts.length ? "main-text-color" : "text-white-50");
-      }
-    }
-
-    if (lastname) lastname.addEventListener("input", updateFioPreview);
-    if (firstname) firstname.addEventListener("input", updateFioPreview);
-    if (secondname) secondname.addEventListener("input", updateFioPreview);
-
-    // --- Валидация URL ---
-    document
-      .querySelectorAll('input[type="text"][name*="ref_"]')
-      .forEach((input) => {
-        input.addEventListener("blur", function () {
-          if (
-            this.value &&
-            !this.value.startsWith("http://") &&
-            !this.value.startsWith("https://")
-          ) {
-            this.classList.add("is-invalid");
-            let feedback =
-              this.parentElement.querySelector(".invalid-feedback");
-            if (!feedback) {
-              feedback = document.createElement("div");
-              feedback.className = "invalid-feedback d-block";
-              feedback.textContent =
-                "Введите корректный URL (начинается с http:// или https://)";
-              this.parentElement.appendChild(feedback);
-            }
-          } else {
-            this.classList.remove("is-invalid");
-            const feedback =
-              this.parentElement.querySelector(".invalid-feedback");
-            if (feedback) feedback.remove();
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // --- Предпросмотр фото ---
+      const photoInput = document.getElementById("authorPhoto");
+      if (photoInput) {
+        photoInput.addEventListener("change", function () {
+          const file = this.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              const preview = document.getElementById("photoPreview");
+              const container = document.getElementById(
+                "photoPreviewContainer",
+              );
+              preview.src = e.target.result;
+              container.style.display = "block";
+            };
+            reader.readAsDataURL(file);
           }
         });
-      });
+      }
 
-    // --- Автоматическая капитализация фамилии ---
-    if (lastname) {
-      lastname.addEventListener("blur", function () {
-        if (this.value) {
-          this.value =
-            this.value.charAt(0).toUpperCase() +
-            this.value.slice(1).toLowerCase();
-          updateFioPreview();
+      // --- Предпросмотр ФИО ---
+      const lastname = document.getElementById("authorLastname");
+      const firstname = document.getElementById("authorFirstname");
+      const secondname = document.getElementById("authorSecondname");
+      const preview = document.getElementById("fioPreview");
+
+      function updateFioPreview() {
+        const parts = [];
+        if (lastname && lastname.value) parts.push(lastname.value);
+        if (firstname && firstname.value) parts.push(firstname.value);
+        if (secondname && secondname.value) parts.push(secondname.value);
+        if (preview) {
+          preview.textContent = parts.length ? parts.join(" ") : "Не указано";
+          preview.className =
+            "fw-bold ms-2 " +
+            (parts.length ? "main-text-color" : "text-white-50");
         }
-      });
-    }
-  });
-</script>
+      }
+
+      if (lastname) lastname.addEventListener("input", updateFioPreview);
+      if (firstname) firstname.addEventListener("input", updateFioPreview);
+      if (secondname) secondname.addEventListener("input", updateFioPreview);
+
+      // --- Валидация URL ---
+      document
+        .querySelectorAll('input[type="text"][name*="ref_"]')
+        .forEach((input) => {
+          input.addEventListener("blur", function () {
+            if (
+              this.value &&
+              !this.value.startsWith("http://") &&
+              !this.value.startsWith("https://")
+            ) {
+              this.classList.add("is-invalid");
+              let feedback =
+                this.parentElement.querySelector(".invalid-feedback");
+              if (!feedback) {
+                feedback = document.createElement("div");
+                feedback.className = "invalid-feedback d-block";
+                feedback.textContent =
+                  "Введите корректный URL (начинается с http:// или https://)";
+                this.parentElement.appendChild(feedback);
+              }
+            } else {
+              this.classList.remove("is-invalid");
+              const feedback =
+                this.parentElement.querySelector(".invalid-feedback");
+              if (feedback) feedback.remove();
+            }
+          });
+        });
+
+      // --- Автоматическая капитализация фамилии ---
+      if (lastname) {
+        lastname.addEventListener("blur", function () {
+          if (this.value) {
+            this.value =
+              this.value.charAt(0).toUpperCase() +
+              this.value.slice(1).toLowerCase();
+            updateFioPreview();
+          }
+        });
+      }
+    });
+  </script>
 {% endblock %}

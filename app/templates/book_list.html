@@ -1,160 +1,166 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
-<div class="row">
-  <div class="col-12">
-    <div
-      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
-    >
-      <div class="text-center text-md-start mb-3 mb-md-0">
-        <h2 class="main-text-color"><i class="bi bi-book"></i> Список книг</h2>
-        <strong class="main-text-color">Всего книг: {{ total_books }}</strong>
-      </div>
-      <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <a
-          href="{{ url_for('main.index') }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-house me-1"></i> На главную
-        </a>
-        <a
-          href="{{ url_for('main.add_book') }}"
-          class="btn btn-edit d-flex align-items-center"
-        >
-          <i class="bi bi-plus-circle me-1"></i> Добавить книгу
-        </a>
-      </div>
-    </div>
-
-    <div class="search-fields-container">
-      <div class="row g-2">
-        <div class="col-md-3">
-          <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
-              <i class="bi bi-book"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="searchInput"
-              name="search"
-              placeholder="По названию..."
-              value="{{ search or '' }}"
-              hx-get="{{ url_for('main.book_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#bookTableContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-          </div>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  <div class="row">
+    <div class="col-12">
+      <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
+      >
+        <div class="text-center text-md-start mb-3 mb-md-0">
+          <h2 class="main-text-color">
+            <i class="bi bi-book"></i> Список книг
+          </h2>
+          <strong class="main-text-color">Всего книг: {{ total_books }}</strong>
         </div>
-        <div class="col-md-2">
-          <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
-              <i class="bi bi-person"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="authorSearchInput"
-              name="author_search"
-              placeholder="По автору..."
-              value="{{ author_search or '' }}"
-              hx-get="{{ url_for('main.book_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#bookTableContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-          </div>
-        </div>
-        <div class="col-md-2">
-          <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
-              <i class="bi bi-translate"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="interpreterSearchInput"
-              name="interpreter_search"
-              placeholder="По переводчику..."
-              value="{{ interpreter_search or '' }}"
-              hx-get="{{ url_for('main.book_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#bookTableContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-          </div>
-        </div>
-        <div class="col-md-2">
-          <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
-              <i class="bi bi-tag"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="genreSearchInput"
-              name="genre_search"
-              placeholder="По жанру..."
-              value="{{ genre_search or '' }}"
-              hx-get="{{ url_for('main.book_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#bookTableContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-            <span
-              class="input-group-text bg-transparent border-light"
-              id="loadingIndicator"
-              style="display: none"
-            >
-              <span
-                class="spinner-border spinner-border-sm main-text-color"
-                role="status"
-              ></span>
-            </span>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <button
+        <div class="d-flex gap-2 flex-wrap justify-content-center">
+          <a
+            href="{{ url_for('main.index') }}"
             class="btn btn-outline-light d-flex align-items-center"
-            onclick="resetSearch()"
           >
-            <i class="bi bi-arrow-counterclockwise"></i> Сброс
-          </button>
+            <i class="bi bi-house me-1"></i> На главную
+          </a>
+          <a
+            href="{{ url_for('main.add_book') }}"
+            class="btn btn-edit d-flex align-items-center"
+          >
+            <i class="bi bi-plus-circle me-1"></i> Добавить книгу
+          </a>
         </div>
       </div>
-      <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount"
-          >Найдено книг: {{ pagination.total }}</span
-        >
-      </div>
-    </div>
 
-    <div
-      id="bookTableContainer"
-      class="w-100 table-container"
-      data-list-url="{{ url_for('main.book_list') }}"
-      data-total="{{ pagination.total }}"
-    >
-      {% include 'partials/book_table.html' %}
+      <div class="search-fields-container">
+        <div class="row g-2">
+          <div class="col-md-3">
+            <div class="input-group">
+              <span
+                class="input-group-text bg-transparent main-text-color border-light"
+              >
+                <i class="bi bi-book"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control bg-transparent main-text-color border-light"
+                id="searchInput"
+                name="search"
+                placeholder="По названию..."
+                value="{{ search or '' }}"
+                hx-get="{{ url_for('main.book_list') }}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#bookTableContainer"
+                hx-indicator="#loadingIndicator"
+                hx-push-url="true"
+                hx-vals='{"page": 1}'
+              />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="input-group">
+              <span
+                class="input-group-text bg-transparent main-text-color border-light"
+              >
+                <i class="bi bi-person"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control bg-transparent main-text-color border-light"
+                id="authorSearchInput"
+                name="author_search"
+                placeholder="По автору..."
+                value="{{ author_search or '' }}"
+                hx-get="{{ url_for('main.book_list') }}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#bookTableContainer"
+                hx-indicator="#loadingIndicator"
+                hx-push-url="true"
+                hx-vals='{"page": 1}'
+              />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="input-group">
+              <span
+                class="input-group-text bg-transparent main-text-color border-light"
+              >
+                <i class="bi bi-translate"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control bg-transparent main-text-color border-light"
+                id="interpreterSearchInput"
+                name="interpreter_search"
+                placeholder="По переводчику..."
+                value="{{ interpreter_search or '' }}"
+                hx-get="{{ url_for('main.book_list') }}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#bookTableContainer"
+                hx-indicator="#loadingIndicator"
+                hx-push-url="true"
+                hx-vals='{"page": 1}'
+              />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="input-group">
+              <span
+                class="input-group-text bg-transparent main-text-color border-light"
+              >
+                <i class="bi bi-tag"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control bg-transparent main-text-color border-light"
+                id="genreSearchInput"
+                name="genre_search"
+                placeholder="По жанру..."
+                value="{{ genre_search or '' }}"
+                hx-get="{{ url_for('main.book_list') }}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#bookTableContainer"
+                hx-indicator="#loadingIndicator"
+                hx-push-url="true"
+                hx-vals='{"page": 1}'
+              />
+              <span
+                class="input-group-text bg-transparent border-light"
+                id="loadingIndicator"
+                style="display: none"
+              >
+                <span
+                  class="spinner-border spinner-border-sm main-text-color"
+                  role="status"
+                ></span>
+              </span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <button
+              class="btn btn-outline-light d-flex align-items-center"
+              onclick="resetSearch()"
+            >
+              <i class="bi bi-arrow-counterclockwise"></i> Сброс
+            </button>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-white-50 small" id="resultCount"
+            >Найдено книг: {{ pagination.total }}</span
+          >
+        </div>
+      </div>
+
+      <div
+        id="bookTableContainer"
+        class="w-100 table-container"
+        data-list-url="{{ url_for('main.book_list') }}"
+        data-total="{{ pagination.total }}"
+      >
+        {% include 'partials/book_table.html' %}
+      </div>
     </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

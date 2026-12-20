@@ -1,18 +1,30 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
-<div class="row justify-content-center">
-  <div class="col-lg-10">
-    {% set card_title = 'Карточка книги' %} {% set card_icon = 'bi-book' %} {%
-    set card_entity_name = book.name %} {% set card_back_url =
-    url_for('main.book_list', page=return_page, search=search,
-    author_search=author_search, interpreter_search=interpreter_search,
-    genre_search=genre_search) %} {% set card_back_label = 'Назад к списку' %}
-    {% set card_edit_url = url_for('main.edit_book', book_id=book.id) %} {%
-    include 'partials/card_header.html' %} {% set book_detail_edit_mode = true
-    %} {% set book_detail_tabs_id = 'bookDetailTabs' %} {% include
-    'partials/book_detail_tabs.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      {% set card_title = 'Карточка книги' %} {% set card_icon = 'bi-book' %}
+      {% set card_entity_name = book.name %}
+      {%
+        set card_back_url =
+        url_for('main.book_list', page=return_page, search=search,
+        author_search=author_search, interpreter_search=interpreter_search,
+        genre_search=genre_search)
+      %}
+      {% set card_back_label = 'Назад к списку' %}
+      {% set card_edit_url = url_for('main.edit_book', book_id=book.id) %}
+      {% include 'partials/card_header.html' %}
+      {% set book_detail_edit_mode = true %}
+      {% set book_detail_tabs_id = 'bookDetailTabs' %}
+      {%
+        include
+        'partials/book_detail_tabs.html'
+      %}
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}

@@ -1,15 +1,26 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
-<div class="row justify-content-center">
-  <div class="col-lg-10">
-    {% set card_title = 'Карточка книги' %} {% set card_icon = 'bi-book' %} {%
-    set card_entity_name = book.name %} {% set card_back_url = back_url %} {%
-    set card_back_label = back_label|default('Назад') %} {% include
-    'partials/card_header.html' %} {% set book_detail_edit_mode = false %} {%
-    set book_detail_tabs_id = 'bookViewTabs' %} {% include
-    'partials/book_detail_tabs.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      {% set card_title = 'Карточка книги' %} {% set card_icon = 'bi-book' %}
+      {% set card_entity_name = book.name %} {% set card_back_url = back_url %}
+      {% set card_back_label = back_label|default('Назад') %}
+      {%
+        include
+        'partials/card_header.html'
+      %}
+      {% set book_detail_edit_mode = false %}
+      {% set book_detail_tabs_id = 'bookViewTabs' %}
+      {%
+        include
+        'partials/book_detail_tabs.html'
+      %}
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/card_tabs.js') }}"></script>
 {% endblock %}
