@@ -1,7 +1,20 @@
 {% extends "base.html" %}
-
+{% block body_class %}bg-page1{% endblock %}
 {% block content %}
-<h1>{{ ('Неожиданная ошибка') }}</h1>
-<p>{{ ('Администратор оповещен. Просим извинить за неудобства!') }}</p>
-<p><a href="{{ url_for('main.index') }}"></a></p>
+  <div class="row justify-content-center">
+    <div class="col-lg-8 mx-auto text-center">
+      <div class="card shadow-sm transparent-card">
+        <div class="card-body transparent-card-body py-5">
+          <i class="bi bi-exclamation-octagon display-1 main-text-color"></i>
+          <h1 class="main-text-color mt-3">Неожиданная ошибка</h1>
+          <p class="text-white-50 mt-3">
+            Администратор оповещён. Просим извинить за неудобства!
+          </p>
+          <a href="{{ url_for('main.index') }}" class="btn btn-edit mt-3">
+            <i class="bi bi-house"></i> На главную
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}

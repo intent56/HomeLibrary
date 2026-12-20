@@ -1,6 +1,6 @@
 from app.errors import bp
-from app import db
-from flask import render_template
+from app.extensions import db
+from flask import render_template, current_app
 
 
 @bp.app_errorhandler(404)
@@ -11,4 +11,8 @@ def handle_404(err):
 @bp.app_errorhandler(500)
 def handle_500(err):
     db.session.rollback()
+    try:
+        current_app.logger.exception("Необработанная ошибка: %s", err)
+    except Exception:
+        pass
     return render_template("errors/500.html"), 500
