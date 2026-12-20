@@ -8,6 +8,11 @@ def handle_404(err):
     return render_template("errors/404.html"), 404
 
 
+@bp.app_errorhandler(405)
+def handle_405(err):
+    return render_template("errors/405.html"), 405
+
+
 @bp.app_errorhandler(500)
 def handle_500(err):
     db.session.rollback()
