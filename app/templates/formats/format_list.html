@@ -27,9 +27,10 @@
     set search_placeholder = 'Поиск по названию
     или комментарию...'
   %}
-  {% set grid_partial = 'partials/format_table.html' %}
-  {% set stats_partial = 'partials/format_stats.html' %}
-  {% set is_table = true %} {% include 'partials/grid_list_layout.html' %}
+  {% set grid_partial = 'formats/partials/format_table.html' %}
+  {% set stats_partial = 'formats/partials/format_stats.html' %}
+  {% set is_table = true %}
+  {% include 'partials/grid_list_layout.html' %}
 {% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
