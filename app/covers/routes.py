@@ -56,9 +56,9 @@ def cover_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/cover_grid.html', **context)
+        return render_template('covers/partials/cover_grid.html', **context)
 
-    return render_template('cover_list.html', **context)
+    return render_template('covers/cover_list.html', **context)
 
 
 @bp.route('/cover/add', methods=['GET', 'POST'])
@@ -73,7 +73,7 @@ def add_cover():
             existing = Cover.query.filter_by(code=cover.code).first()
             if existing:
                 flash(f'Код "{cover.code}" уже существует!', 'danger')
-                return render_template('add_cover.html', form=form)
+                return render_template('covers/add_cover.html', form=form)
 
             db.session.add(cover)
             db.session.commit()
@@ -83,7 +83,7 @@ def add_cover():
             db.session.rollback()
             flash(f'Ошибка при добавлении типа переплета: {str(e)}', 'danger')
 
-    return render_template('add_cover.html', form=form)
+    return render_template('covers/add_cover.html', form=form)
 
 
 @bp.route('/cover/<int:cover_id>/edit', methods=['GET', 'POST'])
@@ -111,7 +111,7 @@ def edit_cover(cover_id):
             if existing:
                 flash(
                     f'Код "{cover.code}" уже используется другим переплетом!', 'danger')
-                return render_template('edit_cover.html',
+                return render_template('covers/edit_cover.html',
                                        form=form,
                                        cover=cover,
                                        books=pagination.items,
@@ -126,7 +126,7 @@ def edit_cover(cover_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении типа переплета: {str(e)}', 'danger')
 
-    return render_template('edit_cover.html',
+    return render_template('covers/edit_cover.html',
                            form=form,
                            cover=cover,
                            books=pagination.items,
@@ -170,7 +170,7 @@ def cover_card(cover_id):
         error_out=False
     )
 
-    return render_template('cover_card.html',
+    return render_template('covers/cover_card.html',
                            cover=cover,
                            books=pagination.items,
                            pagination=pagination,
@@ -193,7 +193,7 @@ def cover_view(cover_id):
         error_out=False
     )
 
-    return render_template('cover_card_view.html',
+    return render_template('covers/cover_card_view.html',
                            cover=cover,
                            books=pagination.items,
                            pagination=pagination,

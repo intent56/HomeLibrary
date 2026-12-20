@@ -88,9 +88,9 @@ def book_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/book_table.html', **context)
+        return render_template('main/partials/book_table.html', **context)
 
-    return render_template('book_list.html', **context)
+    return render_template('main/book_list.html', **context)
 
 
 @bp.route('/book/add', methods=['GET', 'POST'])
@@ -134,7 +134,7 @@ def add_book():
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('add_book.html', form=form)
+    return render_template('main/add_book.html', form=form)
 
 
 @bp.route('/book/<int:book_id>/edit', methods=['GET', 'POST'])
@@ -182,7 +182,7 @@ def edit_book(book_id):
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('edit_book.html', form=form, book=book)
+    return render_template('main/edit_book.html', form=form, book=book)
 
 
 @bp.route('/book/<int:book_id>/delete', methods=['POST'])
@@ -220,7 +220,7 @@ def book_detail(book_id):
     genre_search = request.args.get('genre_search', '')
     return_page = request.args.get('return_page', page, type=int)
 
-    return render_template('book_detail.html',
+    return render_template('main/book_detail.html',
                            book=book,
                            page=page,
                            search=search,
@@ -302,7 +302,7 @@ def book_view(book_id):
         back_url = url_for('main.book_list', page=return_page)
         back_label = 'Назад к списку книг'
 
-    return render_template('book_detail_view.html',
+    return render_template('main/book_detail_view.html',
                            book=book,
                            id=id,
                            page1=page1,

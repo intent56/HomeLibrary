@@ -59,9 +59,9 @@ def aggregator_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/aggregator_table.html', **context)
+        return render_template('aggregators/partials/aggregator_table.html', **context)
 
-    return render_template('aggregator_list.html', **context)
+    return render_template('aggregators/aggregator_list.html', **context)
 
 
 @bp.route('/aggregator/add', methods=['GET', 'POST'])
@@ -80,7 +80,7 @@ def add_aggregator():
             db.session.rollback()
             flash(f'Ошибка при добавлении агрегатора: {str(e)}', 'danger')
 
-    return render_template('add_aggregator.html', form=form)
+    return render_template('aggregators/add_aggregator.html', form=form)
 
 
 @bp.route('/aggregator/<int:aggregator_id>/edit', methods=['GET', 'POST'])
@@ -98,7 +98,7 @@ def edit_aggregator(aggregator_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении агрегатора: {str(e)}', 'danger')
 
-    return render_template('edit_aggregator.html', form=form, aggregator=aggregator)
+    return render_template('aggregators/edit_aggregator.html', form=form, aggregator=aggregator)
 
 
 @bp.route('/aggregator/<int:aggregator_id>/toggle-htmx', methods=['POST'])

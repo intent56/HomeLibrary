@@ -65,9 +65,9 @@ def language_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/language_grid.html', **context)
+        return render_template('languages/partials/language_grid.html', **context)
 
-    return render_template('language_list.html', **context)
+    return render_template('languages/language_list.html', **context)
 
 
 @bp.route('/language/add', methods=['GET', 'POST'])
@@ -94,7 +94,7 @@ def add_language():
             db.session.rollback()
             flash(f'Ошибка при добавлении языка: {str(e)}', 'danger')
 
-    return render_template('add_language.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('languages/add_language.html', form=form, book_id=request.args.get('book_id', 0))
 
 
 @bp.route('/language/<int:language_id>/edit', methods=['GET', 'POST'])
@@ -125,7 +125,7 @@ def edit_language(language_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении языка: {str(e)}', 'danger')
 
-    return render_template('edit_language.html',
+    return render_template('languages/edit_language.html',
                            form=form,
                            language=language,
                            books=pagination.items,
@@ -155,7 +155,7 @@ def delete_language(language_id):
 def select_languages(book_id):
     book = Book.query.get_or_404(book_id)
     selected_languages = book.language_books
-    return render_template('select_languages.html', book=book, selected_languages=selected_languages)
+    return render_template('languages/select_languages.html', book=book, selected_languages=selected_languages)
 
 
 @bp.route('/search/languages')
@@ -164,7 +164,7 @@ def search_languages():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_languages.html', languages=[], book_id=book_id)
+        return render_template('languages/search_languages.html', languages=[], book_id=book_id)
 
     languages = Language.query.filter(
         or_(
@@ -174,7 +174,7 @@ def search_languages():
     ).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_languages.html', languages=languages, book_id=book_id)
+        return render_template('languages/search_languages.html', languages=languages, book_id=book_id)
     else:
         return jsonify([{
             'id': l.id,
@@ -239,7 +239,7 @@ def language_card(language_id):
         error_out=False
     )
 
-    return render_template('language_card.html',
+    return render_template('languages/language_card.html',
                            language=language,
                            pagination_books=pagination_books,
                            pagination_interpreters=pagination_interpreters,
@@ -279,7 +279,7 @@ def language_view(language_id):
         error_out=False
     )
 
-    return render_template('language_card_view.html',
+    return render_template('languages/language_card_view.html',
                            language=language,
                            pagination_books=pagination_books,
                            pagination_interpreters=pagination_interpreters,
@@ -295,7 +295,7 @@ def language_view(language_id):
 def select_interpreter_languages(interpreter_id):
     interpreter = Interpreter.query.get_or_404(interpreter_id)
     selected_languages = interpreter.lang_interpreters
-    return render_template('select_interpreter_languages.html',
+    return render_template('languages/select_interpreter_languages.html',
                            interpreter=interpreter,
                            selected_languages=selected_languages)
 
@@ -306,7 +306,7 @@ def search_interpreter_languages():
     interpreter_id = request.args.get('interpreter_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_interpreter_languages.html', languages=[], interpreter_id=interpreter_id)
+        return render_template('languages/search_interpreter_languages.html', languages=[], interpreter_id=interpreter_id)
 
     interpreter = Interpreter.query.get(interpreter_id)
     existing_ids = [
@@ -320,7 +320,7 @@ def search_interpreter_languages():
     ).filter(~Language.id.in_(existing_ids)).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_interpreter_languages.html',
+        return render_template('languages/search_interpreter_languages.html',
                                languages=languages,
                                interpreter_id=interpreter_id)
     else:

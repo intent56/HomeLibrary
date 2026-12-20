@@ -56,9 +56,9 @@ def interpreter_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/interpreter_grid.html', **context)
+        return render_template('interpreters/partials/interpreter_grid.html', **context)
 
-    return render_template('interpreter_list.html', **context)
+    return render_template('interpreters/interpreter_list.html', **context)
 
 
 @bp.route('/interpreter/add', methods=['GET', 'POST'])
@@ -107,7 +107,7 @@ def add_interpreter():
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
     languages = Language.query.order_by(Language.name).all()
-    return render_template('add_interpreter.html', form=form,
+    return render_template('interpreters/add_interpreter.html', form=form,
                            book_id=request.args.get('book_id', 0),
                            languages=languages)
 
@@ -183,7 +183,7 @@ def edit_interpreter(interpreter_id):
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('edit_interpreter.html',
+    return render_template('interpreters/edit_interpreter.html',
                            form=form,
                            interpreter=interpreter,
                            books=pagination.items,
@@ -239,7 +239,7 @@ def select_interpreters(book_id):
 
     has_changes = bool(added_ids) or bool(removed_ids)
 
-    return render_template('select_interpreters.html',
+    return render_template('interpreters/select_interpreters.html',
                            book=book,
                            selected_interpreters=final_interpreters,
                            original_interpreter_ids=original_interpreter_ids,
@@ -254,13 +254,13 @@ def search_interpreters():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_interpreters.html', interpreters=[], book_id=book_id)
+        return render_template('interpreters/search_interpreters.html', interpreters=[], book_id=book_id)
 
     interpreters = Interpreter.query.filter(
         Interpreter.lastname.ilike(f'%{query}%')).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_interpreters.html', interpreters=interpreters, book_id=book_id)
+        return render_template('interpreters/search_interpreters.html', interpreters=interpreters, book_id=book_id)
     else:
         return jsonify([{
             'id': i.id,
@@ -392,7 +392,7 @@ def interpreter_card(interpreter_id):
         error_out=False
     )
 
-    return render_template('interpreter_card.html',
+    return render_template('interpreters/interpreter_card.html',
                            interpreter=interpreter,
                            books=pagination.items,
                            pagination=pagination,
@@ -423,7 +423,7 @@ def interpreter_view(interpreter_id):
         error_out=False
     )
 
-    return render_template('interpreter_card_view.html',
+    return render_template('interpreters/interpreter_card_view.html',
                            interpreter=interpreter,
                            books=pagination.items,
                            pagination=pagination,

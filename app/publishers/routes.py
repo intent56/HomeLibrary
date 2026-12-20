@@ -56,9 +56,9 @@ def publisher_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/publisher_grid.html', **context)
+        return render_template('publishers/partials/publisher_grid.html', **context)
 
-    return render_template('publisher_list.html', **context)
+    return render_template('publishers/publisher_list.html', **context)
 
 
 @bp.route('/publisher/add', methods=['GET', 'POST'])
@@ -87,7 +87,7 @@ def add_publisher():
             db.session.rollback()
             flash(f'Ошибка при добавлении издателя: {str(e)}', 'danger')
 
-    return render_template('add_publisher.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('publishers/add_publisher.html', form=form, book_id=request.args.get('book_id', 0))
 
 
 @bp.route('/publisher/<int:publisher_id>/edit', methods=['GET', 'POST'])
@@ -118,7 +118,7 @@ def edit_publisher(publisher_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении издателя: {str(e)}', 'danger')
 
-    return render_template('edit_publisher.html',
+    return render_template('publishers/edit_publisher.html',
                            form=form,
                            publisher=publisher,
                            books=pagination.items,
@@ -172,7 +172,7 @@ def select_publishers(book_id):
 
     has_changes = bool(added_ids) or bool(removed_ids)
 
-    return render_template('select_publishers.html',
+    return render_template('publishers/select_publishers.html',
                            book=book,
                            selected_publishers=final_publishers,
                            original_publisher_ids=original_publisher_ids,
@@ -187,14 +187,14 @@ def search_publishers():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_publishers.html', publishers=[], book_id=book_id)
+        return render_template('publishers/search_publishers.html', publishers=[], book_id=book_id)
 
     publishers = Publisher.query.filter(
         Publisher.name.ilike(f'%{query}%')
     ).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_publishers.html', publishers=publishers, book_id=book_id)
+        return render_template('publishers/search_publishers.html', publishers=publishers, book_id=book_id)
     else:
         return jsonify([{
             'id': p.id,
@@ -323,7 +323,7 @@ def publisher_card(publisher_id):
         error_out=False
     )
 
-    return render_template('publisher_card.html',
+    return render_template('publishers/publisher_card.html',
                            publisher=publisher,
                            books=pagination.items,
                            pagination=pagination,
@@ -354,7 +354,7 @@ def publisher_view(publisher_id):
         error_out=False
     )
 
-    return render_template('publisher_card_view.html',
+    return render_template('publishers/publisher_card_view.html',
                            publisher=publisher,
                            books=pagination.items,
                            pagination=pagination,

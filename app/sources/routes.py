@@ -72,9 +72,9 @@ def source_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/source_table.html', **context)
+        return render_template('sources/partials/source_table.html', **context)
 
-    return render_template('source_list.html', **context)
+    return render_template('sources/source_list.html', **context)
 
 
 @bp.route('/source/add', methods=['GET', 'POST'])
@@ -93,7 +93,7 @@ def add_source():
             db.session.rollback()
             flash(f'Ошибка при добавлении источника: {str(e)}', 'danger')
 
-    return render_template('add_source.html', form=form)
+    return render_template('sources/add_source.html', form=form)
 
 
 @bp.route('/source/<int:source_id>/edit', methods=['GET', 'POST'])
@@ -111,7 +111,7 @@ def edit_source(source_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении источника: {str(e)}', 'danger')
 
-    return render_template('edit_source.html', form=form, source=source)
+    return render_template('sources/edit_source.html', form=form, source=source)
 
 
 @bp.route('/source/<int:source_id>/toggle-htmx', methods=['POST'])

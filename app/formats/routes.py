@@ -58,9 +58,9 @@ def format_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/format_table.html', **context)
+        return render_template('formats/partials/format_table.html', **context)
 
-    return render_template('format_list.html', **context)
+    return render_template('formats/format_list.html', **context)
 
 
 @bp.route('/format/add', methods=['GET', 'POST'])
@@ -79,7 +79,7 @@ def add_format():
             db.session.rollback()
             flash(f'Ошибка при добавлении формата: {str(e)}', 'danger')
 
-    return render_template('add_format.html', form=form)
+    return render_template('formats/add_format.html', form=form)
 
 
 @bp.route('/format/<int:format_id>/edit', methods=['GET', 'POST'])
@@ -110,7 +110,7 @@ def edit_format(format_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении формата: {str(e)}', 'danger')
 
-    return render_template('edit_format.html',
+    return render_template('formats/edit_format.html',
                            form=form,
                            format=format,
                            books=pagination.items,
@@ -186,7 +186,7 @@ def format_card(format_id):
         error_out=False
     )
 
-    return render_template('format_card.html',
+    return render_template('formats/format_card.html',
                            format=format,
                            books=pagination.items,
                            pagination=pagination,
@@ -209,7 +209,7 @@ def format_view(format_id):
         error_out=False
     )
 
-    return render_template('format_card_view.html',
+    return render_template('formats/format_card_view.html',
                            format=format_obj,
                            books=pagination.items,
                            pagination=pagination,

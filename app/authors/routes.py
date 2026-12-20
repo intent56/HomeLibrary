@@ -58,9 +58,9 @@ def author_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/author_grid.html', **context)
+        return render_template('authors/partials/author_grid.html', **context)
 
-    return render_template('author_list.html', **context)
+    return render_template('authors/author_list.html', **context)
 
 
 @bp.route('/author/add', methods=['GET', 'POST'])
@@ -102,7 +102,7 @@ def add_author():
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('add_author.html',
+    return render_template('authors/add_author.html',
                            form=form,
                            book_id=request.args.get('book_id', 0))
 
@@ -153,7 +153,7 @@ def edit_author(author_id):
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('edit_author.html',
+    return render_template('authors/edit_author.html',
                            form=form,
                            author=author,
                            books=pagination.items,
@@ -185,7 +185,7 @@ def search_authors():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_authors.html',
+        return render_template('authors/search_authors.html',
                                authors=[],
                                book_id=book_id)
 
@@ -193,7 +193,7 @@ def search_authors():
         Author.lastname.ilike(f'%{query}%')).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_authors.html',
+        return render_template('authors/search_authors.html',
                                authors=authors,
                                book_id=book_id)
     else:
@@ -232,7 +232,7 @@ def select_authors(book_id):
 
     has_changes = bool(added_ids) or bool(removed_ids)
 
-    return render_template('select_authors.html',
+    return render_template('authors/select_authors.html',
                            book=book,
                            selected_authors=final_authors,
                            original_author_ids=original_author_ids,
@@ -362,7 +362,7 @@ def author_card(author_id):
         error_out=False
     )
 
-    return render_template('author_card.html',
+    return render_template('authors/author_card.html',
                            author=author,
                            books=pagination.items,
                            pagination=pagination,
@@ -392,7 +392,7 @@ def author_view(author_id):
         error_out=False
     )
 
-    return render_template('author_card_view.html',
+    return render_template('authors/author_card_view.html',
                            author=author,
                            books=pagination.items,
                            pagination=pagination,

@@ -56,9 +56,9 @@ def genre_list():
     )
 
     if request.headers.get('HX-Request'):
-        return render_template('partials/genre_grid.html', **context)
+        return render_template('genres/partials/genre_grid.html', **context)
 
-    return render_template('genre_list.html', **context)
+    return render_template('genres/genre_list.html', **context)
 
 
 @bp.route('/genre/add', methods=['GET', 'POST'])
@@ -86,7 +86,7 @@ def add_genre():
             db.session.rollback()
             flash(f'Ошибка при добавлении жанра: {str(e)}', 'danger')
 
-    return render_template('add_genre.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('genres/add_genre.html', form=form, book_id=request.args.get('book_id', 0))
 
 
 @bp.route('/genre/<int:genre_id>/edit', methods=['GET', 'POST'])
@@ -117,7 +117,7 @@ def edit_genre(genre_id):
             db.session.rollback()
             flash(f'Ошибка при обновлении жанра: {str(e)}', 'danger')
 
-    return render_template('edit_genre.html',
+    return render_template('genres/edit_genre.html',
                            form=form,
                            genre=genre,
                            books=pagination.items,
@@ -176,7 +176,7 @@ def select_genres(book_id):
 
     has_changes = bool(added_ids) or bool(removed_ids)
 
-    return render_template('select_genres.html',
+    return render_template('genres/select_genres.html',
                            book=book,
                            selected_genres=final_genres,
                            original_genre_ids=original_genre_ids,
@@ -191,14 +191,14 @@ def search_genres():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('search_genres.html', genres=[], book_id=book_id)
+        return render_template('genres/search_genres.html', genres=[], book_id=book_id)
 
     genres = Genre.query.filter(
         Genre.name.ilike(f'%{query}%')
     ).limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('search_genres.html', genres=genres, book_id=book_id)
+        return render_template('genres/search_genres.html', genres=genres, book_id=book_id)
     else:
         return jsonify([{
             'id': g.id,
@@ -327,7 +327,7 @@ def genre_card(genre_id):
         error_out=False
     )
 
-    return render_template('genre_card.html',
+    return render_template('genres/genre_card.html',
                            genre=genre,
                            books=pagination.items,
                            pagination=pagination,
@@ -358,7 +358,7 @@ def genre_view(genre_id):
         error_out=False
     )
 
-    return render_template('genre_card_view.html',
+    return render_template('genres/genre_card_view.html',
                            genre=genre,
                            books=pagination.items,
                            pagination=pagination,
