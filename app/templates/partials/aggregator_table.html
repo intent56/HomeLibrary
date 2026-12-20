@@ -16,113 +16,119 @@
         </thead>
         <tbody>
           {% for aggregator in aggregators %}
-          <tr id="aggregator-row-{{ aggregator.id }}">
-            <td class="text-white"><strong>{{ aggregator.name }}</strong></td>
-            <td>
-              <code class="text-white code-highlight"
-                >{{ aggregator.code }}</code
-              >
-            </td>
-            <td class="text-white">
-              <i class="bi {{ aggregator.icon or 'bi-box-seam' }}"></i>
-            </td>
-            <td>
-              <code class="text-white code-highlight"
-                >{{ aggregator.url_template }}</code
-              >
-            </td>
-            <td>
-              {% if aggregator.search_type == 'redirect' %}
-              <span class="badge status-badge">Редирект</span>
-              {% else %}
-              <span class="badge status-badge">Стандартный</span>
-              {% endif %}
-            </td>
-            <td id="status-{{ aggregator.id }}">
-              {% if aggregator.is_active %}
-              <span class="badge status-badge">Активен</span>
-              {% else %}
-              <span class="badge status-badge">Неактивен</span>
-              {% endif %}
-            </td>
-            <td>
-              <div class="text-center">
-                <div class="btn-group btn-group-sm" role="group">
-                  <a
-                    href="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
-                    class="btn btn-outline-light"
-                    title="Редактировать"
-                  >
-                    <i class="bi bi-pencil main-text-color"></i>
-                  </a>
-                  <button
-                    type="button"
-                    class="btn btn-outline-light toggle-btn"
-                    hx-post="{{ url_for('aggregators.toggle_aggregator_htmx', aggregator_id=aggregator.id) }}"
-                    hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
-                    hx-target="#status-{{ aggregator.id }}"
-                    hx-swap="outerHTML"
-                    hx-indicator="#loading-{{ aggregator.id }}"
-                    title="{% if aggregator.is_active %}Деактивировать{% else %}Активировать{% endif %}"
-                  >
-                    <i
-                      class="bi main-text-color bi-{% if aggregator.is_active %}pause-circle{% else %}play-circle{% endif %}"
-                    ></i>
-                    <span
-                      id="loading-{{ aggregator.id }}"
-                      class="htmx-indicator"
+            <tr id="aggregator-row-{{ aggregator.id }}">
+              <td class="text-white"><strong>{{ aggregator.name }}</strong></td>
+              <td>
+                <code class="text-white code-highlight"
+                  >{{ aggregator.code }}</code
+                >
+              </td>
+              <td class="text-white">
+                <i class="bi {{ aggregator.icon or 'bi-box-seam' }}"></i>
+              </td>
+              <td>
+                <code class="text-white code-highlight"
+                  >{{ aggregator.url_template }}</code
+                >
+              </td>
+              <td>
+                {% if aggregator.search_type == 'redirect' %}
+                  <span class="badge status-badge">Редирект</span>
+                {% else %}
+                  <span class="badge status-badge">Стандартный</span>
+                {% endif %}
+              </td>
+              <td id="status-{{ aggregator.id }}">
+                {% if aggregator.is_active %}
+                  <span class="badge status-badge">Активен</span>
+                {% else %}
+                  <span class="badge status-badge">Неактивен</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="text-center">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a
+                      href="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
+                      class="btn btn-outline-light"
+                      title="Редактировать"
                     >
+                      <i class="bi bi-pencil main-text-color"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-outline-light toggle-btn"
+                      hx-post="{{ url_for('aggregators.toggle_aggregator_htmx', aggregator_id=aggregator.id) }}"
+                      hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
+                      hx-target="#status-{{ aggregator.id }}"
+                      hx-swap="outerHTML"
+                      hx-indicator="#loading-{{ aggregator.id }}"
+                      title="{% if aggregator.is_active %}Деактивировать{% else %}Активировать{% endif %}"
+                    >
+                      <i
+                        class="bi main-text-color bi-{% if aggregator.is_active %}pause-circle{% else %}play-circle{% endif %}"
+                      ></i>
                       <span
-                        class="spinner-border spinner-border-sm"
-                        role="status"
-                      ></span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-outline-light btn-delete-entity"
-                    title="Удалить"
-                    data-entity-id="{{ aggregator.id }}"
-                    data-entity-name="{{ aggregator.name }}"
-                    data-entity-type="агрегатор"
-                    data-related-count="0"
-                    data-deletable="true"
-                    data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id) }}"
-                  >
-                    <i class="bi bi-trash main-text-color"></i>
-                  </button>
+                        id="loading-{{ aggregator.id }}"
+                        class="htmx-indicator"
+                      >
+                        <span
+                          class="spinner-border spinner-border-sm"
+                          role="status"
+                        ></span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-light btn-delete-entity"
+                      title="Удалить"
+                      data-entity-id="{{ aggregator.id }}"
+                      data-entity-name="{{ aggregator.name }}"
+                      data-entity-type="агрегатор"
+                      data-related-count="0"
+                      data-deletable="true"
+                      data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id) }}"
+                    >
+                      <i class="bi bi-trash main-text-color"></i>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </td>
-          </tr>
+              </td>
+            </tr>
           {% else %}
-          <tr class="empty-row">
-            <td colspan="7" class="text-center text-white-50 py-4">
-              <i class="bi bi-link-45deg display-4 text-white-50 d-block"></i>
-              <p class="text-white-50 mt-2">Агрегаторы не найдены</p>
-              <a
-                href="{{ url_for('aggregators.add_aggregator') }}"
-                class="btn btn-primary"
-              >
-                <i class="bi bi-plus-circle"></i> Добавить первый агрегатор
-              </a>
-            </td>
-          </tr>
+            <tr class="empty-row">
+              <td colspan="7" class="text-center text-white-50 py-4">
+                <i class="bi bi-link-45deg display-4 text-white-50 d-block"></i>
+                <p class="text-white-50 mt-2">Агрегаторы не найдены</p>
+                <a
+                  href="{{ url_for('aggregators.add_aggregator') }}"
+                  class="btn btn-primary"
+                >
+                  <i class="bi bi-plus-circle"></i> Добавить первый агрегатор
+                </a>
+              </td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 
-  {% set pagination_endpoint = 'aggregators.aggregator_list' %} {% set
-  pagination_target = '#aggregatorTableContainer' %} {% include
-  'partials/pagination.html' %}
+  {% set pagination_endpoint = 'aggregators.aggregator_list' %}
+  {%
+    set
+    pagination_target = '#aggregatorTableContainer'
+  %}
+  {%
+    include
+    'partials/pagination.html'
+  %}
 
   <div class="card-footer transparent-card-footer">
     <div class="d-flex justify-content-between align-items-center">
       <div class="text-white-50 small">
-        <i class="bi bi-info-circle"></i> Всего агрегаторов: {{
-        total_aggregators }}
+        <i class="bi bi-info-circle"></i> Всего агрегаторов:
+        {{ total_aggregators }}
       </div>
     </div>
   </div>

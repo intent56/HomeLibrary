@@ -4,91 +4,103 @@
   data-total="{{ pagination.total if pagination else publishers|length }}"
 >
   {% for publisher in publishers %}
-  <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-    <div class="card h-100 shadow-sm hover-lift grid-card">
-      <div class="card-body text-center d-flex flex-column">
-        <div class="mb-3">
-          <div class="grid-avatar-placeholder">
-            <i class="bi bi-building display-1 main-text-color"></i>
+    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+      <div class="card h-100 shadow-sm hover-lift grid-card">
+        <div class="card-body text-center d-flex flex-column">
+          <div class="mb-3">
+            <div class="grid-avatar-placeholder">
+              <i class="bi bi-building display-1 main-text-color"></i>
+            </div>
+          </div>
+          <h5 class="card-title">{{ publisher.name }}</h5>
+          <p class="card-text">
+            <span class="badge custom-badge">
+              <i class="bi bi-book"></i> Книг:
+              {{ publisher.book_publishers|length }}
+            </span>
+          </p>
+          {% if publisher.comment %}
+            <p class="card-text text-white-50 small">
+              <i class="bi bi-chat"></i> {{ publisher.comment|truncate(50) }}
+            </p>
+          {% endif %}
+          {% if publisher.ref_publisher %}
+            <p class="card-text small">
+              <a
+                href="{{ publisher.ref_publisher }}"
+                target="_blank"
+                class="text-light"
+              >
+                <i class="bi bi-link-45deg"></i> Ссылка
+              </a>
+            </p>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-transparent border-top-0 mt-auto">
+          <div class="d-flex justify-content-center gap-2">
+            <a
+              href="{{
+                url_for('publishers.publisher_card',
+                publisher_id=publisher.id,
+                return_page=pagination.page if pagination else 1,
+                return_search=search)
+              }}"
+              class="btn btn-outline-light btn-sm"
+              title="Просмотр карточки издателя"
+            >
+              <i class="bi bi-eye main-text-color"></i>
+            </a>
+            <a
+              href="{{
+                url_for('publishers.edit_publisher',
+                publisher_id=publisher.id,
+                return_page=pagination.page if pagination else 1,
+                return_search=search)
+              }}"
+              class="btn btn-outline-light btn-sm"
+              title="Редактировать издателя"
+            >
+              <i class="bi bi-pencil main-text-color"></i>
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline-light btn-sm btn-delete-entity"
+              title="Удалить издателя"
+              data-entity-id="{{ publisher.id }}"
+              data-entity-name="{{ publisher.name }}"
+              data-entity-type="издателя"
+              data-related-count="{{ publisher.book_publishers|length }}"
+              data-delete-url="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id) }}"
+            >
+              <i class="bi bi-trash main-text-color"></i>
+            </button>
           </div>
         </div>
-        <h5 class="card-title">{{ publisher.name }}</h5>
-        <p class="card-text">
-          <span class="badge custom-badge">
-            <i class="bi bi-book"></i> Книг: {{ publisher.book_publishers|length
-            }}
-          </span>
-        </p>
-        {% if publisher.comment %}
-        <p class="card-text text-white-50 small">
-          <i class="bi bi-chat"></i> {{ publisher.comment|truncate(50) }}
-        </p>
-        {% endif %} {% if publisher.ref_publisher %}
-        <p class="card-text small">
-          <a
-            href="{{ publisher.ref_publisher }}"
-            target="_blank"
-            class="text-light"
-          >
-            <i class="bi bi-link-45deg"></i> Ссылка
-          </a>
-        </p>
-        {% endif %}
-      </div>
-      <div class="card-footer bg-transparent border-top-0 mt-auto">
-        <div class="d-flex justify-content-center gap-2">
-          <a
-            href="{{ url_for('publishers.publisher_card',
-                               publisher_id=publisher.id,
-                               return_page=pagination.page if pagination else 1,
-                               return_search=search) }}"
-            class="btn btn-outline-light btn-sm"
-            title="Просмотр карточки издателя"
-          >
-            <i class="bi bi-eye main-text-color"></i>
-          </a>
-          <a
-            href="{{ url_for('publishers.edit_publisher',
-                               publisher_id=publisher.id,
-                               return_page=pagination.page if pagination else 1,
-                               return_search=search) }}"
-            class="btn btn-outline-light btn-sm"
-            title="Редактировать издателя"
-          >
-            <i class="bi bi-pencil main-text-color"></i>
-          </a>
-          <button
-            type="button"
-            class="btn btn-outline-light btn-sm btn-delete-entity"
-            title="Удалить издателя"
-            data-entity-id="{{ publisher.id }}"
-            data-entity-name="{{ publisher.name }}"
-            data-entity-type="издателя"
-            data-related-count="{{ publisher.book_publishers|length }}"
-            data-delete-url="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id) }}"
-          >
-            <i class="bi bi-trash main-text-color"></i>
-          </button>
-        </div>
       </div>
     </div>
-  </div>
   {% else %}
-  <div class="col-12">
-    <div class="text-center py-5">
-      <i class="bi bi-building display-1 text-white-50"></i>
-      <p class="text-white-50 mt-3">Издатели не найдены</p>
-      <a
-        href="{{ url_for('publishers.add_publisher') }}"
-        class="btn btn-primary"
-      >
-        <i class="bi bi-plus-circle"></i> Добавить первого издателя
-      </a>
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i class="bi bi-building display-1 text-white-50"></i>
+        <p class="text-white-50 mt-3">Издатели не найдены</p>
+        <a
+          href="{{ url_for('publishers.add_publisher') }}"
+          class="btn btn-primary"
+        >
+          <i class="bi bi-plus-circle"></i> Добавить первого издателя
+        </a>
+      </div>
     </div>
-  </div>
   {% endfor %}
 </div>
 
-{% set pagination_endpoint = 'publishers.publisher_list' %} {% set
-pagination_target = '#publisherGridContainer' %} {% include
-'partials/pagination.html' %} {% include 'partials/delete_modal.html' %}
+{% set pagination_endpoint = 'publishers.publisher_list' %}
+{%
+  set
+  pagination_target = '#publisherGridContainer'
+%}
+{%
+  include
+  'partials/pagination.html'
+%}
+{% include 'partials/delete_modal.html' %}

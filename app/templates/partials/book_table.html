@@ -1,180 +1,223 @@
 <!-- partials/book_table.html -->
 {% if books %}
-<div class="table-responsive">
-  <table class="table table-hover align-middle transparent-table">
-    <thead>
-      <tr>
-        <th style="width: 8%">Обложка</th>
-        <th style="width: 28%">Название</th>
-        <th style="width: 22%">Авторы</th>
-        <th style="width: 22%">Переводчики</th>
-        <th style="width: 13%">Жанры</th>
-        <th style="width: 7%">Действия</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for book in books %}
-      <tr id="book-row-{{ book.id }}">
-        <td>
-          {% if book.cover %}
-          <img
-            src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
-            alt="{{ book.name }}"
-            class="img-thumbnail book-cover"
-            style="width: 50px; height: 70px; object-fit: cover"
-            onerror="
+  <div class="table-responsive">
+    <table class="table table-hover align-middle transparent-table">
+      <thead>
+        <tr>
+          <th style="width: 8%">Обложка</th>
+          <th style="width: 28%">Название</th>
+          <th style="width: 22%">Авторы</th>
+          <th style="width: 22%">Переводчики</th>
+          <th style="width: 13%">Жанры</th>
+          <th style="width: 7%">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+          <tr id="book-row-{{ book.id }}">
+            <td>
+              {% if book.cover %}
+                <img
+                  src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
+                  alt="{{ book.name }}"
+                  class="img-thumbnail book-cover"
+                  style="width: 50px; height: 70px; object-fit: cover"
+                  onerror="
               this.onerror = null;
               this.src =
                 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'50\' height=\'70\' viewBox=\'0 0 50 70\'%3E%3Crect width=\'50\' height=\'70\' fill=\'%23f8f9fa\'/%3E%3Ctext x=\'25\' y=\'35\' font-family=\'Arial\' font-size=\'10\' fill=\'%236c757d\' text-anchor=\'middle\'%3EНет%3C/text%3E%3Ctext x=\'25\' y=\'48\' font-family=\'Arial\' font-size=\'10\' fill=\'%236c757d\' text-anchor=\'middle\'%3Eобложки%3C/text%3E%3C/svg%3E';
             "
-          />
-          {% else %}
-          <div
-            class="bg-light d-inline-flex align-items-center justify-content-center img-thumbnail"
-            style="width: 50px; height: 70px"
-          >
-            <i class="bi bi-book text-muted" style="font-size: 1.5rem"></i>
-          </div>
-          {% endif %}
-        </td>
-        <td>
-          <strong>{{ book.name }}</strong>
-          {% if book.pages %}
-          <br /><span class="badge status-badge">{{ book.pages }} стр.</span>
-          {% endif %} {% if book.price %}
-          <span class="badge status-badge"
-            >{{ "%.2f"|format(book.price) }} ₽</span
-          >
-          {% endif %}
-        </td>
-        <td>
-          {% if book.author_books %} {% for author in book.author_books %}
-          <a
-            href="{{ url_for('authors.author_view',
-                                 author_id=author.id,
-                                 book_id=book.id,
-                                 return_to='book_table',
-                                 books_page=1,
-                                 search=search,
-                                 author_search=author_search,
-                                 interpreter_search=interpreter_search,
-                                 genre_search=genre_search,
-                                 return_page=pagination.page if pagination else 1) }}"
-            class="badge mb-1 d-block text-decoration-none book-entity-link"
-            title="Просмотр карточки автора"
-          >
-            <i class="bi bi-person"></i> {{ author.lastname }}{% if
-            author.firstname %} {{ author.firstname.0 }}.{% endif %}{% if
-            author.secondname %} {{ author.secondname.0 }}.{% endif %}
-          </a>
-          {% endfor %} {% else %}
-          <span class="text-light-50"
-            ><i class="bi bi-person-x"></i> Нет авторов</span
-          >
-          {% endif %}
-        </td>
-        <td>
-          {% if book.interpreter_books %} {% for interpreter in
-          book.interpreter_books %}
-          <a
-            href="{{ url_for('interpreters.interpreter_view',
-                                 interpreter_id=interpreter.id,
-                                 book_id=book.id,
-                                 return_to='book_table',
-                                 books_page=1,
-                                 search=search,
-                                 author_search=author_search,
-                                 interpreter_search=interpreter_search,
-                                 genre_search=genre_search,
-                                 return_page=pagination.page if pagination else 1) }}"
-            class="badge mb-1 d-block text-decoration-none book-entity-link"
-            title="Просмотр карточки переводчика"
-          >
-            <i class="bi bi-translate"></i> {{ interpreter.lastname }}{% if
-            interpreter.firstname %} {{ interpreter.firstname.0 }}.{% endif %}{%
-            if interpreter.secondname %} {{ interpreter.secondname.0 }}.{% endif
-            %}
-          </a>
-          {% endfor %} {% else %}
-          <span class="text-light-50"
-            ><i class="bi bi-translate"></i> Нет переводчиков</span
-          >
-          {% endif %}
-        </td>
-        <td>
-          {% if book.genre_books %} {% for genre in book.genre_books %}
-          <a
-            href="{{ url_for('genres.genre_view',
-                                 genre_id=genre.id,
-                                 book_id=book.id,
-                                 return_to='book_table',
-                                 books_page=1,
-                                 search=search,
-                                 author_search=author_search,
-                                 interpreter_search=interpreter_search,
-                                 genre_search=genre_search,
-                                 return_page=pagination.page if pagination else 1) }}"
-            class="badge mb-1 d-block text-decoration-none book-entity-link"
-            title="Просмотр карточки жанра"
-          >
-            <i class="bi bi-tag"></i> {{ genre.name }}
-          </a>
-          {% endfor %} {% else %}
-          <span class="text-light-50"
-            ><i class="bi bi-tag"></i> Нет жанров</span
-          >
-          {% endif %}
-        </td>
-        <td>
-          <div class="btn-group btn-group-sm" role="group">
-            <a
-              href="{{ url_for('main.book_detail',
-                                 book_id=book.id,
-                                 page=pagination.page,
-                                 search=search,
-                                 author_search=author_search,
-                                 interpreter_search=interpreter_search,
-                                 genre_search=genre_search,
-                                 return_page=return_page) }}"
-              class="btn btn-outline-light btn-sm"
-              title="Просмотр и редактирование"
-            >
-              <i class="bi bi-eye main-text-color"></i>
-            </a>
-            <button
-              type="button"
-              class="btn btn-outline-light btn-sm btn-delete-entity"
-              title="Удалить книгу"
-              data-entity-id="{{ book.id }}"
-              data-entity-name="{{ book.name }}"
-              data-entity-type="книгу"
-              data-related-count="0"
-              data-deletable="true"
-              data-delete-url="{{ url_for('main.delete_book', book_id=book.id) }}"
-            >
-              <i class="bi bi-trash main-text-color"></i>
-            </button>
-          </div>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+                />
+              {% else %}
+                <div
+                  class="bg-light d-inline-flex align-items-center justify-content-center img-thumbnail"
+                  style="width: 50px; height: 70px"
+                >
+                  <i
+                    class="bi bi-book text-muted"
+                    style="font-size: 1.5rem"
+                  ></i>
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              <strong>{{ book.name }}</strong>
+              {% if book.pages %}
+                <br /><span class="badge status-badge"
+                  >{{ book.pages }} стр.</span
+                >
+              {% endif %}
+              {% if book.price %}
+                <span class="badge status-badge"
+                  >{{ "%.2f"|format(book.price) }} ₽</span
+                >
+              {% endif %}
+            </td>
+            <td>
+              {% if book.author_books %}
+                {% for author in book.author_books %}
+                  <a
+                    href="{{
+                      url_for('authors.author_view',
+                      author_id=author.id,
+                      book_id=book.id,
+                      return_to='book_table',
+                      books_page=1,
+                      search=search,
+                      author_search=author_search,
+                      interpreter_search=interpreter_search,
+                      genre_search=genre_search,
+                      return_page=pagination.page if pagination else 1)
+                    }}"
+                    class="badge mb-1 d-block text-decoration-none book-entity-link"
+                    title="Просмотр карточки автора"
+                  >
+                    <i class="bi bi-person"></i> {{ author.lastname }}{%
+                      if
+                      author.firstname
+                    %}
+                      {{ author.firstname.0 }}.
+                    {% endif %}{%
+                      if
+                      author.secondname
+                    %}
+                      {{ author.secondname.0 }}.
+                    {% endif %}
+                  </a>
+                {% endfor %}
+              {% else %}
+                <span class="text-light-50"
+                  ><i class="bi bi-person-x"></i> Нет авторов</span
+                >
+              {% endif %}
+            </td>
+            <td>
+              {% if book.interpreter_books %}
+                {%
+                  for interpreter in
+                  book.interpreter_books
+                %}
+                  <a
+                    href="{{
+                      url_for('interpreters.interpreter_view',
+                      interpreter_id=interpreter.id,
+                      book_id=book.id,
+                      return_to='book_table',
+                      books_page=1,
+                      search=search,
+                      author_search=author_search,
+                      interpreter_search=interpreter_search,
+                      genre_search=genre_search,
+                      return_page=pagination.page if pagination else 1)
+                    }}"
+                    class="badge mb-1 d-block text-decoration-none book-entity-link"
+                    title="Просмотр карточки переводчика"
+                  >
+                    <i class="bi bi-translate"></i>
+                    {{ interpreter.lastname }}{%
+                      if
+                      interpreter.firstname
+                    %}
+                      {{ interpreter.firstname.0 }}.
+                    {% endif %}{% if interpreter.secondname %}
+                      {{ interpreter.secondname.0 }}.
+                    {% endif %}
+                  </a>
+                {% endfor %}
+              {% else %}
+                <span class="text-light-50"
+                  ><i class="bi bi-translate"></i> Нет переводчиков</span
+                >
+              {% endif %}
+            </td>
+            <td>
+              {% if book.genre_books %}
+                {% for genre in book.genre_books %}
+                  <a
+                    href="{{
+                      url_for('genres.genre_view',
+                      genre_id=genre.id,
+                      book_id=book.id,
+                      return_to='book_table',
+                      books_page=1,
+                      search=search,
+                      author_search=author_search,
+                      interpreter_search=interpreter_search,
+                      genre_search=genre_search,
+                      return_page=pagination.page if pagination else 1)
+                    }}"
+                    class="badge mb-1 d-block text-decoration-none book-entity-link"
+                    title="Просмотр карточки жанра"
+                  >
+                    <i class="bi bi-tag"></i> {{ genre.name }}
+                  </a>
+                {% endfor %}
+              {% else %}
+                <span class="text-light-50"
+                  ><i class="bi bi-tag"></i> Нет жанров</span
+                >
+              {% endif %}
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <a
+                  href="{{
+                    url_for('main.book_detail',
+                    book_id=book.id,
+                    page=pagination.page,
+                    search=search,
+                    author_search=author_search,
+                    interpreter_search=interpreter_search,
+                    genre_search=genre_search,
+                    return_page=return_page)
+                  }}"
+                  class="btn btn-outline-light btn-sm"
+                  title="Просмотр и редактирование"
+                >
+                  <i class="bi bi-eye main-text-color"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline-light btn-sm btn-delete-entity"
+                  title="Удалить книгу"
+                  data-entity-id="{{ book.id }}"
+                  data-entity-name="{{ book.name }}"
+                  data-entity-type="книгу"
+                  data-related-count="0"
+                  data-deletable="true"
+                  data-delete-url="{{ url_for('main.delete_book', book_id=book.id) }}"
+                >
+                  <i class="bi bi-trash main-text-color"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
-{% set pagination_endpoint = 'main.book_list' %} {% set pagination_target =
-'#bookTableContainer' %} {% set pagination_extra_params = { 'author_search':
-author_search or '', 'interpreter_search': interpreter_search or '',
-'genre_search': genre_search or '' } %} {% include 'partials/pagination.html' %}
+  {% set pagination_endpoint = 'main.book_list' %}
+  {%
+    set pagination_target =
+    '#bookTableContainer'
+  %}
+  {%
+    set pagination_extra_params = { 'author_search':
+    author_search or '', 'interpreter_search': interpreter_search or '',
+    'genre_search': genre_search or '' }
+  %}
+  {% include 'partials/pagination.html' %}
 {% else %}
-<div class="text-center py-5">
-  <i class="bi bi-book display-1 text-light-50"></i>
-  <h4 class="mt-3 text-light">Книги не найдены</h4>
-  <p class="text-light-50">
-    Попробуйте изменить параметры поиска или
-    <a href="{{ url_for('main.add_book') }}" class="btn btn-primary btn-sm"
-      >добавьте новую книгу</a
-    >
-  </p>
-</div>
-{% endif %} {% include 'partials/delete_modal.html' %}
+  <div class="text-center py-5">
+    <i class="bi bi-book display-1 text-light-50"></i>
+    <h4 class="mt-3 text-light">Книги не найдены</h4>
+    <p class="text-light-50">
+      Попробуйте изменить параметры поиска или
+      <a href="{{ url_for('main.add_book') }}" class="btn btn-primary btn-sm"
+        >добавьте новую книгу</a
+      >
+    </p>
+  </div>
+{% endif %}
+{% include 'partials/delete_modal.html' %}

@@ -1,37 +1,106 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set select_title = 'Выбор переводчиков для книги' %} {% set
-select_icon = 'bi-globe' %} {% set select_entity_label = 'переводчиков' %} {%
-set select_entity_label_singular = 'переводчика' %} {% set
-select_search_endpoint = 'interpreters.search_interpreters' %} {% set
-select_add_endpoint = 'interpreters.add_interpreter' %} {% set
-select_search_input_id = 'interpreterSearch' %} {% set select_search_icon =
-'bi-translate' %} {% set select_search_label = 'Введите фамилию, имя или ФИО
-переводчика' %} {% set select_search_placeholder = 'Начните вводить фамилию
-переводчика...' %} {% set select_selected = selected_interpreters %} {% set
-select_pending_added = pending_added %} {% set select_pending_removed =
-pending_removed %} {% set select_item_class = 'interpreter-item' %} {% set
-select_item_id_attr = 'data-interpreter-id' %} {% set select_item_id_attr_name =
-'interpreter-id' %} {% set select_item_icon = 'bi-person-circle' %} {% set
-select_item_name_attr = 'fio' %} {% set select_remove_class =
-'remove-interpreter-btn' %} {% set select_add_class = 'add-interpreter-btn' %}
-{% set select_save_endpoint = 'interpreters.save_interpreters_changes' %} {% set
-select_cancel_endpoint = 'interpreters.cancel_interpreters_changes' %} {% set
-select_count_id = 'interpreterCount' %} {% set select_list_id =
-'interpreterList' %} {% set select_empty_icon = 'bi-person-x' %} {% set
-select_empty_text = 'Переводчики не выбраны' %} {% set select_search_hint =
-'Используйте поиск выше, чтобы добавить переводчиков' %} {% include
-'partials/select_layout.html' %} {% endblock %} {% block scripts %}
-<div
-  id="selectEntityConfig"
-  data-entity="interpreter"
-  data-add-url="{{ url_for('interpreters.add_interpreter_to_book_session', book_id=book.id) }}"
-  data-remove-url="{{ url_for('interpreters.remove_interpreter_from_book_session', book_id=book.id, interpreter_id=0) }}"
-  data-id-param="interpreter_id"
-  data-original-ids="{{ original_interpreter_ids|tojson }}"
-  data-pending-added="{{ pending_added|tojson }}"
-  data-pending-removed="{{ pending_removed|tojson }}"
-  data-csrf="{{ csrf_token() }}"
-  data-book-detail-url="{{ url_for('main.book_detail', book_id=book.id) }}"
-></div>
-<script src="{{ url_for('static', filename='js/select_entity.js') }}"></script>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set select_title = 'Выбор переводчиков для книги' %}
+  {%
+    set
+    select_icon = 'bi-globe'
+  %}
+  {% set select_entity_label = 'переводчиков' %}
+  {% set select_entity_label_singular = 'переводчика' %}
+  {%
+    set
+    select_search_endpoint = 'interpreters.search_interpreters'
+  %}
+  {%
+    set
+    select_add_endpoint = 'interpreters.add_interpreter'
+  %}
+  {%
+    set
+    select_search_input_id = 'interpreterSearch'
+  %}
+  {%
+    set select_search_icon =
+    'bi-translate'
+  %}
+  {%
+    set select_search_label = 'Введите фамилию, имя или ФИО
+    переводчика'
+  %}
+  {%
+    set select_search_placeholder = 'Начните вводить фамилию
+    переводчика...'
+  %}
+  {% set select_selected = selected_interpreters %}
+  {%
+    set
+    select_pending_added = pending_added
+  %}
+  {%
+    set select_pending_removed =
+    pending_removed
+  %}
+  {% set select_item_class = 'interpreter-item' %}
+  {%
+    set
+    select_item_id_attr = 'data-interpreter-id'
+  %}
+  {%
+    set select_item_id_attr_name =
+    'interpreter-id'
+  %}
+  {% set select_item_icon = 'bi-person-circle' %}
+  {%
+    set
+    select_item_name_attr = 'fio'
+  %}
+  {%
+    set select_remove_class =
+    'remove-interpreter-btn'
+  %}
+  {% set select_add_class = 'add-interpreter-btn' %}
+  {% set select_save_endpoint = 'interpreters.save_interpreters_changes' %}
+  {%
+    set
+    select_cancel_endpoint = 'interpreters.cancel_interpreters_changes'
+  %}
+  {%
+    set
+    select_count_id = 'interpreterCount'
+  %}
+  {%
+    set select_list_id =
+    'interpreterList'
+  %}
+  {% set select_empty_icon = 'bi-person-x' %}
+  {%
+    set
+    select_empty_text = 'Переводчики не выбраны'
+  %}
+  {%
+    set select_search_hint =
+    'Используйте поиск выше, чтобы добавить переводчиков'
+  %}
+  {%
+    include
+    'partials/select_layout.html'
+  %}
+{% endblock %}
+{% block scripts %}
+  <div
+    id="selectEntityConfig"
+    data-entity="interpreter"
+    data-add-url="{{ url_for('interpreters.add_interpreter_to_book_session', book_id=book.id) }}"
+    data-remove-url="{{ url_for('interpreters.remove_interpreter_from_book_session', book_id=book.id, interpreter_id=0) }}"
+    data-id-param="interpreter_id"
+    data-original-ids="{{ original_interpreter_ids|tojson }}"
+    data-pending-added="{{ pending_added|tojson }}"
+    data-pending-removed="{{ pending_removed|tojson }}"
+    data-csrf="{{ csrf_token() }}"
+    data-book-detail-url="{{ url_for('main.book_detail', book_id=book.id) }}"
+  ></div>
+  <script src="{{ url_for('static', filename='js/select_entity.js') }}"></script>
 {% endblock %}

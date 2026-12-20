@@ -17,121 +17,125 @@
         </thead>
         <tbody>
           {% for source in sources %}
-          <tr id="source-row-{{ source.id }}">
-            <td class="text-white"><strong>{{ source.name }}</strong></td>
-            <td>
-              <code class="text-white code-highlight">{{ source.code }}</code>
-            </td>
-            <td id="source-status-{{ source.id }}">
-              {% if source.is_active %}
-              <span class="badge status-badge">Активен</span>
-              {% else %}
-              <span class="badge status-badge">Неактивен</span>
-              {% endif %}
-            </td>
-            <td>
-              {% if source.chk_books %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-check-circle"></i
-              ></span>
-              {% else %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-x-circle"></i
-              ></span>
-              {% endif %}
-            </td>
-            <td>
-              {% if source.chk_authors %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-check-circle"></i
-              ></span>
-              {% else %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-x-circle"></i
-              ></span>
-              {% endif %}
-            </td>
-            <td>
-              {% if source.chk_interpreters %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-check-circle"></i
-              ></span>
-              {% else %}
-              <span class="badge chk-badge"
-                ><i class="bi bi-x-circle"></i
-              ></span>
-              {% endif %}
-            </td>
-            <td class="text-white-50">{{ source.comment or '-' }}</td>
-            <td class="text-center align-middle">
-              <div class="btn-group btn-group-sm d-inline-flex" role="group">
-                <a
-                  href="{{ url_for('sources.edit_source', source_id=source.id) }}"
-                  class="btn btn-outline-light d-flex align-items-center justify-content-center action-btn"
-                  title="Редактировать"
-                >
-                  <i class="bi bi-pencil main-text-color"></i>
-                </a>
-                <button
-                  type="button"
-                  class="btn btn-outline-light toggle-btn d-flex align-items-center justify-content-center action-btn"
-                  hx-post="{{ url_for('sources.toggle_source_htmx', source_id=source.id) }}"
-                  hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
-                  hx-target="#source-status-{{ source.id }}"
-                  hx-swap="outerHTML"
-                  hx-indicator="#source-loading-{{ source.id }}"
-                  title="{% if source.is_active %}Деактивировать{% else %}Активировать{% endif %}"
-                >
-                  <i
-                    class="bi main-text-color bi-{% if source.is_active %}pause-circle{% else %}play-circle{% endif %}"
-                  ></i>
-                  <span
-                    id="source-loading-{{ source.id }}"
-                    class="htmx-indicator"
+            <tr id="source-row-{{ source.id }}">
+              <td class="text-white"><strong>{{ source.name }}</strong></td>
+              <td>
+                <code class="text-white code-highlight">{{ source.code }}</code>
+              </td>
+              <td id="source-status-{{ source.id }}">
+                {% if source.is_active %}
+                  <span class="badge status-badge">Активен</span>
+                {% else %}
+                  <span class="badge status-badge">Неактивен</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if source.chk_books %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-check-circle"></i
+                  ></span>
+                {% else %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-x-circle"></i
+                  ></span>
+                {% endif %}
+              </td>
+              <td>
+                {% if source.chk_authors %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-check-circle"></i
+                  ></span>
+                {% else %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-x-circle"></i
+                  ></span>
+                {% endif %}
+              </td>
+              <td>
+                {% if source.chk_interpreters %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-check-circle"></i
+                  ></span>
+                {% else %}
+                  <span class="badge chk-badge"
+                    ><i class="bi bi-x-circle"></i
+                  ></span>
+                {% endif %}
+              </td>
+              <td class="text-white-50">{{ source.comment or '-' }}</td>
+              <td class="text-center align-middle">
+                <div class="btn-group btn-group-sm d-inline-flex" role="group">
+                  <a
+                    href="{{ url_for('sources.edit_source', source_id=source.id) }}"
+                    class="btn btn-outline-light d-flex align-items-center justify-content-center action-btn"
+                    title="Редактировать"
                   >
+                    <i class="bi bi-pencil main-text-color"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-light toggle-btn d-flex align-items-center justify-content-center action-btn"
+                    hx-post="{{ url_for('sources.toggle_source_htmx', source_id=source.id) }}"
+                    hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
+                    hx-target="#source-status-{{ source.id }}"
+                    hx-swap="outerHTML"
+                    hx-indicator="#source-loading-{{ source.id }}"
+                    title="{% if source.is_active %}Деактивировать{% else %}Активировать{% endif %}"
+                  >
+                    <i
+                      class="bi main-text-color bi-{% if source.is_active %}pause-circle{% else %}play-circle{% endif %}"
+                    ></i>
                     <span
-                      class="spinner-border spinner-border-sm"
-                      role="status"
-                    ></span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-light btn-delete-entity d-flex align-items-center justify-content-center action-btn"
-                  title="Удалить"
-                  data-entity-id="{{ source.id }}"
-                  data-entity-name="{{ source.name }}"
-                  data-entity-type="источник"
-                  data-related-count="0"
-                  data-deletable="true"
-                  data-delete-url="{{ url_for('sources.delete_source', source_id=source.id) }}"
-                >
-                  <i class="bi bi-trash main-text-color"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
+                      id="source-loading-{{ source.id }}"
+                      class="htmx-indicator"
+                    >
+                      <span
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                      ></span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-light btn-delete-entity d-flex align-items-center justify-content-center action-btn"
+                    title="Удалить"
+                    data-entity-id="{{ source.id }}"
+                    data-entity-name="{{ source.name }}"
+                    data-entity-type="источник"
+                    data-related-count="0"
+                    data-deletable="true"
+                    data-delete-url="{{ url_for('sources.delete_source', source_id=source.id) }}"
+                  >
+                    <i class="bi bi-trash main-text-color"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
           {% else %}
-          <tr class="empty-row">
-            <td colspan="8" class="text-center text-white-50 py-4">
-              <i class="bi bi-database display-4 text-white-50 d-block"></i>
-              <p class="text-white-50 mt-2">Источники не найдены</p>
-              <a
-                href="{{ url_for('sources.add_source') }}"
-                class="btn btn-primary"
-              >
-                <i class="bi bi-plus-circle"></i> Добавить первый источник
-              </a>
-            </td>
-          </tr>
+            <tr class="empty-row">
+              <td colspan="8" class="text-center text-white-50 py-4">
+                <i class="bi bi-database display-4 text-white-50 d-block"></i>
+                <p class="text-white-50 mt-2">Источники не найдены</p>
+                <a
+                  href="{{ url_for('sources.add_source') }}"
+                  class="btn btn-primary"
+                >
+                  <i class="bi bi-plus-circle"></i> Добавить первый источник
+                </a>
+              </td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 
-  {% set pagination_endpoint = 'sources.source_list' %} {% set pagination_target
-  = '#sourceTableContainer' %} {% include 'partials/pagination.html' %}
+  {% set pagination_endpoint = 'sources.source_list' %}
+  {%
+    set pagination_target
+    = '#sourceTableContainer'
+  %}
+  {% include 'partials/pagination.html' %}
 
   <div class="card-footer transparent-card-footer">
     <div class="d-flex justify-content-between align-items-center">

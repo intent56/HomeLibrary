@@ -13,189 +13,198 @@
   </div>
   <div class="d-flex gap-2">
     {% if card_back_url %}
-    <a
-      href="{{ card_back_url }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> {{ card_back_label|default('Назад') }}
-    </a>
-    {% elif card_smart_back %} {% if card_return_to == 'book_detail' and
-    card_book_id %}
-    <a
-      href="{{ url_for('main.book_detail',
-                     book_id=card_book_id,
-                     page=card_return_page,
-                     search=card_search,
-                     author_search=card_author_search,
-                     interpreter_search=card_interpreter_search,
-                     genre_search=card_genre_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к книге
-    </a>
-    {% elif card_return_to == 'author_list' %}
-    <a
-      href="{{ url_for('authors.author_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку авторов
-    </a>
-    {% elif card_return_to == 'publisher_list' %}
-    <a
-      href="{{ url_for('publishers.publisher_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку издателей
-    </a>
-    {% elif card_return_to == 'interpreter_list' %}
-    <a
-      href="{{ url_for('interpreters.interpreter_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку переводчиков
-    </a>
-    {% elif card_return_to == 'genre_list' %}
-    <a
-      href="{{ url_for('genres.genre_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку жанров
-    </a>
-    {% elif card_return_to == 'cover_list' %}
-    <a
-      href="{{ url_for('covers.cover_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку переплетов
-    </a>
-    {% elif card_return_to == 'format_list' %}
-    <a
-      href="{{ url_for('formats.format_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку форматов
-    </a>
-    {% elif card_return_to == 'language_list' %}
-    <a
-      href="{{ url_for('languages.language_list', page=card_return_page, search=card_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку языков
-    </a>
-    {% elif card_return_to == 'author_card' %}
-    <a
-      href="{{ url_for('authors.author_card', author_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к автору
-    </a>
-    {% elif card_return_to == 'interpreter_card' %}
-    <a
-      href="{{ url_for('interpreters.interpreter_card', interpreter_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к переводчику
-    </a>
-    {% elif card_return_to == 'publisher_card' %}
-    <a
-      href="{{ url_for('publishers.publisher_card', publisher_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к издателю
-    </a>
-    {% elif card_return_to == 'genre_card' %}
-    <a
-      href="{{ url_for('genres.genre_card', genre_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к жанру
-    </a>
-    {% elif card_return_to == 'cover_card' %}
-    <a
-      href="{{ url_for('covers.cover_card', cover_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к переплету
-    </a>
-    {% elif card_return_to == 'language_card' %}
-    <a
-      href="{{ url_for('languages.language_card', language_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к языку
-    </a>
-    {% elif card_return_to == 'format_card' %}
-    <a
-      href="{{ url_for('formats.format_card', format_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к формату
-    </a>
-    {% elif card_return_to == 'edit_author' %}
-    <a
-      href="{{ url_for('authors.edit_author', author_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к автору
-    </a>
-    {% elif card_return_to == 'edit_interpreter' %}
-    <a
-      href="{{ url_for('interpreters.edit_interpreter', interpreter_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к переводчику
-    </a>
-    {% elif card_return_to == 'edit_publisher' %}
-    <a
-      href="{{ url_for('publishers.edit_publisher', publisher_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к издателю
-    </a>
-    {% elif card_return_to == 'edit_genre' %}
-    <a
-      href="{{ url_for('genres.edit_genre', genre_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к жанру
-    </a>
-    {% elif card_return_to == 'edit_cover' %}
-    <a
-      href="{{ url_for('covers.edit_cover', cover_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к переплету
-    </a>
-    {% elif card_return_to == 'edit_format' %}
-    <a
-      href="{{ url_for('formats.edit_format', format_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к формату
-    </a>
-    {% elif card_return_to == 'edit_language' %}
-    <a
-      href="{{ url_for('languages.edit_language', language_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к языку
-    </a>
-    {% else %}
-    <a
-      href="{{ url_for('main.book_list',
-                     page=card_return_page,
-                     search=card_search,
-                     author_search=card_author_search,
-                     interpreter_search=card_interpreter_search,
-                     genre_search=card_genre_search) }}"
-      class="btn btn-outline-light d-flex align-items-center"
-    >
-      <i class="bi bi-arrow-left"></i> Назад к списку книг
-    </a>
-    {% endif %} {% endif %} {% if card_edit_url %}
-    <a href="{{ card_edit_url }}" class="btn btn-edit">
-      <i class="bi bi-pencil"></i> Редактировать
-    </a>
+      <a
+        href="{{ card_back_url }}"
+        class="btn btn-outline-light d-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left"></i> {{ card_back_label|default('Назад') }}
+      </a>
+    {% elif card_smart_back %}
+      {%
+        if card_return_to == 'book_detail' and
+        card_book_id
+      %}
+        <a
+          href="{{
+            url_for('main.book_detail',
+            book_id=card_book_id,
+            page=card_return_page,
+            search=card_search,
+            author_search=card_author_search,
+            interpreter_search=card_interpreter_search,
+            genre_search=card_genre_search)
+          }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к книге
+        </a>
+      {% elif card_return_to == 'author_list' %}
+        <a
+          href="{{ url_for('authors.author_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку авторов
+        </a>
+      {% elif card_return_to == 'publisher_list' %}
+        <a
+          href="{{ url_for('publishers.publisher_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку издателей
+        </a>
+      {% elif card_return_to == 'interpreter_list' %}
+        <a
+          href="{{ url_for('interpreters.interpreter_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку переводчиков
+        </a>
+      {% elif card_return_to == 'genre_list' %}
+        <a
+          href="{{ url_for('genres.genre_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку жанров
+        </a>
+      {% elif card_return_to == 'cover_list' %}
+        <a
+          href="{{ url_for('covers.cover_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку переплетов
+        </a>
+      {% elif card_return_to == 'format_list' %}
+        <a
+          href="{{ url_for('formats.format_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку форматов
+        </a>
+      {% elif card_return_to == 'language_list' %}
+        <a
+          href="{{ url_for('languages.language_list', page=card_return_page, search=card_search) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку языков
+        </a>
+      {% elif card_return_to == 'author_card' %}
+        <a
+          href="{{ url_for('authors.author_card', author_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к автору
+        </a>
+      {% elif card_return_to == 'interpreter_card' %}
+        <a
+          href="{{ url_for('interpreters.interpreter_card', interpreter_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к переводчику
+        </a>
+      {% elif card_return_to == 'publisher_card' %}
+        <a
+          href="{{ url_for('publishers.publisher_card', publisher_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к издателю
+        </a>
+      {% elif card_return_to == 'genre_card' %}
+        <a
+          href="{{ url_for('genres.genre_card', genre_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к жанру
+        </a>
+      {% elif card_return_to == 'cover_card' %}
+        <a
+          href="{{ url_for('covers.cover_card', cover_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к переплету
+        </a>
+      {% elif card_return_to == 'language_card' %}
+        <a
+          href="{{ url_for('languages.language_card', language_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к языку
+        </a>
+      {% elif card_return_to == 'format_card' %}
+        <a
+          href="{{ url_for('formats.format_card', format_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к формату
+        </a>
+      {% elif card_return_to == 'edit_author' %}
+        <a
+          href="{{ url_for('authors.edit_author', author_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к автору
+        </a>
+      {% elif card_return_to == 'edit_interpreter' %}
+        <a
+          href="{{ url_for('interpreters.edit_interpreter', interpreter_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к переводчику
+        </a>
+      {% elif card_return_to == 'edit_publisher' %}
+        <a
+          href="{{ url_for('publishers.edit_publisher', publisher_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к издателю
+        </a>
+      {% elif card_return_to == 'edit_genre' %}
+        <a
+          href="{{ url_for('genres.edit_genre', genre_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к жанру
+        </a>
+      {% elif card_return_to == 'edit_cover' %}
+        <a
+          href="{{ url_for('covers.edit_cover', cover_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к переплету
+        </a>
+      {% elif card_return_to == 'edit_format' %}
+        <a
+          href="{{ url_for('formats.edit_format', format_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к формату
+        </a>
+      {% elif card_return_to == 'edit_language' %}
+        <a
+          href="{{ url_for('languages.edit_language', language_id=card_id, page=card_page1, return_search=card_return_search, return_page=card_return_page) }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к языку
+        </a>
+      {% else %}
+        <a
+          href="{{
+            url_for('main.book_list',
+            page=card_return_page,
+            search=card_search,
+            author_search=card_author_search,
+            interpreter_search=card_interpreter_search,
+            genre_search=card_genre_search)
+          }}"
+          class="btn btn-outline-light d-flex align-items-center"
+        >
+          <i class="bi bi-arrow-left"></i> Назад к списку книг
+        </a>
+      {% endif %}
+    {% endif %}
+    {% if card_edit_url %}
+      <a href="{{ card_edit_url }}" class="btn btn-edit">
+        <i class="bi bi-pencil"></i> Редактировать
+      </a>
     {% endif %}
   </div>
 </div>

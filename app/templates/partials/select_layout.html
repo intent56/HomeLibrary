@@ -20,9 +20,9 @@ select_empty_icon, select_empty_text, select_search_hint
         </h2>
         <p class="text-white fw-bold fs-2 mt-4">{{ book.name }}</p>
         {% if has_changes %}
-        <span class="badge bg-warning bg-opacity-75 text-dark mt-1">
-          <i class="bi bi-pencil"></i> Есть несохраненные изменения
-        </span>
+          <span class="badge bg-warning bg-opacity-75 text-dark mt-1">
+            <i class="bi bi-pencil"></i> Есть несохраненные изменения
+          </span>
         {% endif %}
       </div>
       <div>
@@ -41,8 +41,8 @@ select_empty_icon, select_empty_text, select_search_hint
     <div class="card shadow-sm mb-4 transparent-card">
       <div class="card-header transparent-card-header">
         <h5 class="mb-0 main-text-color">
-          <i class="bi bi-search"></i> Поиск и добавление {{ select_entity_label
-          }}
+          <i class="bi bi-search"></i> Поиск и добавление
+          {{ select_entity_label }}
         </h5>
       </div>
       <div class="card-body transparent-card-body">
@@ -96,8 +96,8 @@ select_empty_icon, select_empty_text, select_search_hint
             href="{{ url_for(select_add_endpoint) }}?book_id={{ book.id }}"
             class="btn btn-edit"
           >
-            <i class="bi bi-plus-circle"></i> Добавить нового {{
-            select_entity_label_singular }}
+            <i class="bi bi-plus-circle"></i> Добавить нового
+            {{ select_entity_label_singular }}
           </a>
         </div>
       </div>
@@ -120,52 +120,49 @@ select_empty_icon, select_empty_text, select_search_hint
       </div>
       <div class="card-body transparent-card-body" id="{{ select_list_id }}">
         {% if select_selected %}
-        <div class="list-group transparent-list-group">
-          {% for item in select_selected %}
-          <div
-            class="list-group-item transparent-list-group-item d-flex justify-content-between align-items-center {{ select_item_class }}"
-            {{
-            select_item_id_attr
-            }}="{{ item.id }}"
-          >
-            <div>
-              <i class="bi {{ select_item_icon }} me-2 main-text-color"></i>
-              <strong class="text-white"
-                >{{ item[select_item_name_attr] }}</strong
+          <div class="list-group transparent-list-group">
+            {% for item in select_selected %}
+              <div
+                class="list-group-item transparent-list-group-item d-flex justify-content-between align-items-center {{ select_item_class }}"
+                {{ select_item_id_attr }}="{{ item.id }}"
               >
-              {% if item.firstname %}
-              <span class="text-white-50"
-                >({{ item.firstname }}{% if item.secondname %} {{
-                item.secondname }}{% endif %})</span
-              >
-              {% endif %} {% if item.id in select_pending_added %}
-              <span class="badge bg-warning bg-opacity-75 text-dark ms-2"
-                >будет добавлен</span
-              >
-              {% endif %} {% if item.id in select_pending_removed %}
-              <span class="badge bg-danger bg-opacity-75 text-white ms-2"
-                >будет удален</span
-              >
-              {% endif %}
-            </div>
-            <button
-              type="button"
-              class="btn btn-outline-light btn-sm {{ select_remove_class }}"
-              {{
-              select_item_id_attr
-              }}="{{ item.id }}"
-            >
-              <i class="bi bi-trash"></i> Удалить
-            </button>
+                <div>
+                  <i class="bi {{ select_item_icon }} me-2 main-text-color"></i>
+                  <strong class="text-white"
+                    >{{ item[select_item_name_attr] }}</strong
+                  >
+                  {% if item.firstname %}
+                    <span class="text-white-50"
+                      >({{ item.firstname }}{% if item.secondname %}{{ item.secondname }}{% endif %})</span
+                    >
+                  {% endif %}
+                  {% if item.id in select_pending_added %}
+                    <span class="badge bg-warning bg-opacity-75 text-dark ms-2"
+                      >будет добавлен</span
+                    >
+                  {% endif %}
+                  {% if item.id in select_pending_removed %}
+                    <span class="badge bg-danger bg-opacity-75 text-white ms-2"
+                      >будет удален</span
+                    >
+                  {% endif %}
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-light btn-sm {{ select_remove_class }}"
+                  {{ select_item_id_attr }}="{{ item.id }}"
+                >
+                  <i class="bi bi-trash"></i> Удалить
+                </button>
+              </div>
+            {% endfor %}
           </div>
-          {% endfor %}
-        </div>
         {% else %}
-        <div class="text-center py-4">
-          <i class="bi {{ select_empty_icon }} display-4 text-white-50"></i>
-          <p class="text-white-50 mt-2">{{ select_empty_text }}</p>
-          <p class="text-white-50 small">{{ select_search_hint }}</p>
-        </div>
+          <div class="text-center py-4">
+            <i class="bi {{ select_empty_icon }} display-4 text-white-50"></i>
+            <p class="text-white-50 mt-2">{{ select_empty_text }}</p>
+            <p class="text-white-50 small">{{ select_search_hint }}</p>
+          </div>
         {% endif %}
       </div>
     </div>
@@ -180,11 +177,13 @@ select_empty_icon, select_empty_text, select_search_hint
             <span class="text-white-50">
               <i class="bi bi-info-circle"></i>
               {% if has_changes %}
-              <span class="text-warning"
-                >Есть несохраненные изменения. Нажмите "Готово" для
-                сохранения.</span
-              >
-              {% else %} Нет изменений для сохранения {% endif %}
+                <span class="text-warning"
+                  >Есть несохраненные изменения. Нажмите "Готово" для
+                  сохранения.</span
+                >
+              {% else %}
+                Нет изменений для сохранения
+              {% endif %}
             </span>
           </div>
           <div class="d-flex gap-2 flex-wrap">

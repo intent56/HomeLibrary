@@ -13,13 +13,11 @@ edit_icon, edit_entity_name, back_url, [back_label] (по умолчанию "Н
     href="{{ back_url }}"
     class="btn btn-outline-light d-flex align-items-center"
     {%
-    if
-    smart_back
-    %}id="backButton"
-    data-smart-back="true"
-    {%
-    endif
+      if
+      smart_back
     %}
+      id="backButton" data-smart-back="true"
+    {% endif %}
   >
     <i class="bi {{ back_icon|default('bi-arrow-left') }}"></i>
     {{ back_label|default('Назад') }}

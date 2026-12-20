@@ -14,63 +14,74 @@
     </thead>
     <tbody>
       {% for format in formats %}
-      <tr>
-        <td class="text-white">{{ format.id }}</td>
-        <td class="text-white"><strong>{{ format.format }}</strong></td>
-        <td class="text-white">{{ format.height or '-' }}</td>
-        <td class="text-white">{{ format.width or '-' }}</td>
-        <td class="text-white">{{ (format.comment or '-')|truncate(50) }}</td>
-        <td class="text-white">{{ format.fmt_books|length }}</td>
-        <td>
-          <div class="btn-group btn-group-sm">
-            <a
-              href="{{ url_for('formats.format_card',
-                                 format_id=format.id,
-                                 return_page=pagination.page if pagination else 1,
-                                 return_search=search) }}"
-              class="btn btn-outline-light"
-              title="Просмотр"
-            >
-              <i class="bi bi-eye main-text-color"></i>
-            </a>
-            <a
-              href="{{ url_for('formats.edit_format',
-                                 format_id=format.id,
-                                 return_page=pagination.page if pagination else 1,
-                                 return_search=search) }}"
-              class="btn btn-outline-light"
-              title="Редактировать"
-            >
-              <i class="bi bi-pencil main-text-color"></i>
-            </a>
-            <button
-              type="button"
-              class="btn btn-outline-light btn-delete-entity"
-              title="Удалить"
-              data-entity-id="{{ format.id }}"
-              data-entity-name="{{ format.format }}"
-              data-entity-type="формат"
-              data-related-count="{{ format.fmt_books|length }}"
-              data-deletable="{{ 'true' if not format.fmt_books else 'false' }}"
-              data-delete-url="{{ url_for('formats.delete_format', format_id=format.id) }}"
-            >
-              <i class="bi bi-trash main-text-color"></i>
-            </button>
-          </div>
-        </td>
-      </tr>
+        <tr>
+          <td class="text-white">{{ format.id }}</td>
+          <td class="text-white"><strong>{{ format.format }}</strong></td>
+          <td class="text-white">{{ format.height or '-' }}</td>
+          <td class="text-white">{{ format.width or '-' }}</td>
+          <td class="text-white">{{ (format.comment or '-')|truncate(50) }}</td>
+          <td class="text-white">{{ format.fmt_books|length }}</td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a
+                href="{{
+                  url_for('formats.format_card',
+                  format_id=format.id,
+                  return_page=pagination.page if pagination else 1,
+                  return_search=search)
+                }}"
+                class="btn btn-outline-light"
+                title="Просмотр"
+              >
+                <i class="bi bi-eye main-text-color"></i>
+              </a>
+              <a
+                href="{{
+                  url_for('formats.edit_format',
+                  format_id=format.id,
+                  return_page=pagination.page if pagination else 1,
+                  return_search=search)
+                }}"
+                class="btn btn-outline-light"
+                title="Редактировать"
+              >
+                <i class="bi bi-pencil main-text-color"></i>
+              </a>
+              <button
+                type="button"
+                class="btn btn-outline-light btn-delete-entity"
+                title="Удалить"
+                data-entity-id="{{ format.id }}"
+                data-entity-name="{{ format.format }}"
+                data-entity-type="формат"
+                data-related-count="{{ format.fmt_books|length }}"
+                data-deletable="{{ 'true' if not format.fmt_books else 'false' }}"
+                data-delete-url="{{ url_for('formats.delete_format', format_id=format.id) }}"
+              >
+                <i class="bi bi-trash main-text-color"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
       {% else %}
-      <tr class="empty-row">
-        <td colspan="7" class="text-center text-white-50 py-4">
-          <i class="bi bi-inbox display-6"></i>
-          <p class="mt-2">Форматы не найдены</p>
-        </td>
-      </tr>
+        <tr class="empty-row">
+          <td colspan="7" class="text-center text-white-50 py-4">
+            <i class="bi bi-inbox display-6"></i>
+            <p class="mt-2">Форматы не найдены</p>
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
-{% set pagination_endpoint = 'formats.format_list' %} {% set pagination_target =
-'#formatTableContainer' %} {% include 'partials/pagination.html' %} {% include
-'partials/delete_modal.html' %}
+{% set pagination_endpoint = 'formats.format_list' %}
+{%
+  set pagination_target =
+  '#formatTableContainer'
+%}
+{% include 'partials/pagination.html' %}
+{%
+  include
+  'partials/delete_modal.html'
+%}

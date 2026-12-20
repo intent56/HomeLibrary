@@ -4,79 +4,90 @@
   data-total="{{ pagination.total if pagination else covers|length }}"
 >
   {% for cover in covers %}
-  <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-    <div class="card h-100 shadow-sm hover-lift grid-card">
-      <div
-        class="card-header bg-transparent border-0 d-flex justify-content-start align-items-center pt-3 pb-0"
-        style="min-height: 40px"
-      >
-        <span class="badge custom-badge">{{ cover.code }}</span>
-      </div>
-      <div class="card-body text-center d-flex flex-column">
-        <div class="mb-3">
-          <div class="grid-avatar-placeholder">
-            <i class="bi bi-bookmark display-1 main-text-color"></i>
+    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+      <div class="card h-100 shadow-sm hover-lift grid-card">
+        <div
+          class="card-header bg-transparent border-0 d-flex justify-content-start align-items-center pt-3 pb-0"
+          style="min-height: 40px"
+        >
+          <span class="badge custom-badge">{{ cover.code }}</span>
+        </div>
+        <div class="card-body text-center d-flex flex-column">
+          <div class="mb-3">
+            <div class="grid-avatar-placeholder">
+              <i class="bi bi-bookmark display-1 main-text-color"></i>
+            </div>
+          </div>
+          <h5 class="card-title main-text-color">{{ cover.name }}</h5>
+          <p class="card-text">
+            <span class="badge custom-badge">
+              <i class="bi bi-book"></i> Книг: {{ cover.cvr_books|length }}
+            </span>
+          </p>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 mt-auto">
+          <div class="d-flex justify-content-center gap-2">
+            <a
+              href="{{
+                url_for('covers.cover_card',
+                cover_id=cover.id,
+                return_page=pagination.page if pagination else 1,
+                return_search=search)
+              }}"
+              class="btn btn-outline-light btn-sm"
+              title="Просмотр карточки"
+            >
+              <i class="bi bi-eye main-text-color"></i>
+            </a>
+            <a
+              href="{{
+                url_for('covers.edit_cover',
+                cover_id=cover.id,
+                return_page=pagination.page if pagination else 1,
+                return_search=search)
+              }}"
+              class="btn btn-outline-light btn-sm"
+              title="Редактировать"
+            >
+              <i class="bi bi-pencil main-text-color"></i>
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline-light btn-sm btn-delete-entity"
+              title="Удалить"
+              data-entity-id="{{ cover.id }}"
+              data-entity-name="{{ cover.name }}"
+              data-entity-type="тип переплета"
+              data-related-count="{{ cover.cvr_books|length }}"
+              data-deletable="{{ 'true' if not cover.cvr_books else 'false' }}"
+              data-delete-url="{{ url_for('covers.delete_cover', cover_id=cover.id) }}"
+            >
+              <i class="bi bi-trash main-text-color"></i>
+            </button>
           </div>
         </div>
-        <h5 class="card-title main-text-color">{{ cover.name }}</h5>
-        <p class="card-text">
-          <span class="badge custom-badge">
-            <i class="bi bi-book"></i> Книг: {{ cover.cvr_books|length }}
-          </span>
-        </p>
-      </div>
-      <div class="card-footer bg-transparent border-top-0 mt-auto">
-        <div class="d-flex justify-content-center gap-2">
-          <a
-            href="{{ url_for('covers.cover_card',
-                               cover_id=cover.id,
-                               return_page=pagination.page if pagination else 1,
-                               return_search=search) }}"
-            class="btn btn-outline-light btn-sm"
-            title="Просмотр карточки"
-          >
-            <i class="bi bi-eye main-text-color"></i>
-          </a>
-          <a
-            href="{{ url_for('covers.edit_cover',
-                               cover_id=cover.id,
-                               return_page=pagination.page if pagination else 1,
-                               return_search=search) }}"
-            class="btn btn-outline-light btn-sm"
-            title="Редактировать"
-          >
-            <i class="bi bi-pencil main-text-color"></i>
-          </a>
-          <button
-            type="button"
-            class="btn btn-outline-light btn-sm btn-delete-entity"
-            title="Удалить"
-            data-entity-id="{{ cover.id }}"
-            data-entity-name="{{ cover.name }}"
-            data-entity-type="тип переплета"
-            data-related-count="{{ cover.cvr_books|length }}"
-            data-deletable="{{ 'true' if not cover.cvr_books else 'false' }}"
-            data-delete-url="{{ url_for('covers.delete_cover', cover_id=cover.id) }}"
-          >
-            <i class="bi bi-trash main-text-color"></i>
-          </button>
-        </div>
       </div>
     </div>
-  </div>
   {% else %}
-  <div class="col-12">
-    <div class="text-center py-5">
-      <i class="bi bi-bookmark display-1 text-white-50"></i>
-      <p class="text-white-50 mt-3">Переплеты не найдены</p>
-      <a href="{{ url_for('covers.add_cover') }}" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Добавить первый переплет
-      </a>
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i class="bi bi-bookmark display-1 text-white-50"></i>
+        <p class="text-white-50 mt-3">Переплеты не найдены</p>
+        <a href="{{ url_for('covers.add_cover') }}" class="btn btn-primary">
+          <i class="bi bi-plus-circle"></i> Добавить первый переплет
+        </a>
+      </div>
     </div>
-  </div>
   {% endfor %}
 </div>
 
-{% set pagination_endpoint = 'covers.cover_list' %} {% set pagination_target =
-'#coverGridContainer' %} {% include 'partials/pagination.html' %} {% include
-'partials/delete_modal.html' %}
+{% set pagination_endpoint = 'covers.cover_list' %}
+{%
+  set pagination_target =
+  '#coverGridContainer'
+%}
+{% include 'partials/pagination.html' %}
+{%
+  include
+  'partials/delete_modal.html'
+%}
