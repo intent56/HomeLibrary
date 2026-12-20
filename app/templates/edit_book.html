@@ -1,28 +1,15 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
-{%
-  block
-  content
-%}
+{% extends "base.html" %}
+{% block body_class %}bg-page1{% endblock %}
+{% block content %}
+  {% set edit_title = 'Редактирование книги' %}
+  {% set edit_icon = 'bi-pencil-square' %}
+  {% set edit_entity_name = book.name %}
+  {% set back_url = url_for('main.book_list') %}
+  {% set back_label = 'Назад к списку' %}
+  {% include 'partials/edit_page_header.html' %}
+
   <div class="row">
     <div class="col-lg-10 mx-auto">
-      <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет, увеличенное название книги -->
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h2 class="main-text-color">
-            <i class="bi bi-pencil-square"></i> Редактирование книги
-          </h2>
-          <h5 class="main-text-color fw-bold fs-3 mt-2">"{{ book.name }}"</h5>
-        </div>
-        <div>
-          <a
-            href="{{ url_for('main.book_list') }}"
-            class="btn btn-outline-light"
-          >
-            <i class="bi bi-arrow-left"></i> Назад к списку
-          </a>
-        </div>
-      </div>
-
       <form
         method="POST"
         action="{{ url_for('main.edit_book', book_id=book.id) }}"
@@ -31,12 +18,12 @@
       >
         {{ form.csrf_token }}
 
-        <!-- Вкладки -->
         <div class="card shadow-sm mb-4 transparent-card">
           <div class="card-header transparent-card-header">
             <ul
               class="nav nav-tabs card-header-tabs"
               id="bookTabs"
+              data-tabs-id="bookTabs"
               role="tablist"
             >
               <li class="nav-item" role="presentation">
@@ -115,26 +102,20 @@
           </div>
           <div class="card-body transparent-card-body">
             <div class="tab-content" id="bookTabsContent">
-              <!-- Вкладка 1: Основная информация -->
+              <!-- Вкладка 1: Основное -->
               <div class="tab-pane fade show active" id="main" role="tabpanel">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.name.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
+                      {{ form.name.label(class="form-label fw-bold main-text-color") }}
                       <span class="text-danger">*</span>
                       {{
-                        form.name(class="form-control custom-input" + ("
-                        is-invalid" if form.name.errors else ""),
+                        form.name(class="form-control custom-input" + (" is-invalid" if form.name.errors else ""),
                         placeholder="Введите название книги", id="bookName")
                       }}
                       {% if form.name.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.name.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.name.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -144,24 +125,15 @@
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.location.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
+                      {{ form.location.label(class="form-label fw-bold main-text-color") }}
                       <span class="text-danger">*</span>
                       {{
-                        form.location(class="form-control custom-input" + ("
-                        is-invalid" if form.location.errors else""),
+                        form.location(class="form-control custom-input" + (" is-invalid" if form.location.errors else ""),
                         placeholder="Например: Полка 3, Стеллаж 2")
                       }}
-                      {%
-                        if
-                        form.location.errors
-                      %}
+                      {% if form.location.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.location.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.location.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -171,29 +143,16 @@
                   </div>
                 </div>
                 <div class="mb-3">
-                  {{
-                    form.fullname.label(class="form-label fw-bold
-                    main-text-color")
-                  }}
-                  {{
-                    form.fullname(class="form-control
-                    custom-input", placeholder="Полное название книги (если
-                    отличается от краткого)", id="bookFullname")
-                  }}
+                  {{ form.fullname.label(class="form-label fw-bold main-text-color") }}
+                  {{ form.fullname(class="form-control custom-input", placeholder="Полное название книги (если отличается от краткого)", id="bookFullname") }}
                   <div class="form-text text-white-50">
                     Полное название, включая подзаголовок
                   </div>
                 </div>
                 <div class="mb-3">
-                  {{
-                    form.id_language.label(class="form-label fw-bold
-                    main-text-color")
-                  }}
+                  {{ form.id_language.label(class="form-label fw-bold main-text-color") }}
                   <div class="input-group">
-                    {{
-                      form.id_language(class="form-select d-none",
-                      id="languageSelect")
-                    }}
+                    {{ form.id_language(class="form-select d-none", id="languageSelect") }}
                     <input
                       type="text"
                       class="form-control custom-input"
@@ -243,9 +202,7 @@
                   />
                   {% if form.id_language.errors %}
                     <div class="invalid-feedback d-block">
-                      {% for error in form.id_language.errors %}
-                        {{ error }}
-                      {% endfor %}
+                      {% for error in form.id_language.errors %}{{ error }}{% endfor %}
                     </div>
                   {% endif %}
                   <div class="form-text text-white-50">
@@ -254,19 +211,13 @@
                 </div>
               </div>
 
-              <!-- Вкладка 2: Серия и издание -->
+              <!-- Вкладка 2: Серия -->
               <div class="tab-pane fade" id="series" role="tabpanel">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.seria_global.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.seria_global(class="form-control custom-input",
-                        placeholder="Например: Фантастика")
-                      }}
+                      {{ form.seria_global.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.seria_global(class="form-control custom-input", placeholder="Например: Фантастика") }}
                       <div class="form-text text-white-50">
                         Глобальная серия (большой цикл)
                       </div>
@@ -274,14 +225,8 @@
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.seria_local.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.seria_local(class="form-control
-                        custom-input", placeholder="Например: Космическая опера")
-                      }}
+                      {{ form.seria_local.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.seria_local(class="form-control custom-input", placeholder="Например: Космическая опера") }}
                       <div class="form-text text-white-50">
                         Локальная серия внутри глобальной
                       </div>
@@ -291,14 +236,8 @@
                 <div class="row">
                   <div class="col-md-4">
                     <div class="mb-3">
-                      {{
-                        form.edition.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.edition(class="form-control
-                        custom-input", placeholder="3-е издание")
-                      }}
+                      {{ form.edition.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.edition(class="form-control custom-input", placeholder="3-е издание") }}
                       <div class="form-text text-white-50">
                         Номер или название издания
                       </div>
@@ -306,20 +245,14 @@
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
+                      {{ form.year_edition.label(class="form-label fw-bold main-text-color") }}
                       {{
-                        form.year_edition.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.year_edition(class="form-control custom-input" + ("
-                        is-invalid" if form.year_edition.errors else ""),
+                        form.year_edition(class="form-control custom-input" + (" is-invalid" if form.year_edition.errors else ""),
                         type="number", min="1000", max="2100", placeholder="2024")
                       }}
                       {% if form.year_edition.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.year_edition.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.year_edition.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -329,21 +262,14 @@
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
+                      {{ form.pages.label(class="form-label fw-bold main-text-color") }}
                       {{
-                        form.pages.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.pages(class="form-control
-                        custom-input" + (" is-invalid" if form.pages.errors else
-                        ""), type="number", min="0", placeholder="350",
-                        id="bookPages")
+                        form.pages(class="form-control custom-input" + (" is-invalid" if form.pages.errors else ""),
+                        type="number", min="0", placeholder="350", id="bookPages")
                       }}
                       {% if form.pages.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.pages.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.pages.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -354,25 +280,16 @@
                 </div>
               </div>
 
-              <!-- Вкладка 3: Физические характеристики -->
+              <!-- Вкладка 3: Характеристики -->
               <div class="tab-pane fade" id="physical" role="tabpanel">
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.id_cover.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.id_cover(class="form-select
-                        custom-select" + (" is-invalid" if form.id_cover.errors else
-                        ""))
-                      }}
+                      {{ form.id_cover.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.id_cover(class="form-select custom-select" + (" is-invalid" if form.id_cover.errors else "")) }}
                       {% if form.id_cover.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.id_cover.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.id_cover.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -382,16 +299,9 @@
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.id_format.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      <!-- HTMX-ПОИСК ДЛЯ ФОРМАТА -->
+                      {{ form.id_format.label(class="form-label fw-bold main-text-color") }}
                       <div class="input-group">
-                        {{
-                          form.id_format(class="form-select d-none",
-                          id="formatSelect")
-                        }}
+                        {{ form.id_format(class="form-select d-none", id="formatSelect") }}
                         <input
                           type="text"
                           class="form-control custom-input"
@@ -440,9 +350,7 @@
                       />
                       {% if form.id_format.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.id_format.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.id_format.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">
@@ -454,20 +362,14 @@
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
+                      {{ form.circulation.label(class="form-label fw-bold main-text-color") }}
                       {{
-                        form.circulation.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.circulation(class="form-control
-                        custom-input" + (" is-invalid" if form.circulation.errors
-                        else""), type="number", min="0", placeholder="5000")
+                        form.circulation(class="form-control custom-input" + (" is-invalid" if form.circulation.errors else ""),
+                        type="number", min="0", placeholder="5000")
                       }}
                       {% if form.circulation.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.circulation.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.circulation.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">Тираж книги</div>
@@ -475,15 +377,11 @@
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.price.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
+                      {{ form.price.label(class="form-label fw-bold main-text-color") }}
                       <div class="input-group">
                         {{
-                          form.price(class="form-control custom-input" + ("
-                          is-invalid" if form.price.errors else""), type="number",
-                          step="0.01", min="0", placeholder="599.99")
+                          form.price(class="form-control custom-input" + (" is-invalid" if form.price.errors else ""),
+                          type="number", step="0.01", min="0", placeholder="599.99")
                         }}
                         <span class="input-group-text custom-input-group"
                           >₽</span
@@ -491,9 +389,7 @@
                       </div>
                       {% if form.price.errors %}
                         <div class="invalid-feedback d-block">
-                          {% for error in form.price.errors %}
-                            {{ error }}
-                          {% endfor %}
+                          {% for error in form.price.errors %}{{ error }}{% endfor %}
                         </div>
                       {% endif %}
                       <div class="form-text text-white-50">Цена книги</div>
@@ -507,14 +403,8 @@
                 <div class="row">
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.barcode.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.barcode(class="form-control
-                        custom-input", placeholder="978-5-17-123456-7")
-                      }}
+                      {{ form.barcode.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.barcode(class="form-control custom-input", placeholder="978-5-17-123456-7") }}
                       <div class="form-text text-white-50">
                         Штрих-код или артикул
                       </div>
@@ -522,15 +412,8 @@
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
-                      {{
-                        form.isbn.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
-                      {{
-                        form.isbn(class="form-control
-                        custom-input", placeholder="978-5-17-123456-7",
-                        id="bookIsbn")
-                      }}
+                      {{ form.isbn.label(class="form-label fw-bold main-text-color") }}
+                      {{ form.isbn(class="form-control custom-input", placeholder="978-5-17-123456-7", id="bookIsbn") }}
                       <div class="form-text text-white-50">
                         Международный стандартный книжный номер
                       </div>
@@ -542,28 +425,20 @@
               <!-- Вкладка 5: Содержание -->
               <div class="tab-pane fade" id="content" role="tabpanel">
                 <div class="mb-3">
+                  {{ form.summary.label(class="form-label fw-bold main-text-color") }}
                   {{
-                    form.summary.label(class="form-label fw-bold
-                    main-text-color")
-                  }}
-                  {{
-                    form.summary(class="form-control
-                    custom-input", rows="4", placeholder="Краткая аннотация к
-                    книге...", id="bookSummary")
+                    form.summary(class="form-control custom-input", rows="4",
+                    placeholder="Краткая аннотация к книге...", id="bookSummary")
                   }}
                   <div class="form-text text-white-50">
                     Краткое описание содержания книги
                   </div>
                 </div>
                 <div class="mb-3">
+                  {{ form.content.label(class="form-label fw-bold main-text-color") }}
                   {{
-                    form.content.label(class="form-label fw-bold
-                    main-text-color")
-                  }}
-                  {{
-                    form.content(class="form-control
-                    custom-input", rows="6", placeholder="Подробное содержание или
-                    оглавление...")
+                    form.content(class="form-control custom-input", rows="6",
+                    placeholder="Подробное содержание или оглавление...")
                   }}
                   <div class="form-text text-white-50">
                     Полное содержание или оглавление книги
@@ -580,27 +455,20 @@
                       <img
                         src="data:image/jpeg;base64,{{ book.cover|b64encode }}"
                         alt="{{ book.name }}"
-                        style="
-                      max-height: 100px;
-                      border-radius: 8px;
-                      border: 2px solid rgba(255, 255, 255, 0.3);
-                    "
+                        style="max-height: 100px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.3);"
                       />
                       <br />
                       <small class="text-white-50">Текущая обложка</small>
                     </div>
                   {% endif %}
-                  {{
-                    form.cover(class="form-control custom-file-input"
-                    + (" is-invalid" if form.cover.errors else""), accept="image/*")
-                  }}
+                  {{ form.cover(class="form-control custom-file-input" + (" is-invalid" if form.cover.errors else ""), accept="image/*") }}
                   {% if form.cover.errors %}
                     <div class="invalid-feedback d-block">
                       {% for error in form.cover.errors %}{{ error }}{% endfor %}
                     </div>
                   {% endif %}
                   <div class="form-text text-white-50">
-                    Загрузите новую обложку книги (JPG, PNG, GIF, WEBP) -
+                    Загрузите новую обложку книги (JPG, PNG, GIF, WEBP) —
                     заменит существующую
                   </div>
                   <div
@@ -612,23 +480,15 @@
                       id="coverPreview"
                       src=""
                       alt="Новая обложка"
-                      style="
-                      max-height: 150px;
-                      border-radius: 8px;
-                      border: 2px solid rgba(255, 255, 255, 0.3);
-                    "
+                      style="max-height: 150px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.3);"
                     />
                   </div>
                 </div>
                 <div class="mb-3">
+                  {{ form.add_info.label(class="form-label fw-bold main-text-color") }}
                   {{
-                    form.add_info.label(class="form-label fw-bold
-                    main-text-color")
-                  }}
-                  {{
-                    form.add_info(class="form-control
-                    custom-input", rows="3", placeholder="Любая дополнительная
-                    информация о книге...")
+                    form.add_info(class="form-control custom-input", rows="3",
+                    placeholder="Любая дополнительная информация о книге...")
                   }}
                   <div class="form-text text-white-50">
                     Примечания, пометки, дополнительная информация
@@ -639,140 +499,110 @@
           </div>
         </div>
 
-        <!-- Модальные окна -->
-        <!-- Модальное окно для поиска языка -->
-        <div
-          class="modal fade"
-          id="languageModal"
-          tabindex="-1"
-          aria-labelledby="languageModalLabel"
-          aria-hidden="true"
-        >
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content bg-dark text-light border-light">
-              <div class="modal-header border-secondary">
-                <h5 class="modal-title main-text-color" id="languageModalLabel">
-                  <i class="bi bi-translate text-info"></i> Поиск языка
-                </h5>
-                <button
-                  type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Close"
-                ></button>
-              </div>
-              <div class="modal-body">
-                <div class="mb-3">
-                  <input
-                    type="text"
-                    class="form-control custom-input"
-                    id="modalLanguageSearch"
-                    placeholder="Введите название или код языка..."
-                  />
-                </div>
-                <div
-                  id="modalLanguageResults"
-                  class="list-group bg-transparent"
-                  style="max-height: 400px; overflow-y: auto"
-                >
-                  <!-- Результаты будут загружены сюда -->
-                </div>
-              </div>
-              <div class="modal-footer border-secondary">
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  data-bs-dismiss="modal"
-                >
-                  Закрыть
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Модальное окно для поиска формата -->
-        <div
-          class="modal fade"
-          id="formatModal"
-          tabindex="-1"
-          aria-labelledby="formatModalLabel"
-          aria-hidden="true"
-        >
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content bg-dark text-light border-light">
-              <div class="modal-header border-secondary">
-                <h5 class="modal-title main-text-color" id="formatModalLabel">
-                  <i class="bi bi-aspect-ratio text-info"></i> Поиск формата
-                </h5>
-                <button
-                  type="button"
-                  class="btn-close btn-close-white"
-                  data-bs-dismiss="modal"
-                  aria-label="Close"
-                ></button>
-              </div>
-              <div class="modal-body">
-                <div class="mb-3">
-                  <input
-                    type="text"
-                    class="form-control custom-input"
-                    id="modalFormatSearch"
-                    placeholder="Введите формат книги..."
-                  />
-                </div>
-                <div
-                  id="modalFormatResults"
-                  class="list-group bg-transparent"
-                  style="max-height: 400px; overflow-y: auto"
-                >
-                  <!-- Результаты будут загружены сюда -->
-                </div>
-              </div>
-              <div class="modal-footer border-secondary">
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  data-bs-dismiss="modal"
-                >
-                  Закрыть
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Кнопки действия -->
-        <div class="card shadow-sm mb-4 transparent-card">
-          <div class="card-body transparent-card-body">
-            <div
-              class="d-flex justify-content-between align-items-center flex-wrap gap-2"
-            >
-              <div>
-                <span class="text-white-50">
-                  <i class="bi bi-info-circle"></i>
-                  Поля с <span class="text-danger">*</span> обязательны для
-                  заполнения
-                </span>
-              </div>
-              <div class="d-flex gap-2">
-                <a
-                  href="{{ url_for('main.book_list') }}"
-                  class="btn btn-outline-light btn-lg"
-                >
-                  <i class="bi bi-x-circle"></i> Отмена
-                </a>
-                <button type="submit" class="btn btn-edit btn-lg">
-                  <i class="bi bi-save"></i> Сохранить изменения
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        {% include 'partials/edit_form_actions.html' %}
       </form>
+
+      <!-- Модальные окна -->
+      <div
+        class="modal fade"
+        id="languageModal"
+        tabindex="-1"
+        aria-labelledby="languageModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content bg-dark text-light border-light">
+            <div class="modal-header border-secondary">
+              <h5 class="modal-title main-text-color" id="languageModalLabel">
+                <i class="bi bi-translate text-info"></i> Поиск языка
+              </h5>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <input
+                  type="text"
+                  class="form-control custom-input"
+                  id="modalLanguageSearch"
+                  placeholder="Введите название или код языка..."
+                />
+              </div>
+              <div
+                id="modalLanguageResults"
+                class="list-group bg-transparent"
+                style="max-height: 400px; overflow-y: auto"
+              ></div>
+            </div>
+            <div class="modal-footer border-secondary">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Закрыть
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="modal fade"
+        id="formatModal"
+        tabindex="-1"
+        aria-labelledby="formatModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content bg-dark text-light border-light">
+            <div class="modal-header border-secondary">
+              <h5 class="modal-title main-text-color" id="formatModalLabel">
+                <i class="bi bi-aspect-ratio text-info"></i> Поиск формата
+              </h5>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <input
+                  type="text"
+                  class="form-control custom-input"
+                  id="modalFormatSearch"
+                  placeholder="Введите формат книги..."
+                />
+              </div>
+              <div
+                id="modalFormatResults"
+                class="list-group bg-transparent"
+                style="max-height: 400px; overflow-y: auto"
+              ></div>
+            </div>
+            <div class="modal-footer border-secondary">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Закрыть
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       // --- Предпросмотр обложки ---
@@ -799,35 +629,25 @@
       const pagesInput = document.querySelector('input[name="pages"]');
       if (pagesInput) {
         pagesInput.addEventListener("change", function () {
-          if (this.value < 0) {
-            this.value = 0;
-          }
+          if (this.value < 0) this.value = 0;
         });
       }
-
       const yearInput = document.querySelector('input[name="year_edition"]');
       if (yearInput) {
         yearInput.addEventListener("change", function () {
           const year = parseInt(this.value);
-          if (year < 1000) {
-            this.value = 1000;
-          } else if (year > 2100) {
-            this.value = 2100;
-          }
+          if (year < 1000) this.value = 1000;
+          else if (year > 2100) this.value = 2100;
         });
       }
-
       const priceInput = document.querySelector('input[name="price"]');
       if (priceInput) {
         priceInput.addEventListener("blur", function () {
-          if (this.value) {
-            this.value = parseFloat(this.value).toFixed(2);
-          }
+          if (this.value) this.value = parseFloat(this.value).toFixed(2);
         });
       }
 
       // --- Инициализация выбранных значений языка и формата ---
-      // Для языка
       const langSelect = document.getElementById("languageSelect");
       const selectedLangId =
         document.getElementById("selectedLanguageId").value;
@@ -844,7 +664,6 @@
         }
       }
 
-      // Для формата
       const formatSelect = document.getElementById("formatSelect");
       const selectedFormatId =
         document.getElementById("selectedFormatId").value;
@@ -860,52 +679,10 @@
           }
         }
       }
-
-      // --- Подтверждение перед выходом без сохранения ---
-      const form = document.querySelector("form");
-      let formChanged = false;
-
-      form.querySelectorAll("input, textarea, select").forEach((element) => {
-        element.addEventListener("change", function () {
-          formChanged = true;
-        });
-      });
-
-      window.addEventListener("beforeunload", function (e) {
-        if (formChanged) {
-          e.preventDefault();
-          e.returnValue =
-            "Вы не сохранили изменения. Вы уверены, что хотите покинуть страницу?";
-        }
-      });
-
-      form.addEventListener("submit", function () {
-        formChanged = false;
-      });
-
-      // --- Сохранение активной вкладки ---
-      const tabs = document.querySelectorAll(
-        '#bookTabs button[data-bs-toggle="tab"]',
-      );
-      tabs.forEach((tab) => {
-        tab.addEventListener("shown.bs.tab", function (e) {
-          localStorage.setItem("activeEditBookTab", e.target.id);
-        });
-      });
-
-      const activeTab = localStorage.getItem("activeEditBookTab");
-      if (activeTab) {
-        const tabElement = document.getElementById(activeTab);
-        if (tabElement) {
-          const tab = new bootstrap.Tab(tabElement);
-          tab.show();
-        }
-      }
     });
 
     // --- HTMX обработка для языка и формата ---
     document.addEventListener("htmx:afterSwap", function (event) {
-      // Обработка результатов поиска языка
       if (
         event.target.id === "languageResults" ||
         event.target.id === "modalLanguageResults"
@@ -923,8 +700,6 @@
           });
         });
       }
-
-      // Обработка результатов поиска формата
       if (
         event.target.id === "formatResults" ||
         event.target.id === "modalFormatResults"
@@ -944,7 +719,6 @@
       }
     });
 
-    // Функции выбора языка и формата
     function selectLanguage(id, name) {
       document.getElementById("selectedLanguageId").value = id;
       document.getElementById("selectedLanguageName").textContent = name;
@@ -992,7 +766,7 @@
           );
         } else {
           document.getElementById("modalLanguageResults").innerHTML =
-            '<div class="text-white-50 p-3">Введите минимум 2 символа для поиска.</div>';
+            '<div class="form-text text-white-50">Введите минимум 2 символа для поиска.</div>';
         }
       });
 
@@ -1009,18 +783,16 @@
           );
         } else {
           document.getElementById("modalFormatResults").innerHTML =
-            '<div class="text-white-50 p-3">Введите формат для поиска.</div>';
+            '<div class="form-text text-white-50">Введите формат для поиска.</div>';
         }
       });
 
-    // --- Обработка выбора при клике на кнопку поиска (открытие модалки) ---
     document
       .querySelector('[data-bs-target="#languageModal"]')
       ?.addEventListener("click", function () {
         document.getElementById("modalLanguageResults").innerHTML = "";
         document.getElementById("modalLanguageSearch").value = "";
       });
-
     document
       .querySelector('[data-bs-target="#formatModal"]')
       ?.addEventListener("click", function () {

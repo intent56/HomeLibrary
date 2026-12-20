@@ -368,7 +368,7 @@ def search_languages_ajax():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return '<div class="text-muted p-3">Введите минимум 2 символа для поиска.</div>'
+        return '<div class="form-text text-white-50">Введите минимум 2 символа для поиска.</div>'
 
     languages = Language.query.filter(
         or_(
@@ -378,7 +378,7 @@ def search_languages_ajax():
     ).limit(10).all()
 
     if not languages:
-        return '<div class="text-muted p-3">Языки не найдены.</div>'
+        return '<div class="form-text text-white-50">Языки не найдены.</div>'
 
     html = ''.join([
         f'<a href="#" class="list-group-item list-group-item-action" data-id="{lang.id}" data-name="{escape(lang.name)}">'

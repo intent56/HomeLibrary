@@ -149,14 +149,14 @@ def search_formats_ajax():
     query = request.args.get('q', '').strip()
 
     if len(query) < 1:
-        return '<div class="text-muted p-3">Введите формат для поиска.</div>'
+        return '<div class="form-text text-white-50">Введите формат для поиска.</div>'
 
     formats = Format.query.filter(
         Format.format.ilike(f'%{query}%')
     ).limit(10).all()
 
     if not formats:
-        return '<div class="text-muted p-3">Форматы не найдены.</div>'
+        return '<div class="form-text text-white-50">Форматы не найдены.</div>'
 
     html = ''.join([
         f'<a href="#" class="list-group-item list-group-item-action" data-id="{fmt.id}" data-name="{escape(fmt.format)}">'
