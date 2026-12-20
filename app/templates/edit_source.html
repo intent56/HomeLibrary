@@ -1,128 +1,168 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set edit_title = 'Редактирование источника' %} {% set edit_icon =
-'bi-pencil-square' %} {% set edit_entity_name = source.name %} {% set back_url =
-request.args.get('next') or url_for('sources.source_list') %} {% set back_label
-= 'Назад' %} {% set smart_back = true %} {% include
-'partials/edit_page_header.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set edit_title = 'Редактирование источника' %}
+  {%
+    set edit_icon =
+    'bi-pencil-square'
+  %}
+  {% set edit_entity_name = source.name %}
+  {%
+    set back_url =
+    request.args.get('next') or url_for('sources.source_list')
+  %}
+  {%
+    set back_label
+    = 'Назад'
+  %}
+  {% set smart_back = true %}
+  {%
+    include
+    'partials/edit_page_header.html'
+  %}
 
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <form
-      method="POST"
-      action="{{ url_for('sources.edit_source', source_id=source.id) }}"
-      novalidate
-    >
-      {{ form.csrf_token }}
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <form
+        method="POST"
+        action="{{ url_for('sources.edit_source', source_id=source.id) }}"
+        novalidate
+      >
+        {{ form.csrf_token }}
 
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-header transparent-card-header">
-          <h5 class="mb-0 main-text-color">
-            <i class="bi bi-info-circle"></i> Информация об источнике
-          </h5>
-        </div>
-        <div class="card-body transparent-card-body">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-3">
-                {{ form.name.label(class="form-label fw-bold main-text-color")
-                }}
-                <span class="text-danger">*</span>
-                {{ form.name(class="form-control custom-input" + (" is-invalid"
-                if form.name.errors else ""), placeholder="Например: Google
-                Books") }} {% if form.name.errors %}
+        <div class="card shadow-sm mb-4 transparent-card">
+          <div class="card-header transparent-card-header">
+            <h5 class="mb-0 main-text-color">
+              <i class="bi bi-info-circle"></i> Информация об источнике
+            </h5>
+          </div>
+          <div class="card-body transparent-card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form.name.label(class="form-label fw-bold main-text-color") }}
+                  <span class="text-danger">*</span>
+                  {{
+                    form.name(class="form-control custom-input" + (" is-invalid"
+                    if form.name.errors else ""), placeholder="Например: Google
+                    Books")
+                  }}
+                  {% if form.name.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.name.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text text-white-50">Название источника</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  {{ form.code.label(class="form-label fw-bold main-text-color") }}
+                  <span class="text-danger">*</span>
+                  {{
+                    form.code(class="form-control custom-input" + (" is-invalid"
+                    if form.code.errors else ""), placeholder="Например:
+                    google_books")
+                  }}
+                  {% if form.code.errors %}
+                    <div class="invalid-feedback d-block">
+                      {% for error in form.code.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="form-text text-white-50">
+                    Уникальный код источника
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.url.label(class="form-label fw-bold main-text-color") }}
+              {{
+                form.url(class="form-control custom-input" + (" is-invalid" if
+                form.url.errors else ""),
+                placeholder="https://www.googleapis.com/books/v1/")
+              }}
+              {%
+                if
+                form.url.errors
+              %}
                 <div class="invalid-feedback d-block">
-                  {% for error in form.name.errors %}{{ error }}{% endfor %}
+                  {% for error in form.url.errors %}{{ error }}{% endfor %}
                 </div>
-                {% endif %}
-                <div class="form-text text-white-50">Название источника</div>
+              {% endif %}
+              <div class="form-text text-white-50">
+                URL API источника (необязательно)
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="mb-3">
-                {{ form.code.label(class="form-label fw-bold main-text-color")
-                }}
-                <span class="text-danger">*</span>
-                {{ form.code(class="form-control custom-input" + (" is-invalid"
-                if form.code.errors else ""), placeholder="Например:
-                google_books") }} {% if form.code.errors %}
-                <div class="invalid-feedback d-block">
-                  {% for error in form.code.errors %}{{ error }}{% endfor %}
-                </div>
-                {% endif %}
-                <div class="form-text text-white-50">
-                  Уникальный код источника
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <div class="mb-3">
-            {{ form.url.label(class="form-label fw-bold main-text-color") }} {{
-            form.url(class="form-control custom-input" + (" is-invalid" if
-            form.url.errors else ""),
-            placeholder="https://www.googleapis.com/books/v1/") }} {% if
-            form.url.errors %}
-            <div class="invalid-feedback d-block">
-              {% for error in form.url.errors %}{{ error }}{% endfor %}
-            </div>
-            {% endif %}
-            <div class="form-text text-white-50">
-              URL API источника (необязательно)
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <div class="mb-3 form-check">
-                {{ form.is_active(class="form-check-input custom-checkbox") }}
-                {{ form.is_active.label(class="form-check-label
-                main-text-color") }}
-                <div class="form-text text-white-50">
-                  Если активно, источник будет доступен для поиска
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3 form-check">
+                  {{ form.is_active(class="form-check-input custom-checkbox") }}
+                  {{
+                    form.is_active.label(class="form-check-label
+                    main-text-color")
+                  }}
+                  <div class="form-text text-white-50">
+                    Если активно, источник будет доступен для поиска
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="row mb-3">
-            <div class="col-md-4">
-              <div class="form-check">
-                {{ form.chk_books(class="form-check-input custom-checkbox") }}
-                {{ form.chk_books.label(class="form-check-label
-                main-text-color") }}
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{ form.chk_books(class="form-check-input custom-checkbox") }}
+                  {{
+                    form.chk_books.label(class="form-check-label
+                    main-text-color")
+                  }}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{ form.chk_authors(class="form-check-input custom-checkbox") }}
+                  {{
+                    form.chk_authors.label(class="form-check-label
+                    main-text-color")
+                  }}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check">
+                  {{
+                    form.chk_interpreters(class="form-check-input
+                    custom-checkbox")
+                  }}
+                  {{
+                    form.chk_interpreters.label(class="form-check-label
+                    main-text-color")
+                  }}
+                </div>
               </div>
             </div>
-            <div class="col-md-4">
-              <div class="form-check">
-                {{ form.chk_authors(class="form-check-input custom-checkbox") }}
-                {{ form.chk_authors.label(class="form-check-label
-                main-text-color") }}
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="form-check">
-                {{ form.chk_interpreters(class="form-check-input
-                custom-checkbox") }} {{
-                form.chk_interpreters.label(class="form-check-label
-                main-text-color") }}
-              </div>
-            </div>
-          </div>
 
-          <div class="mb-3">
-            {{ form.comment.label(class="form-label fw-bold main-text-color") }}
-            {{ form.comment(class="form-control custom-input", rows="3",
-            placeholder="Дополнительная информация об источнике...") }}
-            <div class="form-text text-white-50">Комментарии, примечания</div>
+            <div class="mb-3">
+              {{ form.comment.label(class="form-label fw-bold main-text-color") }}
+              {{
+                form.comment(class="form-control custom-input", rows="3",
+                placeholder="Дополнительная информация об источнике...")
+              }}
+              <div class="form-text text-white-50">Комментарии, примечания</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {% set cancel_label = 'Отмена' %} {% set cancel_icon = 'bi-x-circle' %} {%
-      include 'partials/edit_form_actions.html' %}
-    </form>
+        {% set cancel_label = 'Отмена' %} {% set cancel_icon = 'bi-x-circle' %}
+        {% include 'partials/edit_form_actions.html' %}
+      </form>
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/edit_form.js') }}"></script>
 {% endblock %}

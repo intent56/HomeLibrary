@@ -1,10 +1,35 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set grid_id = 'genreGridContainer' %} {% set list_endpoint =
-'genres.genre_list' %} {% set add_endpoint = 'genres.add_genre' %} {% set title
-= 'Список жанров' %} {% set title_icon = 'bi-tags' %} {% set total_label =
-'Всего жанров' %} {% set total_value = total_genres %} {% set add_label =
-'Добавить жанр' %} {% set search_placeholder = 'Поиск по названию жанра...' %}
-{% set grid_partial = 'partials/genre_grid.html' %} {% include
-'partials/grid_list_layout.html' %} {% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set grid_id = 'genreGridContainer' %}
+  {%
+    set list_endpoint =
+    'genres.genre_list'
+  %}
+  {% set add_endpoint = 'genres.add_genre' %}
+  {%
+    set title
+    = 'Список жанров'
+  %}
+  {% set title_icon = 'bi-tags' %}
+  {%
+    set total_label =
+    'Всего жанров'
+  %}
+  {% set total_value = total_genres %}
+  {%
+    set add_label =
+    'Добавить жанр'
+  %}
+  {% set search_placeholder = 'Поиск по названию жанра...' %}
+  {% set grid_partial = 'partials/genre_grid.html' %}
+  {%
+    include
+    'partials/grid_list_layout.html'
+  %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

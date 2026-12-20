@@ -1,11 +1,36 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set grid_id = 'formatTableContainer' %} {% set list_endpoint =
-'formats.format_list' %} {% set add_endpoint = 'formats.add_format' %} {% set
-title = 'Список форматов' %} {% set title_icon = 'bi-aspect-ratio' %} {% set
-total_label = 'Всего форматов' %} {% set total_value = total_formats %} {% set
-add_label = 'Добавить формат' %} {% set search_placeholder = 'Поиск по названию
-или комментарию...' %} {% set grid_partial = 'partials/format_table.html' %} {%
-set stats_partial = 'partials/format_stats.html' %} {% set is_table = true %} {%
-include 'partials/grid_list_layout.html' %} {% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set grid_id = 'formatTableContainer' %}
+  {%
+    set list_endpoint =
+    'formats.format_list'
+  %}
+  {% set add_endpoint = 'formats.add_format' %}
+  {%
+    set
+    title = 'Список форматов'
+  %}
+  {% set title_icon = 'bi-aspect-ratio' %}
+  {%
+    set
+    total_label = 'Всего форматов'
+  %}
+  {% set total_value = total_formats %}
+  {%
+    set
+    add_label = 'Добавить формат'
+  %}
+  {%
+    set search_placeholder = 'Поиск по названию
+    или комментарию...'
+  %}
+  {% set grid_partial = 'partials/format_table.html' %}
+  {% set stats_partial = 'partials/format_stats.html' %}
+  {% set is_table = true %} {% include 'partials/grid_list_layout.html' %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}
