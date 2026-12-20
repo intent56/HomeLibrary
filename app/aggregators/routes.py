@@ -7,7 +7,9 @@ from flask import (
     request,
     redirect,
     flash,
+    jsonify,
 )
+import urllib.parse
 from app.extensions import db
 from app.models.main import Aggregator
 from app.main.forms import FormAggregator
@@ -20,6 +22,9 @@ from config import Config
 #toggle_aggregator_htmx
 #delete_aggregator_htmx
 #delete_aggregator
+#get_aggregators (API)
+#go_alib (API)
+
 
 @bp.route('/aggregators')
 def aggregator_list():
@@ -141,3 +146,36 @@ def delete_aggregator(aggregator_id):
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
     return redirect(url_for('aggregators.aggregator_list', page=page, search=search))
+
+
+# ============================================================
+# API
+# ============================================================
+
+@bp.route('/api/aggregators')
+def get_aggregators():
+    """API: получить список активных агрегаторов (JSON)."""
+    aggregators = Aggregator.query.filter_by(is_active=True).order_by(Aggregator.name).all()
+    return jsonify([{
+        'id': a.id,
+        'name': a.name,
+        'code': a.code,
+        'url_template': a.url_template,
+        'icon': a.icon or 'bi-box-seam',
+        'search_type': a.search_type or 'standard',
+    } for a in aggregators])
+
+
+@bp.route('/go/alib')
+def go_alib():
+    """Перенаправление на alib.ru с корректной кодировкой запроса (Windows-1251)."""
+    query = request.args.get('q', '').strip()
+
+    if not query:
+        flash('Пожалуйста, введите запрос для поиска на Alib.ru.', 'warning')
+        return redirect(url_for('main.add_book'))
+
+    encoded_query = urllib.parse.quote(query, encoding='windows-1251')
+    alib_url = f'https://www.alib.ru/find3.php4?tfind={encoded_query}'
+
+    return redirect(alib_url)
