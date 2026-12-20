@@ -15,3 +15,8 @@ app/sources/__pycache__/
 app/models/__pycache__/
 app/uploads/
 migrations/
+.prettierrc
+package-lock.json
+package.json
+node_modules/
+.vscode/

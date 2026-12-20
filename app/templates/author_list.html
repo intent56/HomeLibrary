@@ -1,10 +1,35 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set grid_id = 'authorGridContainer' %} {% set list_endpoint =
-'authors.author_list' %} {% set add_endpoint = 'authors.add_author' %} {% set
-title = 'Список авторов' %} {% set title_icon = 'bi-people' %} {% set
-total_label = 'Всего авторов' %} {% set total_value = total_authors %} {% set
-add_label = 'Добавить автора' %} {% set search_placeholder = 'Поиск по ФИО,
-фамилии...' %} {% set grid_partial = 'partials/author_grid.html' %} {% include
-'partials/grid_list_layout.html' %} {% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set grid_id = "authorGridContainer" %}
+  {% set list_endpoint = "authors.author_list" %}
+  {% set add_endpoint = "authors.add_author" %}
+  {%
+    set
+    title = 'Список авторов'
+  %}
+  {% set title_icon = "bi-people" %}
+  {%
+    set
+    total_label = 'Всего авторов'
+  %}
+  {% set total_value = total_authors %}
+  {%
+    set
+    add_label = 'Добавить автора'
+  %}
+  {%
+    set search_placeholder = 'Поиск по ФИО,
+    фамилии...'
+  %}
+  {% set grid_partial = "partials/author_grid.html" %}
+  {%
+    include
+    "partials/grid_list_layout.html"
+  %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

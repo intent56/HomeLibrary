@@ -2,94 +2,69 @@
 content %}
 <div class="row">
   <div class="col-12">
-    <div
-      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
-    >
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
       <div class="text-center text-md-start mb-3 mb-md-0">
         <h2 class="main-text-color">
           <i class="bi bi-link-45deg"></i> Справочник агрегаторов
         </h2>
-        <strong class="main-text-color"
-          >Всего агрегаторов: {{ total_aggregators }}</strong
-        >
+        <strong class="main-text-color">Всего агрегаторов: {{ total_aggregators }}</strong>
       </div>
       <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <a
-          href="{{ url_for('main.index') }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
+        <a href="{{ url_for('main.index') }}"
+           class="btn btn-outline-light d-flex align-items-center">
           <i class="bi bi-house me-1"></i> На главную
         </a>
-        <a
-          href="{{ url_for('aggregators.add_aggregator') }}"
-          class="btn btn-edit d-flex align-items-center"
-        >
+        <a href="{{ url_for('aggregators.add_aggregator') }}"
+           class="btn btn-edit d-flex align-items-center">
           <i class="bi bi-plus-circle me-1"></i> Добавить агрегатор
         </a>
       </div>
     </div>
-
     <div class="search-fields-container">
       <div class="row g-3">
         <div class="col-md-10">
           <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
+            <span class="input-group-text bg-transparent main-text-color border-light">
               <i class="bi bi-search"></i>
             </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="searchInput"
-              name="search"
-              placeholder="Поиск по названию, коду или URL..."
-              value="{{ search or '' }}"
-              hx-get="{{ url_for('aggregators.aggregator_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#aggregatorTableContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-            <span
-              class="input-group-text bg-transparent border-light"
-              id="loadingIndicator"
-              style="display: none"
-            >
-              <span
-                class="spinner-border spinner-border-sm main-text-color"
-                role="status"
-              ></span>
+            <input type="text"
+                   class="form-control bg-transparent main-text-color border-light"
+                   id="searchInput"
+                   name="search"
+                   placeholder="Поиск по названию, коду или URL..."
+                   value="{{ search or '' }}"
+                   hx-get="{{ url_for('aggregators.aggregator_list') }}"
+                   hx-trigger="keyup changed delay:300ms"
+                   hx-target="#aggregatorTableContainer"
+                   hx-indicator="#loadingIndicator"
+                   hx-push-url="true"
+                   hx-vals='{"page": 1}' />
+            <span class="input-group-text bg-transparent border-light"
+                  id="loadingIndicator"
+                  style="display: none">
+              <span class="spinner-border spinner-border-sm main-text-color"
+                    role="status"></span>
             </span>
           </div>
         </div>
         <div class="col-md-2">
-          <button
-            class="btn btn-outline-light d-flex align-items-center"
-            onclick="resetSearch()"
-          >
+          <button class="btn btn-outline-light d-flex align-items-center"
+                  onclick="resetSearch()">
             <i class="bi bi-arrow-counterclockwise"></i> Сброс
           </button>
         </div>
       </div>
       <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount"
-          >Найдено: {{ pagination.total }}</span
-        >
+        <span class="text-white-50 small" id="resultCount">Найдено: {{ pagination.total }}</span>
       </div>
     </div>
-
-    <div
-      id="aggregatorTableContainer"
-      class="w-100 table-container"
-      data-list-url="{{ url_for('aggregators.aggregator_list') }}"
-      data-total="{{ pagination.total }}"
-    >
-      {% include 'partials/aggregator_table.html' %}
-    </div>
+    <div id="aggregatorTableContainer"
+         class="w-100 table-container"
+         data-list-url="{{ url_for('aggregators.aggregator_list') }}"
+         data-total="{{ pagination.total }}">{% include "partials/aggregator_table.html" %}</div>
   </div>
 </div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

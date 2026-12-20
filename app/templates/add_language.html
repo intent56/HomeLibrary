@@ -1,118 +1,142 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set add_title = 'Добавление языка' %} {% set add_icon =
-'bi-plus-circle' %} {% set back_url = url_for('languages.language_list') %} {%
-include 'partials/add_page_header.html' %}
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set add_title = 'Добавление языка' %}
+  {%
+    set add_icon =
+    'bi-plus-circle'
+  %}
+  {% set back_url = url_for('languages.language_list') %}
+  {% include 'partials/add_page_header.html' %}
 
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <form
-      method="POST"
-      action="{{ url_for('languages.add_language') }}"
-      novalidate
-    >
-      {{ form.csrf_token }}
-      <input type="hidden" name="book_id" value="{{ book_id }}" />
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <form
+        method="POST"
+        action="{{ url_for('languages.add_language') }}"
+        novalidate
+      >
+        {{ form.csrf_token }}
+        <input type="hidden" name="book_id" value="{{ book_id }}" />
 
-      <div class="card shadow-sm mb-4 transparent-card">
-        <div class="card-header transparent-card-header">
-          <ul
-            class="nav nav-tabs card-header-tabs"
-            id="languageTabs"
-            data-tabs-id="languageTabs"
-            role="tablist"
-          >
-            <li class="nav-item" role="presentation">
-              <button
-                class="nav-link active"
-                id="main-tab"
-                data-bs-toggle="tab"
-                data-bs-target="#main"
-                type="button"
-                role="tab"
-              >
-                <i class="bi bi-info-circle"></i> Основное
-              </button>
-            </li>
-          </ul>
-        </div>
-        <div class="card-body transparent-card-body">
-          <div class="tab-content" id="languageTabsContent">
-            <div class="tab-pane fade show active" id="main" role="tabpanel">
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    {{ form.code.label(class="form-label fw-bold
-                    main-text-color") }}
-                    <span class="text-danger">*</span>
-                    {{ form.code(class="form-control custom-input" + ("
-                    is-invalid" if form.code.errors else ""),
-                    placeholder="Например: 'ru'", id="languageCode") }} {% if
-                    form.code.errors %}
-                    <div class="invalid-feedback d-block">
-                      {% for error in form.code.errors %}{{ error }}{% endfor %}
-                    </div>
-                    {% endif %}
-                    <div class="form-text text-white-50">
-                      Код языка (например: ru, en, fr, de)
-                    </div>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="mb-3">
-                    {{ form.name.label(class="form-label fw-bold
-                    main-text-color") }}
-                    <span class="text-danger">*</span>
-                    {{ form.name(class="form-control custom-input" + ("
-                    is-invalid" if form.name.errors else ""),
-                    placeholder="Например: 'русский'", id="languageName") }} {%
-                    if form.name.errors %}
-                    <div class="invalid-feedback d-block">
-                      {% for error in form.name.errors %}{{ error }}{% endfor %}
-                    </div>
-                    {% endif %}
-                    <div class="form-text text-white-50">Название языка</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mb-3">
-                {{ form.comment.label(class="form-label fw-bold
-                main-text-color") }} {{ form.comment(class="form-control
-                custom-input", rows="3", placeholder="Например: 'Русский язык'")
-                }}
-                <div class="form-text text-white-50">
-                  Комментарии, примечания
-                </div>
-              </div>
-
-              <div class="alert alert-info transparent-alert mt-3">
-                <i class="bi bi-info-circle main-text-color"></i>
-                <strong class="main-text-color">Книг на этом языке:</strong>
-                <span class="main-text-color">0</span>
-                <span class="ms-3 text-white-50 small"
-                  >(будут добавляться при редактировании книг)</span
+        <div class="card shadow-sm mb-4 transparent-card">
+          <div class="card-header transparent-card-header">
+            <ul
+              class="nav nav-tabs card-header-tabs"
+              id="languageTabs"
+              data-tabs-id="languageTabs"
+              role="tablist"
+            >
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="main-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#main"
+                  type="button"
+                  role="tab"
                 >
+                  <i class="bi bi-info-circle"></i> Основное
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body transparent-card-body">
+            <div class="tab-content" id="languageTabsContent">
+              <div class="tab-pane fade show active" id="main" role="tabpanel">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      {{
+                        form.code.label(class="form-label fw-bold
+                        main-text-color")
+                      }}
+                      <span class="text-danger">*</span>
+                      {{
+                        form.code(class="form-control custom-input" + ("
+                        is-invalid" if form.code.errors else ""),
+                        placeholder="Например: 'ru'", id="languageCode")
+                      }}
+                      {%
+                        if
+                        form.code.errors
+                      %}
+                        <div class="invalid-feedback d-block">
+                          {% for error in form.code.errors %}{{ error }}{% endfor %}
+                        </div>
+                      {% endif %}
+                      <div class="form-text text-white-50">
+                        Код языка (например: ru, en, fr, de)
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      {{
+                        form.name.label(class="form-label fw-bold
+                        main-text-color")
+                      }}
+                      <span class="text-danger">*</span>
+                      {{
+                        form.name(class="form-control custom-input" + ("
+                        is-invalid" if form.name.errors else ""),
+                        placeholder="Например: 'русский'", id="languageName")
+                      }}
+                      {% if form.name.errors %}
+                        <div class="invalid-feedback d-block">
+                          {% for error in form.name.errors %}{{ error }}{% endfor %}
+                        </div>
+                      {% endif %}
+                      <div class="form-text text-white-50">Название языка</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  {{
+                    form.comment.label(class="form-label fw-bold
+                    main-text-color")
+                  }}
+                  {{
+                    form.comment(class="form-control
+                    custom-input", rows="3", placeholder="Например: 'Русский язык'")
+                  }}
+                  <div class="form-text text-white-50">
+                    Комментарии, примечания
+                  </div>
+                </div>
+
+                <div class="alert alert-info transparent-alert mt-3">
+                  <i class="bi bi-info-circle main-text-color"></i>
+                  <strong class="main-text-color">Книг на этом языке:</strong>
+                  <span class="main-text-color">0</span>
+                  <span class="ms-3 text-white-50 small"
+                    >(будут добавляться при редактировании книг)</span
+                  >
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {% include 'partials/add_form_actions.html' %}
-    </form>
+        {% include 'partials/add_form_actions.html' %}
+      </form>
+    </div>
   </div>
-</div>
-{% endblock %} {% block scripts %}
-<script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    // Автоматическое преобразование кода языка в нижний регистр
-    var codeInput = document.getElementById("languageCode");
-    if (codeInput) {
-      codeInput.addEventListener("input", function () {
-        this.value = this.value.toLowerCase();
-      });
-    }
-  });
-</script>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/add_form.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Автоматическое преобразование кода языка в нижний регистр
+      var codeInput = document.getElementById("languageCode");
+      if (codeInput) {
+        codeInput.addEventListener("input", function () {
+          this.value = this.value.toLowerCase();
+        });
+      }
+    });
+  </script>
 {% endblock %}
