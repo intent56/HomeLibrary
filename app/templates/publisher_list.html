@@ -1,11 +1,25 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set grid_id = 'publisherGridContainer' %} {% set list_endpoint =
-'publishers.publisher_list' %} {% set add_endpoint = 'publishers.add_publisher'
-%} {% set title = 'Список издателей' %} {% set title_icon = 'bi-building' %} {%
-set total_label = 'Всего издателей' %} {% set total_value = total_publishers %}
-{% set add_label = 'Добавить издателя' %} {% set search_placeholder = 'Поиск по
-названию издателя...' %} {% set grid_partial = 'partials/publisher_grid.html' %}
-{% include 'partials/grid_list_layout.html' %} {% endblock %} {% block scripts
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
 %}
-<script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
+  {% set grid_id = 'publisherGridContainer' %}
+  {%
+    set list_endpoint =
+    'publishers.publisher_list'
+  %}
+  {% set add_endpoint = 'publishers.add_publisher' %}
+  {% set title = 'Список издателей' %} {% set title_icon = 'bi-building' %}
+  {% set total_label = 'Всего издателей' %}
+  {% set total_value = total_publishers %}
+  {% set add_label = 'Добавить издателя' %}
+  {%
+    set search_placeholder = 'Поиск по
+    названию издателя...'
+  %}
+  {% set grid_partial = 'partials/publisher_grid.html' %}
+  {% include 'partials/grid_list_layout.html' %}
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/grid_list.js') }}"></script>
 {% endblock %}

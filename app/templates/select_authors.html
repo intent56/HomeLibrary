@@ -1,36 +1,103 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %} {% set select_title = 'Выбор авторов для книги' %} {% set select_icon
-= 'bi-people' %} {% set select_entity_label = 'авторов' %} {% set
-select_entity_label_singular = 'автора' %} {% set select_search_endpoint =
-'authors.search_authors' %} {% set select_add_endpoint = 'authors.add_author' %}
-{% set select_search_input_id = 'authorSearch' %} {% set select_search_icon =
-'bi-person' %} {% set select_search_label = 'Введите фамилию, имя или ФИО
-автора' %} {% set select_search_placeholder = 'Начните вводить фамилию
-автора...' %} {% set select_selected = selected_authors %} {% set
-select_pending_added = pending_added %} {% set select_pending_removed =
-pending_removed %} {% set select_item_class = 'author-item' %} {% set
-select_item_id_attr = 'data-author-id' %} {% set select_item_id_attr_name =
-'author-id' %} {% set select_item_icon = 'bi-person-circle' %} {% set
-select_item_name_attr = 'fio' %} {% set select_remove_class =
-'remove-author-btn' %} {% set select_add_class = 'add-author-btn' %} {% set
-select_save_endpoint = 'authors.save_authors_changes' %} {% set
-select_cancel_endpoint = 'authors.cancel_authors_changes' %} {% set
-select_count_id = 'authorCount' %} {% set select_list_id = 'authorList' %} {%
-set select_empty_icon = 'bi-person-x' %} {% set select_empty_text = 'Авторы не
-выбраны' %} {% set select_search_hint = 'Используйте поиск выше, чтобы добавить
-авторов' %} {% include 'partials/select_layout.html' %} {% endblock %} {% block
-scripts %}
-<div
-  id="selectEntityConfig"
-  data-entity="author"
-  data-add-url="{{ url_for('authors.add_author_to_book_session', book_id=book.id) }}"
-  data-remove-url="{{ url_for('authors.remove_author_from_book_session', book_id=book.id, author_id=0) }}"
-  data-id-param="author_id"
-  data-original-ids="{{ original_author_ids|tojson }}"
-  data-pending-added="{{ pending_added|tojson }}"
-  data-pending-removed="{{ pending_removed|tojson }}"
-  data-csrf="{{ csrf_token() }}"
-  data-book-detail-url="{{ url_for('main.book_detail', book_id=book.id) }}"
-></div>
-<script src="{{ url_for('static', filename='js/select_entity.js') }}"></script>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  {% set select_title = 'Выбор авторов для книги' %}
+  {%
+    set select_icon
+    = 'bi-people'
+  %}
+  {% set select_entity_label = 'авторов' %}
+  {%
+    set
+    select_entity_label_singular = 'автора'
+  %}
+  {%
+    set select_search_endpoint =
+    'authors.search_authors'
+  %}
+  {% set select_add_endpoint = 'authors.add_author' %}
+  {% set select_search_input_id = 'authorSearch' %}
+  {%
+    set select_search_icon =
+    'bi-person'
+  %}
+  {%
+    set select_search_label = 'Введите фамилию, имя или ФИО
+    автора'
+  %}
+  {%
+    set select_search_placeholder = 'Начните вводить фамилию
+    автора...'
+  %}
+  {% set select_selected = selected_authors %}
+  {%
+    set
+    select_pending_added = pending_added
+  %}
+  {%
+    set select_pending_removed =
+    pending_removed
+  %}
+  {% set select_item_class = 'author-item' %}
+  {%
+    set
+    select_item_id_attr = 'data-author-id'
+  %}
+  {%
+    set select_item_id_attr_name =
+    'author-id'
+  %}
+  {% set select_item_icon = 'bi-person-circle' %}
+  {%
+    set
+    select_item_name_attr = 'fio'
+  %}
+  {%
+    set select_remove_class =
+    'remove-author-btn'
+  %}
+  {% set select_add_class = 'add-author-btn' %}
+  {%
+    set
+    select_save_endpoint = 'authors.save_authors_changes'
+  %}
+  {%
+    set
+    select_cancel_endpoint = 'authors.cancel_authors_changes'
+  %}
+  {%
+    set
+    select_count_id = 'authorCount'
+  %}
+  {% set select_list_id = 'authorList' %}
+  {% set select_empty_icon = 'bi-person-x' %}
+  {%
+    set select_empty_text = 'Авторы не
+    выбраны'
+  %}
+  {%
+    set select_search_hint = 'Используйте поиск выше, чтобы добавить
+    авторов'
+  %}
+  {% include 'partials/select_layout.html' %}
+{% endblock %}
+{%
+  block
+  scripts
+%}
+  <div
+    id="selectEntityConfig"
+    data-entity="author"
+    data-add-url="{{ url_for('authors.add_author_to_book_session', book_id=book.id) }}"
+    data-remove-url="{{ url_for('authors.remove_author_from_book_session', book_id=book.id, author_id=0) }}"
+    data-id-param="author_id"
+    data-original-ids="{{ original_author_ids|tojson }}"
+    data-pending-added="{{ pending_added|tojson }}"
+    data-pending-removed="{{ pending_removed|tojson }}"
+    data-csrf="{{ csrf_token() }}"
+    data-book-detail-url="{{ url_for('main.book_detail', book_id=book.id) }}"
+  ></div>
+  <script src="{{ url_for('static', filename='js/select_entity.js') }}"></script>
 {% endblock %}

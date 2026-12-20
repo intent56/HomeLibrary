@@ -1,140 +1,150 @@
-{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %} {% block
-content %}
-<div class="row">
-  <div class="col-12">
-    <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
-    <div
-      class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
-    >
-      <div class="text-center text-md-start mb-3 mb-md-0">
-        <h2 class="main-text-color">
-          <i class="bi bi-globe"></i> Список языков
-        </h2>
-        <strong class="text-white">Всего языков: {{ total_languages }}</strong>
+{% extends "base.html" %} {% block body_class %}bg-page1{% endblock %}
+{%
+  block
+  content
+%}
+  <div class="row">
+    <div class="col-12">
+      <!-- 1. ЗАГОЛОВОК СТРАНИЦЫ: белый цвет -->
+      <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4"
+      >
+        <div class="text-center text-md-start mb-3 mb-md-0">
+          <h2 class="main-text-color">
+            <i class="bi bi-globe"></i> Список языков
+          </h2>
+          <strong class="text-white"
+            >Всего языков: {{ total_languages }}</strong
+          >
+        </div>
+        <div class="d-flex gap-2 flex-wrap justify-content-center">
+          <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
+          <a
+            href="{{ url_for('main.index') }}"
+            class="btn btn-outline-light d-flex align-items-center"
+          >
+            <i class="bi bi-house me-1"></i> На главную
+          </a>
+          <a
+            href="{{ url_for('languages.add_language') }}"
+            class="btn btn-edit"
+          >
+            <i class="bi bi-plus-circle me-1"></i> Добавить язык
+          </a>
+        </div>
       </div>
-      <div class="d-flex gap-2 flex-wrap justify-content-center">
-        <!-- 2. КНОПКА "НА ГЛАВНУЮ" - БЕЛЫЙ ТЕКСТ -->
-        <a
-          href="{{ url_for('main.index') }}"
-          class="btn btn-outline-light d-flex align-items-center"
-        >
-          <i class="bi bi-house me-1"></i> На главную
-        </a>
-        <a href="{{ url_for('languages.add_language') }}" class="btn btn-edit">
-          <i class="bi bi-plus-circle me-1"></i> Добавить язык
-        </a>
-      </div>
-    </div>
 
-    <!-- 3. ПОИСК БЕЗ ПОДЛОЖКИ С БЕЛОЙ РАМКОЙ -->
-    <div
-      class="search-fields-container"
-      style="
+      <!-- 3. ПОИСК БЕЗ ПОДЛОЖКИ С БЕЛОЙ РАМКОЙ -->
+      <div
+        class="search-fields-container"
+        style="
         border: 2px solid rgba(255, 255, 255, 0.5) !important;
         border-radius: 8px;
         padding: 1rem;
         background: transparent;
       "
-    >
-      <div class="row g-3">
-        <div class="col-md-10">
-          <div class="input-group">
-            <span
-              class="input-group-text bg-transparent main-text-color border-light"
-            >
-              <i class="bi bi-search"></i>
-            </span>
-            <input
-              type="text"
-              class="form-control bg-transparent main-text-color border-light"
-              id="searchInput"
-              name="search"
-              placeholder="Поиск по названию или коду языка..."
-              value="{{ search or '' }}"
-              hx-get="{{ url_for('languages.language_list') }}"
-              hx-trigger="keyup changed delay:300ms"
-              hx-target="#languageGridContainer"
-              hx-indicator="#loadingIndicator"
-              hx-push-url="true"
-              hx-vals='{"page": 1}'
-            />
-            <span
-              class="input-group-text bg-transparent border-light"
-              id="loadingIndicator"
-              style="display: none"
-            >
+      >
+        <div class="row g-3">
+          <div class="col-md-10">
+            <div class="input-group">
               <span
-                class="spinner-border spinner-border-sm main-text-color"
-                role="status"
-              ></span>
-            </span>
+                class="input-group-text bg-transparent main-text-color border-light"
+              >
+                <i class="bi bi-search"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control bg-transparent main-text-color border-light"
+                id="searchInput"
+                name="search"
+                placeholder="Поиск по названию или коду языка..."
+                value="{{ search or '' }}"
+                hx-get="{{ url_for('languages.language_list') }}"
+                hx-trigger="keyup changed delay:300ms"
+                hx-target="#languageGridContainer"
+                hx-indicator="#loadingIndicator"
+                hx-push-url="true"
+                hx-vals='{"page": 1}'
+              />
+              <span
+                class="input-group-text bg-transparent border-light"
+                id="loadingIndicator"
+                style="display: none"
+              >
+                <span
+                  class="spinner-border spinner-border-sm main-text-color"
+                  role="status"
+                ></span>
+              </span>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <button
+              class="btn btn-outline-light d-flex align-items-center"
+              onclick="resetSearch()"
+            >
+              <i class="bi bi-arrow-counterclockwise"></i> Сброс
+            </button>
           </div>
         </div>
-        <div class="col-md-2">
-          <button
-            class="btn btn-outline-light d-flex align-items-center"
-            onclick="resetSearch()"
-          >
-            <i class="bi bi-arrow-counterclockwise"></i> Сброс
-          </button>
+        <div class="mt-2">
+          <span class="text-white-50 small" id="resultCount">
+            Найдено: {{ pagination.total }}
+          </span>
         </div>
       </div>
-      <div class="mt-2">
-        <span class="text-white-50 small" id="resultCount">
-          Найдено: {{ pagination.total }}
-        </span>
+
+      <!-- Контейнер для сетки языков -->
+      <div id="languageGridContainer">
+        {% include 'partials/language_grid.html' %}
       </div>
     </div>
-
-    <!-- Контейнер для сетки языков -->
-    <div id="languageGridContainer">
-      {% include 'partials/language_grid.html' %}
-    </div>
   </div>
-</div>
 
-<script>
-  function resetSearch() {
-    document.getElementById("searchInput").value = "";
+  <script>
+    function resetSearch() {
+      document.getElementById("searchInput").value = "";
 
-    htmx.ajax("GET", '{{ url_for("languages.language_list") }}', {
-      target: "#languageGridContainer",
-      values: { page: 1 },
+      htmx.ajax("GET", '{{ url_for("languages.language_list") }}', {
+        target: "#languageGridContainer",
+        values: { page: 1 },
+      });
+    }
+
+    // Обновление счётчика «Найдено» после HTMX-свопа.
+    // Источник истины — data-total на .pagination-container внутри
+    // partials/language_grid.html (туда передаётся pagination.total).
+    document.body.addEventListener("htmx:afterSwap", function (evt) {
+      if (evt.detail.target.id !== "languageGridContainer") return;
+
+      const paginationEl = document.querySelector(
+        "#languageGridContainer .pagination-container",
+      );
+      let total = paginationEl
+        ? parseInt(paginationEl.dataset.total, 10)
+        : null;
+
+      // Fallback: если пагинации нет (одна страница) — считаем карточки
+      if (total === null || isNaN(total)) {
+        total = document.querySelectorAll(
+          "#languageGridContainer .card.h-100",
+        ).length;
+      }
+
+      const resultCount = document.getElementById("resultCount");
+      if (resultCount) {
+        resultCount.textContent = `Найдено: ${total}`;
+      }
     });
-  }
 
-  // Обновление счётчика «Найдено» после HTMX-свопа.
-  // Источник истины — data-total на .pagination-container внутри
-  // partials/language_grid.html (туда передаётся pagination.total).
-  document.body.addEventListener("htmx:afterSwap", function (evt) {
-    if (evt.detail.target.id !== "languageGridContainer") return;
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("searchInput");
+      const urlParams = new URLSearchParams(window.location.search);
+      const search = urlParams.get("search");
 
-    const paginationEl = document.querySelector(
-      "#languageGridContainer .pagination-container",
-    );
-    let total = paginationEl ? parseInt(paginationEl.dataset.total, 10) : null;
-
-    // Fallback: если пагинации нет (одна страница) — считаем карточки
-    if (total === null || isNaN(total)) {
-      total = document.querySelectorAll(
-        "#languageGridContainer .card.h-100",
-      ).length;
-    }
-
-    const resultCount = document.getElementById("resultCount");
-    if (resultCount) {
-      resultCount.textContent = `Найдено: ${total}`;
-    }
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("searchInput");
-    const urlParams = new URLSearchParams(window.location.search);
-    const search = urlParams.get("search");
-
-    if (search) {
-      searchInput.value = search;
-    }
-  });
-</script>
+      if (search) {
+        searchInput.value = search;
+      }
+    });
+  </script>
 {% endblock %}
