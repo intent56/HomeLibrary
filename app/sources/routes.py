@@ -84,7 +84,7 @@ def add_source():
         try:
             source = Source()
             form.populate_obj(source)
-            source.created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            source.created_at = datetime.now()
             db.session.add(source)
             db.session.commit()
             flash('Источник успешно добавлен!', 'success')

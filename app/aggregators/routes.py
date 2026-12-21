@@ -71,7 +71,7 @@ def add_aggregator():
         try:
             aggregator = Aggregator()
             form.populate_obj(aggregator)
-            aggregator.created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            aggregator.created_at = datetime.now()
             db.session.add(aggregator)
             db.session.commit()
             flash('Агрегатор успешно добавлен!', 'success')

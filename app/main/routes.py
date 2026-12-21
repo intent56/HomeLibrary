@@ -371,7 +371,7 @@ def init_db():
                 chk_authors=data['chk_authors'],
                 chk_interpreters=data['chk_interpreters'],
                 comment=data['comment'],
-                created_at=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                created_at=datetime.now()
             )
             db.session.add(source)
 
@@ -427,7 +427,7 @@ def init_db():
                 icon=data['icon'],
                 search_type=data['search_type'],
                 comment=data['comment'],
-                created_at=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                created_at=datetime.now()
             )
             db.session.add(aggregator)
 
