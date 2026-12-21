@@ -108,15 +108,11 @@ def toggle_aggregator_htmx(aggregator_id):
     try:
         aggregator.is_active = not aggregator.is_active
         db.session.commit()
-
-        if aggregator.is_active:
-            return '<span class="badge status-badge">Активен</span>'
-        else:
-            return '<span class="badge status-badge">Неактивен</span>'
+        return render_template('aggregators/partials/aggregator_row.html', aggregator=aggregator)
     except SQLAlchemyError as e:
         db.session.rollback()
         return '<span class="badge status-badge">Ошибка</span>', 500
-
+    
 
 @bp.route('/aggregator/<int:aggregator_id>/delete-htmx', methods=['DELETE'])
 def delete_aggregator_htmx(aggregator_id):

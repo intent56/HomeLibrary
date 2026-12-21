@@ -121,15 +121,11 @@ def toggle_source_htmx(source_id):
     try:
         source.is_active = not source.is_active
         db.session.commit()
-
-        if source.is_active:
-            return '<span class="badge status-badge">Активен</span>'
-        else:
-            return '<span class="badge status-badge">Неактивен</span>'
+        return render_template('sources/partials/source_row.html', source=source)
     except SQLAlchemyError as e:
         db.session.rollback()
         return '<span class="badge status-badge">Ошибка</span>', 500
-
+    
 
 @bp.route('/source/<int:source_id>/delete-htmx', methods=['DELETE'])
 def delete_source_htmx(source_id):
