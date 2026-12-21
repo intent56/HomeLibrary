@@ -23,47 +23,45 @@
       <span class="badge status-badge">Неактивен</span>
     {% endif %}
   </td>
-  <td>
-    <div class="text-center">
-      <div class="btn-group btn-group-sm" role="group">
-        <a
-          href="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
-          class="btn btn-outline-light"
-          title="Редактировать"
-        >
-          <i class="bi bi-pencil main-text-color"></i>
-        </a>
-        <button
-          type="button"
-          class="btn btn-outline-light toggle-btn"
-          hx-post="{{ url_for('aggregators.toggle_aggregator_htmx', aggregator_id=aggregator.id) }}"
-          hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
-          hx-target="#aggregator-row-{{ aggregator.id }}"
-          hx-swap="outerHTML"
-          hx-indicator="#loading-{{ aggregator.id }}"
-          title="{% if aggregator.is_active %}Деактивировать{% else %}Активировать{% endif %}"
-        >
-          <i
-            class="bi main-text-color bi-{% if aggregator.is_active %}pause-circle{% else %}play-circle{% endif %}"
-          ></i>
-          <span id="loading-{{ aggregator.id }}" class="htmx-indicator">
-            <span class="spinner-border spinner-border-sm" role="status"></span>
-          </span>
-        </button>
-        <button
-          type="button"
-          class="btn btn-outline-light btn-delete-entity"
-          title="Удалить"
-          data-entity-id="{{ aggregator.id }}"
-          data-entity-name="{{ aggregator.name }}"
-          data-entity-type="агрегатор"
-          data-related-count="0"
-          data-deletable="true"
-          data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id) }}"
-        >
-          <i class="bi bi-trash main-text-color"></i>
-        </button>
-      </div>
+  <td class="text-center align-middle">
+    <div class="btn-group btn-group-sm d-inline-flex" role="group">
+      <a
+        href="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
+        class="btn btn-outline-light d-flex align-items-center justify-content-center action-btn"
+        title="Редактировать"
+      >
+        <i class="bi bi-pencil main-text-color"></i>
+      </a>
+      <button
+        type="button"
+        class="btn btn-outline-light toggle-btn d-flex align-items-center justify-content-center action-btn"
+        hx-post="{{ url_for('aggregators.toggle_aggregator_htmx', aggregator_id=aggregator.id) }}"
+        hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'
+        hx-target="#aggregator-row-{{ aggregator.id }}"
+        hx-swap="outerHTML"
+        hx-indicator="#loading-{{ aggregator.id }}"
+        title="{% if aggregator.is_active %}Деактивировать{% else %}Активировать{% endif %}"
+      >
+        <i
+          class="bi main-text-color bi-{% if aggregator.is_active %}pause-circle{% else %}play-circle{% endif %}"
+        ></i>
+        <span id="loading-{{ aggregator.id }}" class="htmx-indicator">
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-light btn-delete-entity d-flex align-items-center justify-content-center action-btn"
+        title="Удалить"
+        data-entity-id="{{ aggregator.id }}"
+        data-entity-name="{{ aggregator.name }}"
+        data-entity-type="агрегатор"
+        data-related-count="0"
+        data-deletable="true"
+        data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id) }}"
+      >
+        <i class="bi bi-trash main-text-color"></i>
+      </button>
     </div>
   </td>
 </tr>

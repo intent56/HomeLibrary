@@ -2030,3 +2030,27 @@ a.text-light:hover {
 .book-entity-link i {
   color: #000000 !important;
 }
+
+.table .action-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Кнопки действий в таблицах: спиннер HTMX не должен влиять на размер кнопки */
+.table .action-btn {
+  position: relative;
+}
+
+.table .action-btn .htmx-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
