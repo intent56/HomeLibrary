@@ -3,7 +3,7 @@
    Структура:
    1. Переменные и база
    2. Навигация
-   3. Карточки
+   3. Карточки (общие)
    4. Формы
    5. Кнопки
    6. Списки
@@ -13,8 +13,8 @@
    10. Модальные окна, dropdown, badge
    11. HTMX-индикаторы
    12. Анимации
-   13. Компоненты форм (transparent-card, custom-input, btn-edit, ...)
-   14. Специфичные компоненты (обложки, комментарии, карточки)
+   13. Grid-карточки
+   14. Вкладки
    15. Фоны страниц
    16. Адаптивность
    17. Модалки поиска
@@ -52,7 +52,7 @@ body {
   margin-right: 8px;
 }
 
-/* ===== 3. Карточки ===== */
+/* ===== 3. Карточки (общие) ===== */
 .card {
   border: none;
   border-radius: 12px;
@@ -80,6 +80,111 @@ body {
 
 .card-body {
   padding: 1.5rem;
+}
+
+.card .card-body {
+  padding: 1rem 1.25rem;
+}
+
+.card .card-title {
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+  margin-bottom: 0.25rem;
+}
+
+.card h2,
+.card h3 {
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* Прозрачная карточка — убираем все фоны у неё и вложенных элементов.
+   !important нужен, чтобы перебить .bg-page1 .card (специфичность 0,2,0)
+   и .card-body / .card-header из Bootstrap. */
+.transparent-card,
+.transparent-card .card-body,
+.transparent-card .card-header,
+.transparent-card .card-footer,
+.transparent-card .table,
+.transparent-card .table-responsive,
+.transparent-card thead,
+.transparent-card tbody,
+.transparent-card tr,
+.transparent-card td,
+.transparent-card th {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Прозрачная карточка — только рамка */
+.transparent-card {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Отключаем hover-подъём у прозрачных карточек (форма не «прыгает») */
+.card.transparent-card:hover {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.transparent-card-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* Футер прозрачной карточки */
+.transparent-card-footer {
+  background: transparent !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 0.75rem 1rem;
+}
+
+/* Пустые состояния внутри прозрачных карточек — без белой подложки */
+.transparent-card .text-center.py-4 {
+  background-color: transparent !important;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+}
+
+/* Пустые состояния (общий) */
+.text-center.py-4 i {
+  opacity: 0.5;
+}
+
+.text-center.py-4 {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 2rem !important;
+}
+
+/* Стиль для карточек статистики */
+.transparent-card-stat {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  transition: all 0.3s ease;
+  color: #ffffff !important;
+}
+
+.transparent-card-stat:hover {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Стили для ховеров карточек */
+.hover-lift {
+  transition:
+    transform 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
 }
 
 /* ===== 4. Формы ===== */
@@ -132,11 +237,11 @@ body {
   box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
 }
 
-/* Поле поиска в списках (author_list, interpreter_list, ...) — 
+/* Поле поиска в списках (author_list, interpreter_list, ...) —
    чёрный фон, белый текст при вводе, золотой placeholder */
 .form-control.bg-transparent {
   background-color: #000000 !important;
-  color: #ffffff !important; /* ← белый текст при вводе */
+  color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.3) !important;
   transition: background-color 0.2s;
   font-weight: normal;
@@ -145,7 +250,7 @@ body {
 }
 
 .form-control.bg-transparent::placeholder {
-  color: var(--main-color) !important; /* ← золотой placeholder */
+  color: var(--main-color) !important;
   font-weight: normal;
   text-shadow: none !important;
   opacity: 1 !important;
@@ -196,325 +301,6 @@ textarea.form-control:not(:placeholder-shown) {
 /* Поля с файлами */
 .input-group-text {
   background-color: #f8f9fa;
-}
-
-/* ===== 5. Кнопки ===== */
-.btn {
-  border-radius: 8px;
-  font-weight: 500;
-  padding: 0.5rem 1.5rem;
-  transition: all 0.2s;
-}
-
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.btn-lg {
-  padding: 0.75rem 2rem;
-}
-
-/* ===== 6. Списки ===== */
-.list-group-item {
-  border: none;
-  border-bottom: 1px solid #e9ecef;
-  padding: 0.75rem 1.25rem;
-  transition: all 0.2s;
-}
-
-.list-group-item:last-child {
-  border-bottom: none;
-}
-
-.list-group-item:hover {
-  background-color: #f8f9fa;
-  transform: translateX(4px);
-}
-
-/*  ПРОЗРАЧНЫЙ LIST-GROUP */
-.transparent-list-group-item {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #ffffff !important;
-  transition: all 0.2s;
-}
-
-.transparent-list-group-item:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* ===== 7. Уведомления ===== */
-.alert {
-  border-radius: 12px;
-  border: none;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.alert i {
-  margin-right: 8px;
-}
-
-/* ===== 8. Таблицы ===== */
-.table thead th {
-  font-weight: 600;
-  color: #495057;
-  border-bottom: 2px solid #dee2e6;
-  padding: 0.75rem;
-}
-
-.table td {
-  vertical-align: middle;
-  padding: 0.75rem;
-}
-
-.table tbody tr {
-  transition: all 0.2s ease;
-}
-
-.table tbody tr:hover {
-  background-color: rgba(13, 110, 253, 0.05);
-  transform: translateX(2px);
-}
-
-.table td .badge {
-  font-weight: 500;
-  margin-right: 2px;
-  margin-bottom: 2px;
-}
-
-.table td .badge.d-block {
-  display: block !important;
-  margin-bottom: 3px;
-  text-align: left;
-}
-
-.table td small.text-muted {
-  font-size: 0.75rem;
-  display: block;
-  margin-top: 2px;
-}
-
-.table td a.badge {
-  transition: all 0.2s ease;
-}
-
-.table td a.badge:hover {
-  transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.table td a.badge.bg-primary:hover {
-  background-color: #0b5ed7 !important;
-}
-
-.table td a.badge.bg-secondary:hover {
-  background-color: #5a6268 !important;
-}
-
-/* ===== 9. Пагинация ===== */
-.page-link {
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.page-link:hover {
-  background-color: #e9ecef;
-  transform: translateY(-1px);
-}
-
-.page-item.active .page-link {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-}
-
-.page-item.disabled .page-link {
-  cursor: not-allowed;
-}
-
-/* ===== 10. Модальные окна, dropdown, badge ===== */
-.modal-content {
-  border-radius: 12px;
-  border: none;
-}
-
-.modal-header {
-  border-bottom: none;
-  padding: 1.25rem 1.5rem;
-}
-
-.modal-footer {
-  border-top: none;
-  padding: 1.25rem 1.5rem;
-}
-
-.modal-header .modal-title i {
-  margin-right: 8px;
-}
-
-.dropdown-menu {
-  border-radius: 12px;
-  border: none;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-  padding: 0.5rem 0;
-}
-
-.dropdown-item {
-  padding: 0.5rem 1.5rem;
-  transition: all 0.2s;
-}
-
-.dropdown-item:hover {
-  background-color: #f8f9fa;
-  transform: translateX(4px);
-}
-
-.dropdown-item i {
-  margin-right: 8px;
-  width: 20px;
-  text-align: center;
-}
-
-.dropdown-divider {
-  margin: 0.3rem 0;
-}
-
-.badge {
-  padding: 0.35rem 0.65rem;
-  font-weight: 500;
-}
-
-.badge i {
-  margin-right: 4px;
-}
-
-.badge.bg-warning {
-  background-color: rgba(255, 193, 7, 0.7);
-}
-
-.badge.bg-danger {
-  background-color: rgba(220, 53, 69, 0.7);
-}
-
-/* ===== 11. HTMX-индикаторы ===== */
-.htmx-indicator {
-  opacity: 0;
-  transition: opacity 500ms ease-in;
-}
-
-.htmx-request .htmx-indicator {
-  opacity: 1;
-}
-
-.htmx-request.htmx-indicator {
-  opacity: 1;
-}
-
-#bookTableContainer,
-#authorGridContainer,
-#interpreterGridContainer,
-#genreGridContainer,
-#publisherGridContainer {
-  transition: opacity 0.3s ease;
-}
-
-#bookTableContainer.htmx-request,
-#authorGridContainer.htmx-request,
-#interpreterGridContainer.htmx-request,
-#genreGridContainer.htmx-request,
-#publisherGridContainer.htmx-request {
-  opacity: 0.5;
-}
-
-/* ===== 12. Анимации ===== */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.fade-in {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-@keyframes fadeInRow {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.table tbody tr {
-  animation: fadeInRow 0.3s ease;
-}
-
-/* ===== 13. Компоненты форм (общие для edit/add/select) ===== */
-
-/* Прозрачная карточка — убираем все фоны у неё и вложенных элементов.
-   !important нужен, чтобы перебить .bg-page1 .card (специфичность 0,2,0)
-   и .card-body / .card-header из Bootstrap. */
-.transparent-card,
-.transparent-card .card-body,
-.transparent-card .card-header,
-.transparent-card .card-footer,
-.transparent-card .table,
-.transparent-card .table-responsive,
-.transparent-card thead,
-.transparent-card tbody,
-.transparent-card tr,
-.transparent-card td,
-.transparent-card th {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-/* Прозрачная карточка — только рамка */
-.transparent-card {
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-}
-
-/* Отключаем hover-подъём у прозрачных карточек (форма не «прыгает») */
-.card.transparent-card:hover {
-  transform: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-}
-
-.transparent-card-header {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 12px 12px 0 0 !important;
-}
-
-/* Пустые состояния внутри прозрачных карточек — без белой подложки */
-.transparent-card .text-center.py-4 {
-  background-color: transparent !important;
-  border: 1px dashed rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-}
-
-/* Стиль для карточек статистики */
-.transparent-card-stat {
-  background-color: rgba(0, 0, 0, 0.25) !important;
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  transition: all 0.3s ease;
-  color: #ffffff !important;
-}
-
-.transparent-card-stat:hover {
-  background-color: rgba(0, 0, 0, 0.35) !important;
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.8) !important;
 }
 
 /* Поля ввода — чёрный фон, белый текст */
@@ -583,7 +369,6 @@ textarea.form-control:not(:placeholder-shown) {
 }
 
 /* Выбранная/наведённая опция — чёрный текст на золотом */
-/*.custom-select option:checked,*/
 .custom-select option:hover,
 .custom-select option:focus {
   background-color: var(--main-color) !important;
@@ -685,6 +470,46 @@ textarea.form-control:not(:placeholder-shown) {
   box-shadow: 0 0 0 0.2rem rgba(255, 194, 0, 0.4);
 }
 
+/* Чекбоксы языков (edit/add interpreter) */
+.language-check-item {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  transition: all 0.2s;
+}
+
+.language-check-item:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.language-check-item .form-check-input {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  cursor: pointer;
+}
+
+.language-check-item .form-check-input:checked {
+  background-color: var(--main-color) !important;
+  border-color: var(--main-color) !important;
+}
+
+.language-check-item .form-check-input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(255, 194, 0, 0.4);
+  border-color: var(--main-color) !important;
+}
+
+.language-check-item .form-check-label {
+  cursor: pointer;
+  margin-left: 0.5rem;
+}
+
+/* Код языка — чёрный на золотом */
+.lang-code-badge {
+  background-color: var(--main-color) !important;
+  color: #000000 !important;
+  font-weight: 500;
+}
+
 /* Код в form-text */
 code.text-white-50 {
   color: rgba(255, 255, 255, 0.7) !important;
@@ -702,109 +527,26 @@ a.text-light:hover {
   color: #ffffff !important;
 }
 
-/* Предпросмотр иконки */
-#iconPreview {
-  transition: all 0.3s ease;
-}
-
-/* Вкладки */
-.nav-tabs .nav-link {
-  color: rgba(212, 175, 55, 0.8);
-  border: none;
-  padding: 0.5rem 1rem;
-  transition: all 0.2s;
-  font-size: 1.5rem;
-}
-
-.nav-tabs .nav-link:hover {
-  border-color: transparent;
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #d4af37;
-}
-
-.nav-tabs .nav-link.active {
-  color: #d4af37;
-  background-color: rgba(255, 255, 255, 0.2);
-  border-bottom: 2px solid #d4af37;
-}
-
-.nav-tabs .nav-link i {
-  margin-right: 6px;
-}
-
-.card-header-tabs {
-  margin-right: -0.625rem;
-  margin-bottom: -0.75rem;
-  margin-left: -0.625rem;
-  border-bottom: 0;
-}
-
-.tab-pane {
-  padding-top: 1rem;
-}
-
-/* Алерты */
-.custom-alert {
-  background-color: rgba(212, 175, 55, 0.2) !important;
-  backdrop-filter: blur(5px);
-  border: 1px solid var(--main-color) !important;
-  color: #ffffff !important;
-  padding: 0.75rem 1.25rem;
+/* ===== 5. Кнопки ===== */
+.btn {
   border-radius: 8px;
+  font-weight: 500;
+  padding: 0.5rem 1.5rem;
+  transition: all 0.2s;
 }
 
-.custom-alert i {
-  color: var(--main-color) !important;
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.custom-alert .main-text-color {
-  color: #ffffff !important;
+.btn-lg {
+  padding: 0.75rem 2rem;
 }
 
-.transparent-alert {
-  background-color: rgba(13, 202, 240, 0.15) !important;
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(13, 202, 240, 0.3) !important;
-  color: #ffffff !important;
-}
-
-.transparent-alert i {
-  color: var(--main-color) !important;
-}
-
-.transparent-alert .main-text-color {
-  color: #ffffff !important;
-}
-
-/* Прозрачная таблица */
-.transparent-table {
-  width: 100% !important;
-}
-
-.transparent-table thead th {
-  background-color: rgba(0, 0, 0, 0.5) !important;
-  color: var(--main-color) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-.transparent-table tbody tr {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-}
-
-.transparent-table tbody tr:nth-of-type(odd) {
-  background-color: rgba(255, 255, 255, 0.02) !important;
-}
-
-.transparent-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.transparent-table td {
-  color: #ffffff !important;
-}
-
-.transparent-table th {
-  color: var(--main-color) !important;
+.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
 }
 
 /* Кнопки в таблицах */
@@ -883,6 +625,372 @@ a.text-light:hover {
   font-size: 1.1rem;
 }
 
+/* Кнопки действий на страницах выбора (select_interpreters, select_authors, ...) */
+.action-btn {
+  min-width: 180px;
+  justify-content: center;
+  font-size: 1rem;
+  padding: 0.75rem 1.5rem;
+  white-space: nowrap;
+}
+
+/* ===== 6. Списки ===== */
+.list-group-item {
+  border: none;
+  border-bottom: 1px solid #e9ecef;
+  padding: 0.75rem 1.25rem;
+  transition: all 0.2s;
+}
+
+.list-group-item:last-child {
+  border-bottom: none;
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(4px);
+}
+
+/* ПРОЗРАЧНЫЙ LIST-GROUP */
+.transparent-list-group-item {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  transition: all 0.2s;
+}
+
+.transparent-list-group-item:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ===== 7. Уведомления ===== */
+.alert {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.alert i {
+  margin-right: 8px;
+}
+
+/* Алерты */
+.custom-alert {
+  background-color: rgba(212, 175, 55, 0.2) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid var(--main-color) !important;
+  color: #ffffff !important;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+}
+
+.custom-alert i {
+  color: var(--main-color) !important;
+}
+
+.custom-alert .main-text-color {
+  color: #ffffff !important;
+}
+
+.transparent-alert {
+  background-color: rgba(13, 202, 240, 0.15) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(13, 202, 240, 0.3) !important;
+  color: #ffffff !important;
+}
+
+.transparent-alert i {
+  color: var(--main-color) !important;
+}
+
+.transparent-alert .main-text-color {
+  color: #ffffff !important;
+}
+
+/* ===== 8. Таблицы ===== */
+.table thead th {
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 2px solid #dee2e6;
+  padding: 0.75rem;
+}
+
+.table td {
+  vertical-align: middle;
+  padding: 0.75rem;
+}
+
+.table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(13, 110, 253, 0.05);
+  transform: translateX(2px);
+}
+
+.table td .badge {
+  font-weight: 500;
+  margin-right: 2px;
+  margin-bottom: 2px;
+}
+
+.table td .badge.d-block {
+  display: block !important;
+  margin-bottom: 3px;
+  text-align: left;
+}
+
+.table td small.text-muted {
+  font-size: 0.75rem;
+  display: block;
+  margin-top: 2px;
+}
+
+.table td a.badge {
+  transition: all 0.2s ease;
+}
+
+.table td a.badge:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.table td a.badge.bg-primary:hover {
+  background-color: #0b5ed7 !important;
+}
+
+.table td a.badge.bg-secondary:hover {
+  background-color: #5a6268 !important;
+}
+
+/* Прозрачная таблица */
+.transparent-table {
+  width: 100% !important;
+}
+
+.transparent-table thead th {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  color: var(--main-color) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.transparent-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.transparent-table tbody tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.transparent-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.transparent-table td {
+  color: #ffffff !important;
+}
+
+.transparent-table th {
+  color: var(--main-color) !important;
+}
+
+/* Табличные контейнеры (format/aggregator/source/book) */
+.table-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.table-container .table-responsive {
+  width: 100% !important;
+  overflow-x: auto;
+}
+
+.table-container .table {
+  width: 100% !important;
+  min-width: 650px;
+}
+
+/* Прозрачная таблица внутри .table-container — перебиваем .bg-page1 .table */
+.table-container .table,
+.table-container .table > :not(caption) > * > * {
+  background-color: transparent !important;
+}
+
+.table-container .transparent-table thead th {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  color: var(--main-color) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.table-container .transparent-table tbody tr {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  transition: background-color 0.2s ease;
+}
+
+.table-container .transparent-table tbody tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.table-container .transparent-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.table-container .transparent-table tbody td {
+  color: #ffffff !important;
+}
+
+/* Пустые строки таблицы */
+.empty-row td {
+  padding: 3rem 0 !important;
+}
+
+/* Код в таблицах */
+.code-highlight {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* text-light-50 (используется в book_table) */
+.text-light-50 {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Бейджи статуса и чек-боксы (source/aggregator) */
+.status-badge {
+  background-color: transparent !important;
+  color: var(--main-color) !important;
+  border: 1px solid var(--main-color) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.status-badge i {
+  color: var(--main-color) !important;
+}
+
+/* Чек-бокс «включено» — золотая галочка на прозрачном */
+.check-badge {
+  background-color: transparent !important;
+  color: var(--main-color) !important;
+  border: 1px solid var(--main-color) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.check-badge i {
+  color: var(--main-color) !important;
+}
+
+/* Чек-бокс «выключено» — приглушённый, но тоже без цветной подложки */
+.check-badge-off {
+  background-color: transparent !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+}
+
+.check-badge-off i {
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Ссылки-бейджи в book_table — чёрный текст на золотом фоне */
+.book-entity-link {
+  background-color: var(--main-color) !important;
+  color: #000000 !important;
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  display: block;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.book-entity-link:hover {
+  background-color: #ffd633 !important;
+  color: #000000 !important;
+  transform: translateX(3px);
+}
+
+.book-entity-link i {
+  color: #000000 !important;
+}
+
+/* Кнопки действий в таблицах: одинаковый размер, спиннер HTMX не влияет на ширину */
+.table .action-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.table .action-btn .htmx-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Ячейка комментария в карточках (author/interpreter/publisher/genre/cover) */
+.comment-cell {
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  padding-right: 10px;
+  display: block;
+}
+
+.comment-cell::-webkit-scrollbar {
+  width: 6px;
+}
+
+.comment-cell::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.comment-cell::-webkit-scrollbar-thumb {
+  background: var(--main-color);
+  border-radius: 3px;
+}
+
+.comment-cell::-webkit-scrollbar-thumb:hover {
+  background: #e6b800;
+}
+
+/* ===== 9. Пагинация ===== */
+.page-link {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page-link:hover {
+  background-color: #e9ecef;
+  transform: translateY(-1px);
+}
+
+.page-item.active .page-link {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.page-item.disabled .page-link {
+  cursor: not-allowed;
+}
+
 /* Пагинация в формах */
 .pagination-container {
   background-color: rgba(0, 0, 0, 0.25) !important;
@@ -924,7 +1032,7 @@ a.text-light:hover {
   color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/*  ПРИНУДИТЕЛЬНЫЕ СТИЛИ ДЛЯ ПАГИНАЦИИ  Переопределяем Bootstrap */
+/* Принудительные стили для пагинации внутри контейнеров-таблиц/сеток */
 #aggregatorTable .pagination .page-link,
 #authorGridContainer .pagination .page-link,
 #genreGridContainer .pagination .page-link,
@@ -932,7 +1040,8 @@ a.text-light:hover {
 #interpreterGridContainer .pagination .page-link,
 #languageGridContainer .pagination .page-link,
 #publisherGridContainer .pagination .page-link,
-#sourceTable .pagination .page-link {
+#sourceTable .pagination .page-link,
+#bookTableContainer .pagination .page-link {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   color: #ffffff !important;
@@ -945,7 +1054,8 @@ a.text-light:hover {
 #interpreterGridContainer .pagination .page-link:hover,
 #languageGridContainer .pagination .page-link:hover,
 #publisherGridContainer .pagination .page-link:hover,
-#sourceTable .pagination .page-link:hover {
+#sourceTable .pagination .page-link:hover,
+#bookTableContainer .pagination .page-link:hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.3) !important;
   color: #ffffff !important;
@@ -974,7 +1084,10 @@ a.text-light:hover {
 #publisherGridContainer .pagination .page-item.active .page-link:focus,
 #sourceTable .pagination .page-item.active .page-link,
 #sourceTable .pagination .page-item.active .page-link:hover,
-#sourceTable .pagination .page-item.active .page-link:focus {
+#sourceTable .pagination .page-item.active .page-link:focus,
+#bookTableContainer .pagination .page-item.active .page-link,
+#bookTableContainer .pagination .page-item.active .page-link:hover,
+#bookTableContainer .pagination .page-item.active .page-link:focus {
   background-color: var(--main-color) !important;
   border-color: var(--main-color) !important;
   color: #000000 !important;
@@ -996,13 +1109,15 @@ a.text-light:hover {
 #publisherGridContainer .pagination .page-item.disabled .page-link,
 #publisherGridContainer .pagination .page-item.disabled .page-link:hover,
 #sourceTable .pagination .page-item.disabled .page-link,
-#sourceTable .pagination .page-item.disabled .page-link:hover {
+#sourceTable .pagination .page-item.disabled .page-link:hover,
+#bookTableContainer .pagination .page-item.disabled .page-link,
+#bookTableContainer .pagination .page-item.disabled .page-link:hover {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, 0.05) !important;
   color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* Дополнительно: обнуляем фон контейнера пагинации */
+/* Фон контейнера пагинации внутри контейнеров-таблиц/сеток */
 #aggregatorTable .pagination-container,
 #authorGridContainer .pagination-container,
 #genreGridContainer .pagination-container,
@@ -1010,7 +1125,8 @@ a.text-light:hover {
 #interpreterGridContainer .pagination-container,
 #languageGridContainer .pagination-container,
 #publisherGridContainer .pagination-container,
-#sourceTable .pagination-container {
+#sourceTable .pagination-container,
+#bookTableContainer .pagination-container {
   background-color: rgba(0, 0, 0, 0.25) !important;
   backdrop-filter: blur(8px);
   border-radius: 8px;
@@ -1018,88 +1134,147 @@ a.text-light:hover {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Чекбоксы языков (edit/add interpreter) */
-.language-check-item {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+/* ===== 10. Модальные окна, dropdown, badge ===== */
+.modal-content {
+  border-radius: 12px;
+  border: none;
+}
+
+.modal-header {
+  border-bottom: none;
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-footer {
+  border-top: none;
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-header .modal-title i {
+  margin-right: 8px;
+}
+
+/* Общее правило для тёмной модалки (без привязки к id) */
+.modal-content.bg-dark {
+  background-color: rgba(33, 37, 41, 0.95) !important;
+  backdrop-filter: blur(10px);
+}
+
+.modal-content.border-white {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.modal-header.border-secondary,
+.modal-footer.border-secondary {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.modal-title.text-danger {
+  color: #dc3545 !important;
+}
+
+.modal-body .text-danger {
+  color: #dc3545 !important;
+}
+
+.modal-body .text-danger.fw-bold {
+  font-weight: 700 !important;
+}
+
+.modal-footer .btn-secondary {
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+  color: #ffffff !important;
+}
+
+.modal-footer .btn-secondary:hover {
+  background-color: #5c636a !important;
+  border-color: #565e64 !important;
+}
+
+.modal-footer .btn-danger {
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  color: #ffffff !important;
+}
+
+.modal-footer .btn-danger:hover {
+  background-color: #bb2d3b !important;
+  border-color: #b02a37 !important;
+}
+
+.dropdown-menu {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  padding: 0.5rem 0;
+}
+
+.dropdown-item {
+  padding: 0.5rem 1.5rem;
   transition: all 0.2s;
 }
 
-.language-check-item:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(4px);
 }
 
-.language-check-item .form-check-input {
-  background-color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  cursor: pointer;
+.dropdown-item i {
+  margin-right: 8px;
+  width: 20px;
+  text-align: center;
 }
 
-.language-check-item .form-check-input:checked {
-  background-color: var(--main-color) !important;
-  border-color: var(--main-color) !important;
+.dropdown-divider {
+  margin: 0.3rem 0;
 }
 
-.language-check-item .form-check-input:focus {
-  box-shadow: 0 0 0 0.2rem rgba(255, 194, 0, 0.4);
-  border-color: var(--main-color) !important;
-}
-
-.language-check-item .form-check-label {
-  cursor: pointer;
-  margin-left: 0.5rem;
-}
-
-/* Код языка — чёрный на золотом */
-.lang-code-badge {
-  background-color: var(--main-color) !important;
-  color: #000000 !important;
+.badge {
+  padding: 0.35rem 0.65rem;
   font-weight: 500;
 }
-/* Обложки в таблицах (объединено с .book-cover) */
-.book-cover,
-.book-cover-thumbnail {
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  border-radius: 4px;
-  will-change: transform;
+
+.badge i {
+  margin-right: 4px;
 }
 
-.book-cover:hover,
-.book-cover-thumbnail:hover {
-  transform: scale(2.5);
-  z-index: 1000;
-  position: relative;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+.badge.bg-warning {
+  background-color: rgba(255, 193, 7, 0.7);
 }
 
-/* Миниатюры */
-.img-thumbnail {
-  border-radius: 4px;
-  border: 1px solid #dee2e6;
-  padding: 2px;
+.badge.bg-danger {
+  background-color: rgba(220, 53, 69, 0.7);
 }
 
-/* Пустые строки таблицы */
-.empty-row td {
-  padding: 3rem 0 !important;
+/* ===== 11. HTMX-индикаторы ===== */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 500ms ease-in;
 }
 
-/* Счётчик результатов */
-#resultCount {
-  font-weight: 500;
-  color: #495057;
+.htmx-request .htmx-indicator {
+  opacity: 1;
 }
 
-/* Предпросмотр ФИО */
-#fioPreview,
-#fioPreviewInterpreter {
-  transition: all 0.3s ease;
-  min-width: 100px;
-  display: inline-block;
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+#bookTableContainer,
+#authorGridContainer,
+#interpreterGridContainer,
+#genreGridContainer,
+#publisherGridContainer {
+  transition: opacity 0.3s ease;
+}
+
+#bookTableContainer.htmx-request,
+#authorGridContainer.htmx-request,
+#interpreterGridContainer.htmx-request,
+#genreGridContainer.htmx-request,
+#publisherGridContainer.htmx-request {
+  opacity: 0.5;
 }
 
 /* Индикатор загрузки */
@@ -1108,313 +1283,137 @@ a.text-light:hover {
   justify-content: center;
 }
 
-/* Стили для ховеров карточек */
-.hover-lift {
-  transition:
-    transform 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
+/* ===== 12. Анимации ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.hover-lift:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
 }
 
-/* ===== 14. Специфичные компоненты ===== */
-
-/* Карточки статистики на главной */
-.card .card-body {
-  padding: 1rem 1.25rem;
+@keyframes fadeInRow {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.card .card-title {
-  font-size: 0.85rem;
-  letter-spacing: 0.5px;
-  opacity: 0.8;
-  margin-bottom: 0.25rem;
+.table tbody tr {
+  animation: fadeInRow 0.3s ease;
 }
 
-.card h2,
-.card h3 {
-  font-weight: 700;
-  margin-bottom: 0;
+/* ===== 13. Grid-карточки ===== */
+.grid-card {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  transition: all 0.3s ease;
+  min-height: 380px;
 }
 
-.card.bg-primary .card-body {
-  background: linear-gradient(135deg, #0d6efd, #0a58ca);
+.grid-card:hover {
+  background-color: rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(-4px);
 }
 
-.card.bg-success .card-body {
-  background: linear-gradient(135deg, #198754, #157347);
-}
-
-.card.bg-info .card-body {
-  background: linear-gradient(135deg, #0dcaf0, #0bb5d4);
-}
-
-.card.bg-warning .card-body {
-  background: linear-gradient(135deg, #ffc107, #e6a800);
-}
-
-.card.bg-secondary .card-body {
-  background: linear-gradient(135deg, #6c757d, #5a6268);
-}
-
-.card.bg-dark .card-body {
-  background: linear-gradient(135deg, #212529, #1a1e21);
-}
-
-.card.bg-danger .card-body {
-  background: linear-gradient(135deg, #dc3545, #c82333);
-}
-
-/* Пустые состояния */
-.text-center.py-4 i {
-  opacity: 0.5;
-}
-
-.text-center.py-4 {
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  padding: 2rem !important;
-}
-
-/* Авторы */
-.author-info {
+.grid-card .card-title {
+  color: #ffffff !important;
+  min-height: 3.6rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  word-break: break-word;
+  line-height: 1.3;
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+  padding: 0 0.25rem;
 }
 
-.author-info i {
-  font-size: 1.2rem;
-}
-
-/* Карточка книги */
-.book-detail-cover {
-  max-height: 300px;
-  width: auto;
-  object-fit: contain;
-}
-
-.book-detail-tag {
-  font-size: 1rem;
+.grid-card .custom-badge {
+  background-color: var(--main-color) !important;
+  color: #000000 !important;
+  font-weight: 500;
   padding: 0.5rem 1rem;
 }
 
-/* Формат (визуальное представление) */
-.format-visual {
-  background: rgba(13, 110, 253, 0.1);
-  border: 1px solid var(--primary-color);
-  border-radius: 4px;
-  transition: all 0.3s ease;
-}
-
-.format-visual:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Карточки авторов и переводчиков (инфо-страницы) */
-.card .btn-outline-info {
-  transition: all 0.2s ease;
-}
-
-.card .btn-outline-info:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
-}
-
-.author-card .card-header,
-.interpreter-card .card-header {
-  border-radius: 12px 12px 0 0 !important;
-}
-
-.author-card .table,
-.interpreter-card .table {
-  margin-bottom: 0;
-}
-
-.author-card .table th,
-.interpreter-card .table th {
-  width: 35%;
-  font-weight: 600;
-  color: #495057;
-}
-
-.author-card,
-.interpreter-card {
-  border: 2px solid #d4af37;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.author-card .badge,
-.interpreter-card .badge {
-  transition: all 0.2s ease;
-  font-size: 1rem;
-  padding: 0.5rem 1rem;
-}
-
-.author-card .badge:hover,
-.interpreter-card .badge:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-/* Размеры изображений */
-.img-large-size {
-  width: 300px;
-  height: 450px;
-  object-fit: cover;
-}
-
-.img-same-size {
-  width: 150px;
-  height: 200px;
-  object-fit: cover;
-}
-
-.img-small-size {
-  width: 100px;
+.grid-card .grid-avatar {
+  width: 120px;
   height: 150px;
   object-fit: cover;
+  border: 2px solid var(--main-color);
+  padding: 0;
 }
 
-.img-list-size,
-.img-mini-size {
-  width: 70px;
-  height: 100px;
-  object-fit: cover;
+.grid-card .grid-avatar-placeholder {
+  width: 120px;
+  height: 150px;
+  border: 2px solid var(--main-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Комментарии в карточке переплета */
-.cover-comment {
-  border-left: 4px solid #0d6efd;
-  border-radius: 4px;
-  word-wrap: break-word;
+/* Кнопки действий в grid-карточках — компактнее, чтобы 4 кнопки влезали */
+.grid-card .card-footer .btn-sm {
+  padding: 0.25rem 0.4rem;
+  min-width: 32px;
+  min-height: 32px;
 }
 
-.cover-comment p {
-  margin-bottom: 0.5rem;
+.grid-card .card-footer .btn-sm i {
+  font-size: 0.95rem;
 }
 
-.cover-comment ul,
-.cover-comment ol {
-  padding-left: 1.5rem;
-  margin-bottom: 0.5rem;
+.grid-card .card-footer .d-flex {
+  gap: 0.25rem !important;
 }
 
-.cover-comment h1,
-.cover-comment h2,
-.cover-comment h3,
-.cover-comment h4,
-.cover-comment h5,
-.cover-comment h6 {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+/* ===== 14. Вкладки ===== */
+.nav-tabs .nav-link {
+  color: rgba(212, 175, 55, 0.8);
+  border: none;
+  padding: 0.5rem 1rem;
+  transition: all 0.2s;
+  font-size: 1.5rem;
 }
 
-.cover-comment a {
-  color: #0d6efd;
-  text-decoration: none;
+.nav-tabs .nav-link:hover {
+  border-color: transparent;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #d4af37;
 }
 
-.cover-comment a:hover {
-  text-decoration: underline;
+.nav-tabs .nav-link.active {
+  color: #d4af37;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-bottom: 2px solid #d4af37;
 }
 
-.cover-comment blockquote {
-  border-left: 4px solid #6c757d;
-  padding-left: 1rem;
-  margin: 0.5rem 0;
-  color: #6c757d;
+.nav-tabs .nav-link i {
+  margin-right: 6px;
 }
 
-.cover-comment img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 4px;
+.card-header-tabs {
+  margin-right: -0.625rem;
+  margin-bottom: -0.75rem;
+  margin-left: -0.625rem;
+  border-bottom: 0;
 }
 
-.cover-comment table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 0.5rem;
-}
-
-.cover-comment table td,
-.cover-comment table th {
-  border: 1px solid #dee2e6;
-  padding: 0.3rem 0.5rem;
-}
-
-.cover-comment table th {
-  background-color: #f8f9fa;
-}
-
-/* Комментарии в карточке жанра */
-.genre-comment {
-  border-left: 4px solid #ffc107;
-  border-radius: 4px;
-  word-wrap: break-word;
-}
-
-.genre-comment p {
-  margin-bottom: 0.5rem;
-}
-
-.genre-comment ul,
-.genre-comment ol {
-  padding-left: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.genre-comment h1,
-.genre-comment h2,
-.genre-comment h3,
-.genre-comment h4,
-.genre-comment h5,
-.genre-comment h6 {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.genre-comment a {
-  color: #0d6efd;
-  text-decoration: none;
-}
-
-.genre-comment a:hover {
-  text-decoration: underline;
-}
-
-.genre-comment blockquote {
-  border-left: 4px solid #6c757d;
-  padding-left: 1rem;
-  margin: 0.5rem 0;
-  color: #6c757d;
-}
-
-.genre-comment img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 4px;
-}
-
-.genre-comment table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 0.5rem;
-}
-
-.genre-comment table td,
-.genre-comment table th {
-  border: 1px solid #dee2e6;
-  padding: 0.3rem 0.5rem;
-}
-
-.genre-comment table th {
-  background-color: #f8f9fa;
+.tab-pane {
+  padding-top: 1rem;
 }
 
 /* ===== 15. Фоны страниц ===== */
@@ -1570,11 +1569,26 @@ a.text-light:hover {
   .dropdown-menu {
     border-radius: 8px;
   }
+
+  /* Кнопки действий на страницах выбора — на всю ширину */
+  .action-btn {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
-/* ===== МОДАЛКИ ПОИСКА ===== */
-/* ===== Модальные окна поиска (язык, формат) ===== */
+@media (max-width: 576px) {
+  .grid-card {
+    min-height: 340px;
+  }
 
+  .grid-card .card-title {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+}
+
+/* ===== 17. Модалки поиска ===== */
 /* Список результатов внутри модалок — прозрачный фон */
 #modalLanguageResults,
 #modalFormatResults,
@@ -1642,415 +1656,48 @@ a.text-light:hover {
   padding: 0.75rem;
 }
 
-/* ===== ДОПОЛНИТЕЛЬНО ===== */
-/* Ячейка комментария в карточках (author/interpreter/publisher/genre/cover) */
-.comment-cell {
-  max-height: 300px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  padding-right: 10px;
-  display: block;
-}
-
-.comment-cell::-webkit-scrollbar {
-  width: 6px;
-}
-
-.comment-cell::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 3px;
-}
-
-.comment-cell::-webkit-scrollbar-thumb {
-  background: var(--main-color);
-  border-radius: 3px;
-}
-
-.comment-cell::-webkit-scrollbar-thumb:hover {
-  background: #e6b800;
-}
-
-/* Кнопки действий на страницах выбора (select_interpreters, select_authors, ...) */
-.action-btn {
-  min-width: 180px;
-  justify-content: center;
-  font-size: 1rem;
-  padding: 0.75rem 1.5rem;
-  white-space: nowrap;
-}
-
-/* На мобильных — на всю ширину, одинаковые */
-@media (max-width: 768px) {
-  .action-btn {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-/* ===== 13.x Grid-карточки ===== */
-.grid-card {
-  background-color: rgba(0, 0, 0, 0.25) !important;
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  transition: all 0.3s ease;
-  min-height: 380px;
-}
-.grid-card:hover {
-  background-color: rgba(0, 0, 0, 0.4) !important;
-  transform: translateY(-4px);
-}
-.grid-card .card-title {
-  color: #ffffff !important;
-  min-height: 3.6rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  word-break: break-word;
-  line-height: 1.3;
-  font-size: 1.1rem;
-  margin-bottom: 0.75rem;
-  padding: 0 0.25rem;
-}
-.grid-card .custom-badge {
-  background-color: var(--main-color) !important;
-  color: #000000 !important;
-  font-weight: 500;
-  padding: 0.5rem 1rem;
-}
-.grid-card .grid-avatar {
-  width: 120px;
-  height: 150px;
-  object-fit: cover;
-  border: 2px solid var(--main-color);
-  padding: 0;
-}
-.grid-card .grid-avatar-placeholder {
-  width: 120px;
-  height: 150px;
-  border: 2px solid var(--main-color);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-@media (max-width: 576px) {
-  .grid-card {
-    min-height: 340px;
-  }
-  .grid-card .card-title {
-    min-height: 3rem;
-    font-size: 1rem;
-  }
-}
-
-/* ===== 13.y Табличные контейнеры (format_table и подобные) ===== */
-.table-container {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.table-container .table-responsive {
-  width: 100% !important;
-  overflow-x: auto;
-}
-
-.table-container .table {
-  width: 100% !important;
-  min-width: 650px;
-}
-
-/* Общее правило для тёмной модалки (без привязки к id) */
-.modal-content.bg-dark {
-  background-color: rgba(33, 37, 41, 0.95) !important;
-  backdrop-filter: blur(10px);
-}
-
-.modal-content.border-white {
-  border-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-.modal-header.border-secondary,
-.modal-footer.border-secondary {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.modal-title.text-danger {
-  color: #dc3545 !important;
-}
-
-.modal-body .text-danger {
-  color: #dc3545 !important;
-}
-
-.modal-body .text-danger.fw-bold {
-  font-weight: 700 !important;
-}
-
-.modal-footer .btn-secondary {
-  background-color: #6c757d !important;
-  border-color: #6c757d !important;
-  color: #ffffff !important;
-}
-
-.modal-footer .btn-secondary:hover {
-  background-color: #5c636a !important;
-  border-color: #565e64 !important;
-}
-
-.modal-footer .btn-danger {
-  background-color: #dc3545 !important;
-  border-color: #dc3545 !important;
-  color: #ffffff !important;
-}
-
-.modal-footer .btn-danger:hover {
-  background-color: #bb2d3b !important;
-  border-color: #b02a37 !important;
-}
-
-/* ===== 13.y Табличные контейнеры ===== */
-.table-container {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.table-container .table-responsive {
-  width: 100% !important;
-  overflow-x: auto;
-}
-
-.table-container .table {
-  width: 100% !important;
-  min-width: 650px;
-}
-
-/* Прозрачная таблица внутри .table-container — перебиваем .bg-page1 .table */
-.table-container .table,
-.table-container .table > :not(caption) > * > * {
-  background-color: transparent !important;
-}
-
-/* Фон заголовка — тёмный, как было */
-.table-container .transparent-table thead th {
-  background-color: rgba(0, 0, 0, 0.6) !important;
-  color: var(--main-color) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
-}
-
-/* Строки — полупрозрачные, как было */
-.table-container .transparent-table tbody tr {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  transition: background-color 0.2s ease;
-}
-
-.table-container .transparent-table tbody tr:nth-of-type(odd) {
-  background-color: rgba(255, 255, 255, 0.03) !important;
-}
-
-.table-container .transparent-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.table-container .transparent-table tbody td {
-  color: #ffffff !important;
-}
-
-/* ===== 19. Табличные контейнеры (format/aggregator/source/book) ===== */
-.bg-page1 .table-container .table,
-.bg-page1 .table-container .table > :not(caption) > * > *,
-.table-container .table,
-.table-container .table > :not(caption) > * > * {
-  background-color: transparent !important;
-}
-
-.table-container {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.table-container .table-responsive {
-  width: 100% !important;
-  overflow-x: auto;
-}
-
-.table-container .table {
-  width: 100% !important;
-  min-width: 650px;
-}
-
-.table-container .transparent-table thead th {
-  background-color: rgba(0, 0, 0, 0.6) !important;
-  color: var(--main-color) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
-}
-
-.table-container .transparent-table tbody tr {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  transition: background-color 0.2s ease;
-}
-
-.table-container .transparent-table tbody tr:nth-of-type(odd) {
-  background-color: rgba(255, 255, 255, 0.03) !important;
-}
-
-.table-container .transparent-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.table-container .transparent-table tbody td {
-  color: #ffffff !important;
-}
-
-/* Футер прозрачной карточки */
-.transparent-card-footer {
-  background: transparent !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 0.75rem 1rem;
-}
-
-/* Код в таблицах */
-.code-highlight {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  padding: 0.1rem 0.3rem;
+/* ===== 18. Дополнительно ===== */
+/* Обложки в таблицах */
+.book-cover,
+.book-cover-thumbnail {
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
   border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  will-change: transform;
 }
 
-/* Ссылки-бейджи в book_table */
-.book-entity-link {
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-/* text-light-50 (используется в book_table) */
-.text-light-50 {
-  color: rgba(255, 255, 255, 0.6) !important;
-}
-
-/* Пагинация для bookTableContainer (в разделе 13 его не было) */
-#bookTableContainer .pagination .page-link,
-#bookTableContainer .pagination .page-link:focus,
-#bookTableContainer .pagination .page-link:visited {
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  color: #ffffff !important;
-}
-
-#bookTableContainer .pagination .page-link:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  color: #ffffff !important;
-}
-
-#bookTableContainer .pagination .page-item.active .page-link,
-#bookTableContainer .pagination .page-item.active .page-link:hover,
-#bookTableContainer .pagination .page-item.active .page-link:focus {
-  background-color: var(--main-color) !important;
-  border-color: var(--main-color) !important;
-  color: #000000 !important;
-  box-shadow: none !important;
-}
-
-#bookTableContainer .pagination .page-item.disabled .page-link,
-#bookTableContainer .pagination .page-item.disabled .page-link:hover {
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
-  color: rgba(255, 255, 255, 0.2) !important;
-}
-
-#bookTableContainer .pagination-container {
-  background-color: rgba(0, 0, 0, 0.25) !important;
-  backdrop-filter: blur(8px);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* ===== Бейджи статуса и чек-боксы (source/aggregator) ===== */
-.status-badge {
-  background-color: transparent !important;
-  color: var(--main-color) !important;
-  border: 1px solid var(--main-color) !important;
-  font-weight: 500;
-  padding: 0.35rem 0.65rem;
-}
-
-.status-badge i {
-  color: var(--main-color) !important;
-}
-
-/* Чек-бокс «включено» — золотая галочка на прозрачном */
-.check-badge {
-  background-color: transparent !important;
-  color: var(--main-color) !important;
-  border: 1px solid var(--main-color) !important;
-  font-weight: 500;
-  padding: 0.35rem 0.65rem;
-}
-
-.check-badge i {
-  color: var(--main-color) !important;
-}
-
-/* Чек-бокс «выключено» — приглушённый, но тоже без цветной подложки */
-.check-badge-off {
-  background-color: transparent !important;
-  color: rgba(255, 255, 255, 0.35) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  font-weight: 500;
-  padding: 0.35rem 0.65rem;
-}
-
-.check-badge-off i {
-  color: rgba(255, 255, 255, 0.35) !important;
-}
-
-/* Ссылки-бейджи в book_table — чёрный текст на золотом фоне */
-.book-entity-link {
-  background-color: var(--main-color) !important;
-  color: #000000 !important;
-  font-weight: 500;
-  font-size: 0.85rem;
-  cursor: pointer;
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
-  display: block;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.book-entity-link:hover {
-  background-color: #ffd633 !important;
-  color: #000000 !important;
-  transform: translateX(3px);
-}
-
-.book-entity-link i {
-  color: #000000 !important;
-}
-
-.table .action-btn {
+.book-cover:hover,
+.book-cover-thumbnail:hover {
+  transform: scale(2.5);
+  z-index: 1000;
   position: relative;
-  width: 36px;
-  height: 36px;
-  padding: 0 !important;
-  min-width: 36px;
-  min-height: 36px;
-  font-size: 1rem;
-  line-height: 1;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
 }
 
-/* Кнопки действий в таблицах: спиннер HTMX не должен влиять на размер кнопки */
-.table .action-btn {
-  position: relative;
+/* Миниатюры */
+.img-thumbnail {
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  padding: 2px;
 }
 
-.table .action-btn .htmx-indicator {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+/* Счётчик результатов */
+#resultCount {
+  font-weight: 500;
+  color: #495057;
+}
+
+/* Предпросмотр ФИО */
+#fioPreview,
+#fioPreviewInterpreter {
+  transition: all 0.3s ease;
+  min-width: 100px;
+  display: inline-block;
+}
+
+/* Предпросмотр иконки */
+#iconPreview {
+  transition: all 0.3s ease;
 }
