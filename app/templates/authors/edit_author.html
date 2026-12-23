@@ -23,7 +23,10 @@
     <div class="col-lg-8 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('authors.edit_author', author_id=author.id) }}"
+        action="{{
+          url_for('authors.edit_author', author_id=author.id,
+          return_page=return_page, return_search=return_search)
+        }}"
         enctype="multipart/form-data"
         novalidate
         id="editAuthorForm"

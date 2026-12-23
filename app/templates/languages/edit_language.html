@@ -19,7 +19,10 @@
     <div class="col-lg-8 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('languages.edit_language', language_id=language.id) }}"
+        action="{{
+          url_for('languages.edit_language', language_id=language.id,
+          return_page=return_page, return_search=return_search)
+        }}"
         novalidate
       >
         {{ form.csrf_token }}

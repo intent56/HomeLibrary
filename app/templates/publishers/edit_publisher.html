@@ -24,7 +24,10 @@
     <div class="col-lg-8 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('publishers.edit_publisher', publisher_id=publisher.id) }}"
+        action="{{
+          url_for('publishers.edit_publisher', publisher_id=publisher.id,
+          return_page=return_page, return_search=return_search)
+        }}"
         novalidate
       >
         {{ form.csrf_token }}
