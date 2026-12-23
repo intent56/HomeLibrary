@@ -101,8 +101,8 @@ def edit_source(source_id):
     source = Source.query.get_or_404(source_id)
     form = FormSource(obj=source)
 
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
+    return_page = request.args.get('return_page', 1, type=int)
+    return_search = request.args.get('return_search', '')
 
     if form.validate_on_submit():
         try:
@@ -110,16 +110,20 @@ def edit_source(source_id):
             db.session.commit()
             flash('Источник успешно обновлен!', 'success')
             return redirect(url_for('sources.source_list',
-                                    page=page,
-                                    search=search))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении источника: {str(e)}', 'danger')
 
-    return render_template('sources/edit_source.html', form=form, source=source)
-
-
-@bp.route('/source/<int:source_id>/toggle-htmx', methods=['POST'])
+    return render_template('sources/edit_source.html',
+                           form=form,
+                           source=source,
+                           return_page=return_page,
+                           return_search=return_search)
+    
+    
+    @bp.route('/source/<int:source_id>/toggle-htmx', methods=['POST'])
 def toggle_source_htmx(source_id):
     """HTMX-версия переключения статуса источника"""
     source = Source.query.get_or_404(source_id)

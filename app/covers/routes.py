@@ -92,7 +92,9 @@ def edit_cover(cover_id):
     form = FormCover(obj=cover)
 
     page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
+    return_search = request.args.get('return_search', '')
 
     books_query = Book.query.filter(
         Book.id_cover == cover_id).order_by(Book.name.asc())
@@ -117,13 +119,15 @@ def edit_cover(cover_id):
                                        books=pagination.items,
                                        pagination=pagination,
                                        page=page,
-                                       return_page=return_page)
+                                       search=search,
+                                       return_page=return_page,
+                                       return_search=return_search)
 
             db.session.commit()
             flash('Тип переплета успешно обновлен!', 'success')
             return redirect(url_for('covers.cover_list',
-                                    page=page,
-                                    return_page=return_page))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении типа переплета: {str(e)}', 'danger')
@@ -134,7 +138,9 @@ def edit_cover(cover_id):
                            books=pagination.items,
                            pagination=pagination,
                            page=page,
-                           return_page=return_page)
+                           search=search,
+                           return_page=return_page,
+                           return_search=return_search)
 
 
 @bp.route('/cover/<int:cover_id>/delete', methods=['POST'])

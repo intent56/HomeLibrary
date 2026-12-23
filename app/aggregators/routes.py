@@ -88,8 +88,8 @@ def edit_aggregator(aggregator_id):
     aggregator = Aggregator.query.get_or_404(aggregator_id)
     form = FormAggregator(obj=aggregator)
 
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
+    return_page = request.args.get('return_page', 1, type=int)
+    return_search = request.args.get('return_search', '')
 
     if form.validate_on_submit():
         try:
@@ -97,13 +97,17 @@ def edit_aggregator(aggregator_id):
             db.session.commit()
             flash('Агрегатор успешно обновлен!', 'success')
             return redirect(url_for('aggregators.aggregator_list',
-                                    page=page,
-                                    search=search))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении агрегатора: {str(e)}', 'danger')
 
-    return render_template('aggregators/edit_aggregator.html', form=form, aggregator=aggregator)
+    return render_template('aggregators/edit_aggregator.html',
+                           form=form,
+                           aggregator=aggregator,
+                           return_page=return_page,
+                           return_search=return_search)
 
 
 @bp.route('/aggregator/<int:aggregator_id>/toggle-htmx', methods=['POST'])

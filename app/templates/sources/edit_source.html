@@ -11,7 +11,7 @@
   {% set edit_entity_name = source.name %}
   {%
     set back_url =
-    request.args.get('next') or url_for('sources.source_list')
+    url_for('sources.source_list', page=return_page, search=return_search)
   %}
   {%
     set back_label
@@ -27,7 +27,10 @@
     <div class="col-lg-8 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('sources.edit_source', source_id=source.id) }}"
+        action="{{
+          url_for('sources.edit_source', source_id=source.id,
+          return_page=return_page, return_search=return_search)
+        }}"
         novalidate
       >
         {{ form.csrf_token }}

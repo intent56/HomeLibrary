@@ -10,8 +10,8 @@
   %}
   {% set edit_entity_name = aggregator.name %}
   {%
-    set
-    back_url = request.args.get('next') or url_for('aggregators.aggregator_list')
+    set back_url =
+    url_for('aggregators.aggregator_list', page=return_page, search=return_search)
   %}
   {% set back_label = 'Назад' %}
   {% set smart_back = true %}
@@ -24,7 +24,10 @@
     <div class="col-lg-8 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id) }}"
+        action="{{
+          url_for('aggregators.edit_aggregator', aggregator_id=aggregator.id,
+          return_page=return_page, return_search=return_search)
+        }}"
         novalidate
       >
         {{ form.csrf_token }}
