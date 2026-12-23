@@ -145,7 +145,11 @@ def edit_author(author_id):
 
             db.session.commit()
             flash('Автор успешно обновлен!', 'success')
-            return redirect(url_for('authors.author_list'))
+            return redirect(url_for('authors.author_list',
+                                    page=page,
+                                    search=search,
+                                    return_page=return_page,
+                                    return_search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении автора: {str(e)}', 'danger')

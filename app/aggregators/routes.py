@@ -88,12 +88,17 @@ def edit_aggregator(aggregator_id):
     aggregator = Aggregator.query.get_or_404(aggregator_id)
     form = FormAggregator(obj=aggregator)
 
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+
     if form.validate_on_submit():
         try:
             form.populate_obj(aggregator)
             db.session.commit()
             flash('Агрегатор успешно обновлен!', 'success')
-            return redirect(url_for('aggregators.aggregator_list'))
+            return redirect(url_for('aggregators.aggregator_list',
+                                    page=page,
+                                    search=search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении агрегатора: {str(e)}', 'danger')

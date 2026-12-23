@@ -101,12 +101,17 @@ def edit_source(source_id):
     source = Source.query.get_or_404(source_id)
     form = FormSource(obj=source)
 
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+
     if form.validate_on_submit():
         try:
             form.populate_obj(source)
             db.session.commit()
             flash('Источник успешно обновлен!', 'success')
-            return redirect(url_for('sources.source_list'))
+            return redirect(url_for('sources.source_list',
+                                    page=page,
+                                    search=search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении источника: {str(e)}', 'danger')

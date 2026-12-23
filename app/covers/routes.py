@@ -121,7 +121,9 @@ def edit_cover(cover_id):
 
             db.session.commit()
             flash('Тип переплета успешно обновлен!', 'success')
-            return redirect(url_for('covers.cover_list'))
+            return redirect(url_for('covers.cover_list',
+                                    page=page,
+                                    return_page=return_page))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении типа переплета: {str(e)}', 'danger')

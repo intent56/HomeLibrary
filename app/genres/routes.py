@@ -112,7 +112,11 @@ def edit_genre(genre_id):
             form.populate_obj(genre)
             db.session.commit()
             flash('Жанр успешно обновлен!', 'success')
-            return redirect(url_for('genres.genre_list'))
+            return redirect(url_for('genres.genre_list',
+                                    page=page,
+                                    search=search,
+                                    return_page=return_page,
+                                    return_search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении жанра: {str(e)}', 'danger')

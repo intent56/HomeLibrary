@@ -175,7 +175,11 @@ def edit_interpreter(interpreter_id):
 
             db.session.commit()
             flash('Переводчик успешно обновлен!', 'success')
-            return redirect(url_for('interpreters.interpreter_list'))
+            return redirect(url_for('interpreters.interpreter_list',
+                                    page=page,
+                                    search=search,
+                                    return_page=return_page,
+                                    return_search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении переводчика: {str(e)}', 'danger')
