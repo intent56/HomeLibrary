@@ -75,7 +75,8 @@ def add_publisher():
 
             flash('Издатель успешно добавлен!', 'success')
 
-            book_id = request.args.get('book_id', type=int)
+            book_id = request.form.get('book_id', type=int) \
+                      or request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
@@ -87,7 +88,9 @@ def add_publisher():
             db.session.rollback()
             flash(f'Ошибка при добавлении издателя: {str(e)}', 'danger')
 
-    return render_template('publishers/add_publisher.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('publishers/add_publisher.html', form=form,
+                           book_id=request.form.get('book_id', type=int)
+                                   or request.args.get('book_id', 0))
 
 
 @bp.route('/publisher/<int:publisher_id>/edit', methods=['GET', 'POST'])

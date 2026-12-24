@@ -88,7 +88,8 @@ def add_author():
             db.session.commit()
 
             flash('Автор успешно добавлен!', 'success')
-            book_id = request.args.get('book_id', type=int)
+            book_id = request.form.get('book_id', type=int) \
+                      or request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
@@ -104,7 +105,8 @@ def add_author():
 
     return render_template('authors/add_author.html',
                            form=form,
-                           book_id=request.args.get('book_id', 0))
+                           book_id=request.form.get('book_id', type=int)
+                                   or request.args.get('book_id', 0))
 
 
 @bp.route('/author/<int:author_id>/edit', methods=['GET', 'POST'])

@@ -74,7 +74,8 @@ def add_genre():
             db.session.commit()
 
             flash('Жанр успешно добавлен!', 'success')
-            book_id = request.args.get('book_id', type=int)
+            book_id = request.form.get('book_id', type=int) \
+                      or request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
@@ -86,7 +87,9 @@ def add_genre():
             db.session.rollback()
             flash(f'Ошибка при добавлении жанра: {str(e)}', 'danger')
 
-    return render_template('genres/add_genre.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('genres/add_genre.html', form=form,
+                           book_id=request.form.get('book_id', type=int)
+                                   or request.args.get('book_id', 0))
 
 
 @bp.route('/genre/<int:genre_id>/edit', methods=['GET', 'POST'])

@@ -91,7 +91,8 @@ def add_interpreter():
             db.session.commit()
 
             flash('Переводчик успешно добавлен!', 'success')
-            book_id = request.args.get('book_id', type=int)
+            book_id = request.form.get('book_id', type=int) \
+                      or request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
@@ -108,7 +109,8 @@ def add_interpreter():
 
     languages = Language.query.order_by(Language.name).all()
     return render_template('interpreters/add_interpreter.html', form=form,
-                           book_id=request.args.get('book_id', 0),
+                           book_id=request.form.get('book_id', type=int)
+                                   or request.args.get('book_id', 0),
                            languages=languages)
 
 

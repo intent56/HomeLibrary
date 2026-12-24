@@ -83,7 +83,8 @@ def add_language():
             db.session.commit()
 
             flash('Язык успешно добавлен!', 'success')
-            book_id = request.args.get('book_id', type=int)
+            book_id = request.form.get('book_id', type=int) \
+                      or request.args.get('book_id', type=int)
             if book_id:
                 book = Book.query.get(book_id)
                 if book:
@@ -94,7 +95,9 @@ def add_language():
             db.session.rollback()
             flash(f'Ошибка при добавлении языка: {str(e)}', 'danger')
 
-    return render_template('languages/add_language.html', form=form, book_id=request.args.get('book_id', 0))
+    return render_template('languages/add_language.html', form=form,
+                           book_id=request.form.get('book_id', type=int)
+                                   or request.args.get('book_id', 0))
 
 
 @bp.route('/language/<int:language_id>/edit', methods=['GET', 'POST'])
