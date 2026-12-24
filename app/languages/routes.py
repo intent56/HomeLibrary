@@ -121,10 +121,8 @@ def edit_language(language_id):
             db.session.commit()
             flash('Язык успешно обновлен!', 'success')
             return redirect(url_for('languages.language_list',
-                                    page=page,
-                                    search=search,
-                                    return_page=return_page,
-                                    return_search=return_search))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении языка: {str(e)}', 'danger')

@@ -106,10 +106,8 @@ def edit_format(format_id):
             db.session.commit()
             flash('Формат успешно обновлен!', 'success')
             return redirect(url_for('formats.format_list',
-                                    page=page,
-                                    search=search,
-                                    return_page=return_page,
-                                    return_search=return_search))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении формата: {str(e)}', 'danger')

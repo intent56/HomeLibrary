@@ -114,10 +114,8 @@ def edit_publisher(publisher_id):
             db.session.commit()
             flash('Издатель успешно обновлен!', 'success')
             return redirect(url_for('publishers.publisher_list',
-                                    page=page,
-                                    search=search,
-                                    return_page=return_page,
-                                    return_search=return_search))
+                                    page=return_page,
+                                    search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении издателя: {str(e)}', 'danger')
