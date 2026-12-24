@@ -18,6 +18,7 @@ from app.utils.session_changes import (
     remove_from_session,
     apply_session_changes,
     clear_session_changes,
+    get_session_changes,
 )
 from config import Config
 
@@ -204,20 +205,33 @@ def search_genres():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('genres/search_genres.html', genres=[], book_id=book_id)
+        return render_template('genres/search_genres.html',
+                               genres=[], book_id=book_id)
 
-    genres = Genre.query.filter(
-        Genre.name.ilike(f'%{query}%')
-    ).limit(10).all()
+    q = Genre.query.filter(Genre.name.ilike(f'%{query}%'))
+
+    if book_id:
+        book = Book.query.get(book_id)
+        if book:
+            existing_ids = {g.id for g in book.genre_books}
+            changes, _ = get_session_changes(book_id, 'genres')
+            existing_ids |= set(changes['added'])
+            existing_ids -= set(changes['removed'])
+
+            if existing_ids:
+                q = q.filter(~Genre.id.in_(existing_ids))
+
+    genres = q.limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('genres/search_genres.html', genres=genres, book_id=book_id)
+        return render_template('genres/search_genres.html',
+                               genres=genres, book_id=book_id)
     else:
         return jsonify([{
             'id': g.id,
             'name': g.name
         } for g in genres])
-
+    
 
 @bp.route('/book/<int:book_id>/genres/add', methods=['POST'])
 def add_genre_to_book_session(book_id):

@@ -18,6 +18,7 @@ from app.utils.session_changes import (
     remove_from_session,
     apply_session_changes,
     clear_session_changes,
+    get_session_changes,
 )
 from config import Config
 
@@ -202,8 +203,23 @@ def search_authors():
                                authors=[],
                                book_id=book_id)
 
-    authors = Author.query.filter(
-        Author.lastname.ilike(f'%{query}%')).limit(10).all()
+    q = Author.query.filter(Author.lastname.ilike(f'%{query}%'))
+
+    if book_id:
+        book = Book.query.get(book_id)
+        if book:
+            # уже в БД
+            existing_ids = {a.id for a in book.author_books}
+            # + то, что пользователь добавил в сессии (ещё не сохранено)
+            changes, _ = get_session_changes(book_id, 'authors')
+            existing_ids |= set(changes['added'])
+            # − то, что пользователь удалил в сессии
+            existing_ids -= set(changes['removed'])
+
+            if existing_ids:
+                q = q.filter(~Author.id.in_(existing_ids))
+
+    authors = q.limit(10).all()
 
     if request.headers.get('HX-Request'):
         return render_template('authors/search_authors.html',
@@ -216,7 +232,7 @@ def search_authors():
             'lastname': a.lastname,
             'firstname': a.firstname or ''
         } for a in authors])
-
+    
 
 @bp.route('/book/<int:book_id>/authors', methods=['GET'])
 def select_authors(book_id):

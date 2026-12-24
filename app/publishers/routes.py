@@ -18,6 +18,7 @@ from app.utils.session_changes import (
     remove_from_session,
     apply_session_changes,
     clear_session_changes,
+    get_session_changes,
 )
 from config import Config
 
@@ -198,20 +199,33 @@ def search_publishers():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('publishers/search_publishers.html', publishers=[], book_id=book_id)
+        return render_template('publishers/search_publishers.html',
+                               publishers=[], book_id=book_id)
 
-    publishers = Publisher.query.filter(
-        Publisher.name.ilike(f'%{query}%')
-    ).limit(10).all()
+    q = Publisher.query.filter(Publisher.name.ilike(f'%{query}%'))
+
+    if book_id:
+        book = Book.query.get(book_id)
+        if book:
+            existing_ids = {p.id for p in book.publisher_books}
+            changes, _ = get_session_changes(book_id, 'publishers')
+            existing_ids |= set(changes['added'])
+            existing_ids -= set(changes['removed'])
+
+            if existing_ids:
+                q = q.filter(~Publisher.id.in_(existing_ids))
+
+    publishers = q.limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('publishers/search_publishers.html', publishers=publishers, book_id=book_id)
+        return render_template('publishers/search_publishers.html',
+                               publishers=publishers, book_id=book_id)
     else:
         return jsonify([{
             'id': p.id,
             'name': p.name
         } for p in publishers])
-
+    
 
 @bp.route('/book/<int:book_id>/publishers/add', methods=['POST'])
 def add_publisher_to_book_session(book_id):

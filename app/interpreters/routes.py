@@ -18,6 +18,7 @@ from app.utils.session_changes import (
     remove_from_session,
     apply_session_changes,
     clear_session_changes,
+    get_session_changes,
 )
 from config import Config
 
@@ -259,13 +260,28 @@ def search_interpreters():
     book_id = request.args.get('book_id', 0, type=int)
 
     if len(query) < 2:
-        return render_template('interpreters/search_interpreters.html', interpreters=[], book_id=book_id)
+        return render_template('interpreters/search_interpreters.html',
+                               interpreters=[], book_id=book_id)
 
-    interpreters = Interpreter.query.filter(
-        Interpreter.lastname.ilike(f'%{query}%')).limit(10).all()
+    q = Interpreter.query.filter(
+        Interpreter.lastname.ilike(f'%{query}%'))
+
+    if book_id:
+        book = Book.query.get(book_id)
+        if book:
+            existing_ids = {i.id for i in book.interpreter_books}
+            changes, _ = get_session_changes(book_id, 'interpreters')
+            existing_ids |= set(changes['added'])
+            existing_ids -= set(changes['removed'])
+
+            if existing_ids:
+                q = q.filter(~Interpreter.id.in_(existing_ids))
+
+    interpreters = q.limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('interpreters/search_interpreters.html', interpreters=interpreters, book_id=book_id)
+        return render_template('interpreters/search_interpreters.html',
+                               interpreters=interpreters, book_id=book_id)
     else:
         return jsonify([{
             'id': i.id,
@@ -273,6 +289,7 @@ def search_interpreters():
             'lastname': i.lastname,
             'firstname': i.firstname or ''
         } for i in interpreters])
+
 
 @bp.route('/book/<int:book_id>/interpreters/add', methods=['POST'])
 def add_interpreter_to_book_session(book_id):
