@@ -23,6 +23,11 @@ from app.models.main import (
 from app.main.forms import FormSource
 from app.sources import bp
 from config import Config
+from cachetools import TTLCache
+
+# Кэш для результатов поиска: 256 записей, TTL 1 час.
+# Кэшируется только поиск по ISBN (ключ ``isbn_{clean_isbn}``).
+search_cache = TTLCache(maxsize=256, ttl=3600)
 
 #source_list
 #add_source
@@ -37,8 +42,6 @@ from config import Config
 #search_open_library (API)
 
 # Кэш для результатов поиска
-search_cache = {}
-
 
 @bp.route('/sources')
 def source_list():
@@ -375,9 +378,10 @@ def search_google_books_api(query=None, isbn=None):
     if isbn:
         clean_isbn = isbn.replace('-', '').replace(' ', '')
         cache_key = f'isbn_{clean_isbn}'
-        if cache_key in search_cache:
-            return jsonify(search_cache[cache_key])
-
+        cached = search_cache.get(cache_key)
+        if cached is not None:
+            return jsonify(cached)
+        
     time.sleep(0.5)
 
     if isbn:
