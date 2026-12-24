@@ -14,7 +14,9 @@ from app.main.forms import FormPublisher
 from app.publishers import bp
 from app.utils.session_changes import (
     init_book_changes_session,
-    get_session_changes,
+    add_to_session,
+    remove_from_session,
+    apply_session_changes,
     clear_session_changes,
 )
 from config import Config
@@ -152,8 +154,8 @@ def delete_publisher(publisher_id):
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
-    
-    return redirect(url_for('publishers.publisher_list', page=page, search=search))
+    return redirect(url_for('publishers.publisher_list',
+                            page=page, search=search))
 
 
 @bp.route('/book/<int:book_id>/publishers', methods=['GET'])
@@ -217,84 +219,43 @@ def add_publisher_to_book_session(book_id):
     book = Book.query.get_or_404(book_id)
     publisher_id = request.form.get('publisher_id', type=int)
 
-    if not publisher_id:
-        return jsonify({'error': 'Не указан издатель'}), 400
-
-    publisher = Publisher.query.get(publisher_id)
-    if not publisher:
-        return jsonify({'error': 'Издатель не найден'}), 404
-
-    changes, session_key = get_session_changes(book_id, 'publishers')
-
-    if publisher_id in changes['removed']:
-        changes['removed'].remove(publisher_id)
-    elif publisher_id not in changes['added']:
-        exists = db.session.query(book_publishers).filter_by(
-            id_book=book_id,
-            id_publisher=publisher_id
-        ).first() is not None
-
-        if not exists:
-            changes['added'].append(publisher_id)
-        else:
-            return jsonify({'warning': 'Издатель уже добавлен к книге'}), 200
-        
-    session.modified = True
-    return jsonify({'success': True, 'publisher_id': publisher_id})
+    result, status = add_to_session(
+        book_id, 'publishers', publisher_id,
+        model=Publisher, link_table=book_publishers,
+        fk_book='id_book', fk_entity='id_publisher',
+        warning_message='Издатель уже добавлен к книге',
+        error_no_id='Не указан издатель',
+        error_not_found='Издатель не найден',
+    )
+    if status == 200 and result.get('success'):
+        result['publisher_id'] = publisher_id
+    return jsonify(result), status
 
 
 @bp.route('/book/<int:book_id>/publishers/remove/<int:publisher_id>', methods=['POST'])
 def remove_publisher_from_book_session(book_id, publisher_id):
     """Удаляет издателя из временного списка сессии."""
     book = Book.query.get_or_404(book_id)
-
-    changes, session_key = get_session_changes(book_id, 'publishers')
-
-    if publisher_id in changes['added']:
-        changes['added'].remove(publisher_id)
-    else:
-        if publisher_id not in changes['removed']:
-            changes['removed'].append(publisher_id)
-
-    session.modified = True
-    return jsonify({'success': True})
+    return jsonify(remove_from_session(book_id, 'publishers', publisher_id))
 
 
 @bp.route('/book/<int:book_id>/publishers/save', methods=['POST'])
 def save_publishers_changes(book_id):
     """Сохраняет все изменения издателей в БД."""
     book = Book.query.get_or_404(book_id)
-    session_key = f'book_{book_id}_publishers_changes'
-
-    if session_key not in session:
-        flash('Нет изменений для сохранения', 'info')
-        return redirect(url_for('main.book_detail', book_id=book_id))
-
-    changes = session[session_key]
 
     try:
-        for publisher_id in changes['removed']:
-            publisher = Publisher.query.get(publisher_id)
-            if publisher and publisher in book.publisher_books:
-                book.publisher_books.remove(publisher)
-
-        for publisher_id in changes['added']:
-            exists = db.session.query(book_publishers).filter_by(
-                id_book=book_id,
-                id_publisher=publisher_id
-            ).first() is not None
-
-            if not exists:
-                publisher = Publisher.query.get(publisher_id)
-                if publisher and publisher not in book.publisher_books:
-                    book.publisher_books.append(publisher)
-
-        db.session.commit()
-        clear_session_changes(book_id, 'publishers')
-
-        flash('Изменения издателей успешно сохранены!', 'success')
+        ok = apply_session_changes(
+            book_id, 'publishers',
+            book=book, model=Publisher, relation_attr='publisher_books',
+            link_table=book_publishers,
+            fk_book='id_book', fk_entity='id_publisher',
+        )
+        if ok:
+            flash('Изменения издателей успешно сохранены!', 'success')
+        else:
+            flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        db.session.rollback()
         flash(f'Ошибка при сохранении изменений издателей: {str(e)}', 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))

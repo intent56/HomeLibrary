@@ -14,7 +14,9 @@ from app.main.forms import FormAuthor
 from app.authors import bp
 from app.utils.session_changes import (
     init_book_changes_session,
-    get_session_changes,
+    add_to_session,
+    remove_from_session,
+    apply_session_changes,
     clear_session_changes,
 )
 from config import Config
@@ -255,84 +257,43 @@ def add_author_to_book_session(book_id):
     book = Book.query.get_or_404(book_id)
     author_id = request.form.get('author_id', type=int)
 
-    if not author_id:
-        return jsonify({'error': 'Не указан автор'}), 400
-
-    author = Author.query.get(author_id)
-    if not author:
-        return jsonify({'error': 'Автор не найден'}), 404
-
-    changes, session_key = get_session_changes(book_id, 'authors')
-
-    if author_id in changes['removed']:
-        changes['removed'].remove(author_id)
-    elif author_id not in changes['added']:
-        exists = db.session.query(book_authors).filter_by(
-            id_book=book_id,
-            id_author=author_id
-        ).first() is not None
-
-        if not exists:
-            changes['added'].append(author_id)
-        else:
-            return jsonify({'warning': 'Автор уже добавлен к книге'}), 200
-
-    session.modified = True
-    return jsonify({'success': True, 'author_id': author_id})
+    result, status = add_to_session(
+        book_id, 'authors', author_id,
+        model=Author, link_table=book_authors,
+        fk_book='id_book', fk_entity='id_author',
+        warning_message='Автор уже добавлен к книге',
+        error_no_id='Не указан автор',
+        error_not_found='Автор не найден',
+    )
+    if status == 200 and result.get('success'):
+        result['author_id'] = author_id
+    return jsonify(result), status
 
 
 @bp.route('/book/<int:book_id>/authors/remove/<int:author_id>', methods=['POST'])
 def remove_author_from_book_session(book_id, author_id):
     """Удаляет автора из временного списка сессии"""
     book = Book.query.get_or_404(book_id)
-
-    changes, session_key = get_session_changes(book_id, 'authors')
-
-    if author_id in changes['added']:
-        changes['added'].remove(author_id)
-    else:
-        if author_id not in changes['removed']:
-            changes['removed'].append(author_id)
-
-    session.modified = True
-    return jsonify({'success': True})
+    return jsonify(remove_from_session(book_id, 'authors', author_id))
 
 
 @bp.route('/book/<int:book_id>/authors/save', methods=['POST'])
 def save_authors_changes(book_id):
     """Сохраняет все изменения в БД"""
     book = Book.query.get_or_404(book_id)
-    session_key = f'book_{book_id}_authors_changes'
-
-    if session_key not in session:
-        flash('Нет изменений для сохранения', 'info')
-        return redirect(url_for('main.book_detail', book_id=book_id))
-
-    changes = session[session_key]
 
     try:
-        for author_id in changes['removed']:
-            author = Author.query.get(author_id)
-            if author and author in book.author_books:
-                book.author_books.remove(author)
-
-        for author_id in changes['added']:
-            exists = db.session.query(book_authors).filter_by(
-                id_book=book_id,
-                id_author=author_id
-            ).first() is not None
-
-            if not exists:
-                author = Author.query.get(author_id)
-                if author and author not in book.author_books:
-                    book.author_books.append(author)
-
-        db.session.commit()
-        clear_session_changes(book_id, 'authors')
-
-        flash('Изменения успешно сохранены!', 'success')
+        ok = apply_session_changes(
+            book_id, 'authors',
+            book=book, model=Author, relation_attr='author_books',
+            link_table=book_authors,
+            fk_book='id_book', fk_entity='id_author',
+        )
+        if ok:
+            flash('Изменения успешно сохранены!', 'success')
+        else:
+            flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        db.session.rollback()
         flash(f'Ошибка при сохранении изменений: {str(e)}', 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))

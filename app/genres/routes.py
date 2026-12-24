@@ -14,7 +14,9 @@ from app.main.forms import FormGenre
 from app.genres import bp
 from app.utils.session_changes import (
     init_book_changes_session,
-    get_session_changes,
+    add_to_session,
+    remove_from_session,
+    apply_session_changes,
     clear_session_changes,
 )
 from config import Config
@@ -145,7 +147,10 @@ def delete_genre(genre_id):
         if genre.genre_books:
             flash(
                 f'Невозможно удалить жанр "{genre.name}", так как он используется в {len(genre.genre_books)} книгах!', 'danger')
-            return redirect(url_for('genres.genre_list'))
+            page = request.args.get('page', 1, type=int)
+            search = request.args.get('search', '')
+            return redirect(url_for('genres.genre_list',
+                                    page=page, search=search))
 
         db.session.delete(genre)
         db.session.commit()
@@ -156,7 +161,6 @@ def delete_genre(genre_id):
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
-
     return redirect(url_for('genres.genre_list', page=page, search=search))
 
 
@@ -221,84 +225,43 @@ def add_genre_to_book_session(book_id):
     book = Book.query.get_or_404(book_id)
     genre_id = request.form.get('genre_id', type=int)
 
-    if not genre_id:
-        return jsonify({'error': 'Не указан жанр'}), 400
-
-    genre = Genre.query.get(genre_id)
-    if not genre:
-        return jsonify({'error': 'Жанр не найден'}), 404
-
-    changes, session_key = get_session_changes(book_id, 'genres')
-
-    if genre_id in changes['removed']:
-        changes['removed'].remove(genre_id)
-    elif genre_id not in changes['added']:
-        exists = db.session.query(book_genres).filter_by(
-            id_book=book_id,
-            id_interpreter=genre_id
-        ).first() is not None
-
-        if not exists:
-            changes['added'].append(genre_id)
-        else:
-            return jsonify({'warning': 'Жанр уже добавлен к книге'}), 200
-        
-    session.modified = True
-    return jsonify({'success': True, 'genre_id': genre_id})
+    result, status = add_to_session(
+        book_id, 'genres', genre_id,
+        model=Genre, link_table=book_genres,
+        fk_book='id_book', fk_entity='id_genre',
+        warning_message='Жанр уже добавлен к книге',
+        error_no_id='Не указан жанр',
+        error_not_found='Жанр не найден',
+    )
+    if status == 200 and result.get('success'):
+        result['genre_id'] = genre_id
+    return jsonify(result), status
 
 
 @bp.route('/book/<int:book_id>/genres/remove/<int:genre_id>', methods=['POST'])
 def remove_genre_from_book_session(book_id, genre_id):
     """Удаляет жанр из временного списка сессии."""
     book = Book.query.get_or_404(book_id)
-
-    changes, session_key = get_session_changes(book_id, 'genres')
-
-    if genre_id in changes['added']:
-        changes['added'].remove(genre_id)
-    else:
-        if genre_id not in changes['removed']:
-            changes['removed'].append(genre_id)
-
-    session.modified = True
-    return jsonify({'success': True})
+    return jsonify(remove_from_session(book_id, 'genres', genre_id))
 
 
 @bp.route('/book/<int:book_id>/genres/save', methods=['POST'])
 def save_genres_changes(book_id):
     """Сохраняет все изменения жанров в БД."""
     book = Book.query.get_or_404(book_id)
-    session_key = f'book_{book_id}_genres_changes'
-
-    if session_key not in session:
-        flash('Нет изменений для сохранения', 'info')
-        return redirect(url_for('main.book_detail', book_id=book_id))
-
-    changes = session[session_key]
 
     try:
-        for genre_id in changes['removed']:
-            genre = Genre.query.get(genre_id)
-            if genre and genre in book.genre_books:
-                book.genre_books.remove(genre)
-
-        for genre_id in changes['added']:
-            exists = db.session.query(book_genres).filter_by(
-                id_book=book_id,
-                id_genre=genre_id
-            ).first() is not None
-
-            if not exists:
-                genre = Genre.query.get(genre_id)
-                if genre and genre not in book.genre_books:
-                    book.genre_books.append(genre)
-
-        db.session.commit()
-        clear_session_changes(book_id, 'genres')
-
-        flash('Изменения жанров успешно сохранены!', 'success')
+        ok = apply_session_changes(
+            book_id, 'genres',
+            book=book, model=Genre, relation_attr='genre_books',
+            link_table=book_genres,
+            fk_book='id_book', fk_entity='id_genre',
+        )
+        if ok:
+            flash('Изменения жанров успешно сохранены!', 'success')
+        else:
+            flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        db.session.rollback()
         flash(f'Ошибка при сохранении изменений жанров: {str(e)}', 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))

@@ -14,7 +14,9 @@ from app.main.forms import FormInterpreter
 from app.interpreters import bp
 from app.utils.session_changes import (
     init_book_changes_session,
-    get_session_changes,
+    add_to_session,
+    remove_from_session,
+    apply_session_changes,
     clear_session_changes,
 )
 from config import Config
@@ -64,7 +66,6 @@ def interpreter_list():
         return render_template('interpreters/partials/interpreter_grid.html', **context)
 
     return render_template('interpreters/interpreter_list.html', **context)
-
 
 @bp.route('/interpreter/add', methods=['GET', 'POST'])
 def add_interpreter():
@@ -117,7 +118,6 @@ def add_interpreter():
                            book_id=request.form.get('book_id', type=int)
                                    or request.args.get('book_id', 0),
                            languages=languages)
-
 
 @bp.route('/interpreter/<int:interpreter_id>/edit', methods=['GET', 'POST'])
 def edit_interpreter(interpreter_id):
@@ -204,7 +204,6 @@ def edit_interpreter(interpreter_id):
                            return_page=return_page,
                            return_search=return_search)
 
-
 @bp.route('/interpreter/<int:interpreter_id>/delete', methods=['POST'])
 def delete_interpreter(interpreter_id):
     interpreter = Interpreter.query.get_or_404(interpreter_id)
@@ -218,9 +217,8 @@ def delete_interpreter(interpreter_id):
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
-
-    return redirect(url_for('interpreters.interpreter_list', page=page, search=search))
-
+    return redirect(url_for('interpreters.interpreter_list',
+                            page=page, search=search))
 
 @bp.route('/book/<int:book_id>/interpreters', methods=['GET'])
 def select_interpreters(book_id):
@@ -255,7 +253,6 @@ def select_interpreters(book_id):
                            pending_removed=removed_ids,
                            has_changes=has_changes)
 
-
 @bp.route('/search/interpreters')
 def search_interpreters():
     query = request.args.get('q', '').strip()
@@ -277,93 +274,51 @@ def search_interpreters():
             'firstname': i.firstname or ''
         } for i in interpreters])
 
-
 @bp.route('/book/<int:book_id>/interpreters/add', methods=['POST'])
 def add_interpreter_to_book_session(book_id):
     """Добавляет переводчика во временный список сессии."""
     book = Book.query.get_or_404(book_id)
     interpreter_id = request.form.get('interpreter_id', type=int)
 
-    if not interpreter_id:
-        return jsonify({'error': 'Не указан переводчик'}), 400
-
-    interpreter = Interpreter.query.get(interpreter_id)
-    if not interpreter:
-        return jsonify({'error': 'Переводчик не найден'}), 404
-
-    changes, session_key = get_session_changes(book_id, 'interpreters')
-
-    if interpreter_id in changes['removed']:
-        changes['removed'].remove(interpreter_id)
-    elif interpreter_id not in changes['added']:
-        exists = db.session.query(book_interpreters).filter_by(
-            id_book=book_id,
-            id_interpreter=interpreter_id
-        ).first() is not None
-
-        if not exists:
-            changes['added'].append(interpreter_id)
-        else:
-            return jsonify({'warning': 'Переводчик уже добавлен к книге'}), 200
-
+    result, status = add_to_session(
+        book_id, 'interpreters', interpreter_id,
+        model=Interpreter, link_table=book_interpreters,
+        fk_book='id_book', fk_entity='id_interpreter',
+        warning_message='Переводчик уже добавлен к книге',
+        error_no_id='Не указан переводчик',
+        error_not_found='Переводчик не найден',
+    )
+    if status == 200 and result.get('success'):
+        result['interpreter_id'] = interpreter_id
+    return jsonify(result), status
 
 @bp.route('/book/<int:book_id>/interpreters/remove/<int:interpreter_id>', methods=['POST'])
 def remove_interpreter_from_book_session(book_id, interpreter_id):
     """Удаляет переводчика из временного списка сессии."""
     book = Book.query.get_or_404(book_id)
-
-    changes, session_key = get_session_changes(book_id, 'interpreters')
-
-    if interpreter_id in changes['added']:
-        changes['added'].remove(interpreter_id)
-    else:
-        if interpreter_id not in changes['removed']:
-            changes['removed'].append(interpreter_id)
-
-    session.modified = True
-    return jsonify({'success': True})
-
+    return jsonify(remove_from_session(book_id, 'interpreters', interpreter_id))
 
 @bp.route('/book/<int:book_id>/interpreters/save', methods=['POST'])
 def save_interpreters_changes(book_id):
     """Сохраняет все изменения переводчиков в БД."""
     book = Book.query.get_or_404(book_id)
-    session_key = f'book_{book_id}_interpreters_changes'
-
-    if session_key not in session:
-        flash('Нет изменений для сохранения', 'info')
-        return redirect(url_for('main.book_detail', book_id=book_id))
-
-    changes = session[session_key]
 
     try:
-        for interpreter_id in changes['removed']:
-            interpreter = Interpreter.query.get(interpreter_id)
-            if interpreter and interpreter in book.interpreter_books:
-                book.interpreter_books.remove(interpreter)
-
-        for interpreter_id in changes['added']:
-            exists = db.session.query(book_interpreters).filter_by(
-                id_book=book_id,
-                id_interpreter=interpreter_id
-            ).first() is not None
-
-            if not exists:
-                interpreter = Interpreter.query.get(interpreter_id)
-                if interpreter and interpreter not in book.interpreter_books:
-                    book.interpreter_books.append(interpreter)
-
-        db.session.commit()
-        clear_session_changes(book_id, 'interpreters')
-
-        flash('Изменения переводчиков успешно сохранены!', 'success')
+        ok = apply_session_changes(
+            book_id, 'interpreters',
+            book=book, model=Interpreter, relation_attr='interpreter_books',
+            link_table=book_interpreters,
+            fk_book='id_book', fk_entity='id_interpreter',
+        )
+        if ok:
+            flash('Изменения переводчиков успешно сохранены!', 'success')
+        else:
+            flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        db.session.rollback()
         flash(
             f'Ошибка при сохранении изменений переводчиков: {str(e)}', 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
-
 
 @bp.route('/book/<int:book_id>/interpreters/cancel', methods=['POST'])
 def cancel_interpreters_changes(book_id):
@@ -371,7 +326,6 @@ def cancel_interpreters_changes(book_id):
     clear_session_changes(book_id, 'interpreters')
     flash('Изменения переводчиков отменены', 'info')
     return redirect(url_for('main.book_detail', book_id=book_id))
-
 
 @bp.route('/interpreter/<int:interpreter_id>/card')
 def interpreter_card(interpreter_id):
@@ -398,7 +352,6 @@ def interpreter_card(interpreter_id):
                            search=search,
                            return_page=return_page,
                            return_search=return_search)
-
 
 @bp.route('/interpreter/<int:interpreter_id>/view')
 def interpreter_view(interpreter_id):
