@@ -63,7 +63,7 @@
               data-entity-name="{{ author.fio }}"
               data-entity-type="автора"
               data-related-count="{{ author.book_authors|length }}"
-              data-delete-url="{{ url_for('authors.delete_author', author_id=author.id) }}"
+              data-delete-url="{{ url_for('authors.delete_author', author_id=author.id, page=page, search=search) }}"
             >
               <i class="bi bi-trash main-text-color"></i>
             </button>

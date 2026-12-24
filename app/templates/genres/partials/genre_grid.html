@@ -53,7 +53,7 @@
               data-entity-name="{{ genre.name }}"
               data-entity-type="жанр"
               data-related-count="{{ genre.book_genres|length }}"
-              data-delete-url="{{ url_for('genres.delete_genre', genre_id=genre.id) }}"
+              data-delete-url="{{ url_for('genres.delete_genre', genre_id=genre.id, page=page, search=search) }}"
             >
               <i class="bi bi-trash main-text-color"></i>
             </button>

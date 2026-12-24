@@ -56,7 +56,7 @@
                 data-entity-type="формат"
                 data-related-count="{{ format.fmt_books|length }}"
                 data-deletable="{{ 'true' if not format.fmt_books else 'false' }}"
-                data-delete-url="{{ url_for('formats.delete_format', format_id=format.id) }}"
+                data-delete-url="{{ url_for('formats.delete_format', format_id=format.id, page=page, search=search) }}"
               >
                 <i class="bi bi-trash main-text-color"></i>
               </button>

@@ -147,7 +147,9 @@ def delete_genre(genre_id):
         flash(f'Ошибка при удалении жанра: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('genres.genre_list', page=page))
+    search = request.args.get('search', '')
+
+    return redirect(url_for('genres.genre_list', page=page, search=search))
 
 
 @bp.route('/book/<int:book_id>/genres', methods=['GET'])

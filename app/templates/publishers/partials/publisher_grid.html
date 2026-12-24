@@ -70,7 +70,7 @@
               data-entity-name="{{ publisher.name }}"
               data-entity-type="издателя"
               data-related-count="{{ publisher.book_publishers|length }}"
-              data-delete-url="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id) }}"
+              data-delete-url="{{ url_for('publishers.delete_publisher', publisher_id=publisher.id, page=page, search=search) }}"
             >
               <i class="bi bi-trash main-text-color"></i>
             </button>

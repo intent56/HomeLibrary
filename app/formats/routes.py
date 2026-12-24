@@ -140,7 +140,9 @@ def delete_format(format_id):
         flash(f'Ошибка при удалении формата: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('formats.format_list', page=page))
+    search = request.args.get('search', '')
+
+    return redirect(url_for('formats.format_list', page=page, search=search))
 
 
 @bp.route('/search/formats_ajax')

@@ -210,7 +210,9 @@ def delete_interpreter(interpreter_id):
         flash(f'Ошибка при удалении переводчика: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('interpreters.interpreter_list', page=page))
+    search = request.args.get('search', '')
+
+    return redirect(url_for('interpreters.interpreter_list', page=page, search=search))
 
 
 @bp.route('/book/<int:book_id>/interpreters', methods=['GET'])

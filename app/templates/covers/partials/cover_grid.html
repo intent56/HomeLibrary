@@ -60,7 +60,7 @@
               data-entity-type="тип переплета"
               data-related-count="{{ cover.cvr_books|length }}"
               data-deletable="{{ 'true' if not cover.cvr_books else 'false' }}"
-              data-delete-url="{{ url_for('covers.delete_cover', cover_id=cover.id) }}"
+              data-delete-url="{{ url_for('covers.delete_cover', cover_id=cover.id, page=page, search=search) }}"
             >
               <i class="bi bi-trash main-text-color"></i>
             </button>

@@ -143,7 +143,9 @@ def delete_publisher(publisher_id):
         flash(f'Ошибка при удалении издателя: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('publishers.publisher_list', page=page))
+    search = request.args.get('search', '')
+    
+    return redirect(url_for('publishers.publisher_list', page=page, search=search))
 
 
 @bp.route('/book/<int:book_id>/publishers', methods=['GET'])

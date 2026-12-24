@@ -178,7 +178,9 @@ def delete_author(author_id):
         flash(f'Ошибка при удалении автора: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('authors.author_list', page=page))
+    search = request.args.get('search', '')
+    
+    return redirect(url_for('authors.author_list', page=page, search=search))
 
 
 @bp.route('/search/authors')

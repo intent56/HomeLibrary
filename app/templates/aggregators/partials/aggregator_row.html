@@ -58,7 +58,7 @@
         data-entity-type="агрегатор"
         data-related-count="0"
         data-deletable="true"
-        data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id) }}"
+        data-delete-url="{{ url_for('aggregators.delete_aggregator', aggregator_id=aggregator.id, page=page, search=search) }}"
       >
         <i class="bi bi-trash main-text-color"></i>
       </button>

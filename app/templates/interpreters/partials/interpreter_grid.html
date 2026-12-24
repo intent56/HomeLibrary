@@ -83,7 +83,7 @@
               data-entity-name="{{ interpreter.fio }}"
               data-entity-type="переводчика"
               data-related-count="{{ interpreter.interpreter_books|length }}"
-              data-delete-url="{{ url_for('interpreters.delete_interpreter', interpreter_id=interpreter.id) }}"
+              data-delete-url="{{ url_for('interpreters.delete_interpreter', interpreter_id=interpreter.id, page=page, search=search) }}"
             >
               <i class="bi bi-trash main-text-color"></i>
             </button>

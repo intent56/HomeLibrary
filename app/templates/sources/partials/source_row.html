@@ -67,7 +67,7 @@
         data-entity-type="источник"
         data-related-count="0"
         data-deletable="true"
-        data-delete-url="{{ url_for('sources.delete_source', source_id=source.id) }}"
+        data-delete-url="{{ url_for('sources.delete_source', source_id=source.id, page=page, search=search) }}"
       >
         <i class="bi bi-trash main-text-color"></i>
       </button>

@@ -160,7 +160,9 @@ def delete_cover(cover_id):
         flash(f'Ошибка при удалении типа переплета: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('covers.cover_list', page=page))
+    search = request.args.get('search', '')
+
+    return redirect(url_for('covers.cover_list', page=page, search=search))
 
 
 @bp.route('/cover/<int:cover_id>/card')
