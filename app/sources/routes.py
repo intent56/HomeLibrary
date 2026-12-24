@@ -123,7 +123,7 @@ def edit_source(source_id):
                            return_search=return_search)
     
     
-    @bp.route('/source/<int:source_id>/toggle-htmx', methods=['POST'])
+@bp.route('/source/<int:source_id>/toggle-htmx', methods=['POST'])
 def toggle_source_htmx(source_id):
     """HTMX-версия переключения статуса источника"""
     source = Source.query.get_or_404(source_id)
