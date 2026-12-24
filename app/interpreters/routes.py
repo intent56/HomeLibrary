@@ -12,6 +12,11 @@ from app.extensions import db
 from app.models.main import Book, Interpreter, Language, book_interpreters
 from app.main.forms import FormInterpreter
 from app.interpreters import bp
+from app.utils.session_changes import (
+    init_book_changes_session,
+    get_session_changes,
+    clear_session_changes,
+)
 from config import Config
 
 #interpreter_list
@@ -225,12 +230,9 @@ def select_interpreters(book_id):
     original_interpreters = book.interpreter_books
     original_interpreter_ids = [i.id for i in original_interpreters]
 
-    session_key = f'book_{book_id}_interpreters_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
-
-    added_ids = session[session_key]['added']
-    removed_ids = session[session_key]['removed']
+    changes, session_key = init_book_changes_session(book_id, 'interpreters')
+    added_ids = changes['added']
+    removed_ids = changes['removed']
 
     final_interpreters = []
     for interpreter in original_interpreters:
@@ -289,25 +291,20 @@ def add_interpreter_to_book_session(book_id):
     if not interpreter:
         return jsonify({'error': 'Переводчик не найден'}), 404
 
-    session_key = f'book_{book_id}_interpreters_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
+    changes, session_key = get_session_changes(book_id, 'interpreters')
 
-    if interpreter_id in session[session_key]['removed']:
-        session[session_key]['removed'].remove(interpreter_id)
-    elif interpreter_id not in session[session_key]['added']:
+    if interpreter_id in changes['removed']:
+        changes['removed'].remove(interpreter_id)
+    elif interpreter_id not in changes['added']:
         exists = db.session.query(book_interpreters).filter_by(
             id_book=book_id,
             id_interpreter=interpreter_id
         ).first() is not None
 
         if not exists:
-            session[session_key]['added'].append(interpreter_id)
+            changes['added'].append(interpreter_id)
         else:
             return jsonify({'warning': 'Переводчик уже добавлен к книге'}), 200
-
-    session.modified = True
-    return jsonify({'success': True, 'interpreter_id': interpreter_id})
 
 
 @bp.route('/book/<int:book_id>/interpreters/remove/<int:interpreter_id>', methods=['POST'])
@@ -315,15 +312,13 @@ def remove_interpreter_from_book_session(book_id, interpreter_id):
     """Удаляет переводчика из временного списка сессии."""
     book = Book.query.get_or_404(book_id)
 
-    session_key = f'book_{book_id}_interpreters_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
+    changes, session_key = get_session_changes(book_id, 'interpreters')
 
-    if interpreter_id in session[session_key]['added']:
-        session[session_key]['added'].remove(interpreter_id)
+    if interpreter_id in changes['added']:
+        changes['added'].remove(interpreter_id)
     else:
-        if interpreter_id not in session[session_key]['removed']:
-            session[session_key]['removed'].append(interpreter_id)
+        if interpreter_id not in changes['removed']:
+            changes['removed'].append(interpreter_id)
 
     session.modified = True
     return jsonify({'success': True})
@@ -359,8 +354,7 @@ def save_interpreters_changes(book_id):
                     book.interpreter_books.append(interpreter)
 
         db.session.commit()
-        session.pop(session_key, None)
-        session.modified = True
+        clear_session_changes(book_id, 'interpreters')
 
         flash('Изменения переводчиков успешно сохранены!', 'success')
     except SQLAlchemyError as e:
@@ -374,9 +368,7 @@ def save_interpreters_changes(book_id):
 @bp.route('/book/<int:book_id>/interpreters/cancel', methods=['POST'])
 def cancel_interpreters_changes(book_id):
     """Отменяет все изменения переводчиков."""
-    session_key = f'book_{book_id}_interpreters_changes'
-    session.pop(session_key, None)
-    session.modified = True
+    clear_session_changes(book_id, 'interpreters')
     flash('Изменения переводчиков отменены', 'info')
     return redirect(url_for('main.book_detail', book_id=book_id))
 

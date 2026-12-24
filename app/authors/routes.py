@@ -12,6 +12,11 @@ from app.extensions import db
 from app.models.main import Book, Author, book_authors
 from app.main.forms import FormAuthor
 from app.authors import bp
+from app.utils.session_changes import (
+    init_book_changes_session,
+    get_session_changes,
+    clear_session_changes,
+)
 from config import Config
 
 #author_list
@@ -88,6 +93,7 @@ def add_author():
             db.session.commit()
 
             flash('Автор успешно добавлен!', 'success')
+
             book_id = request.form.get('book_id', type=int) \
                       or request.args.get('book_id', type=int)
             if book_id:
@@ -181,7 +187,6 @@ def delete_author(author_id):
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
-    
     return redirect(url_for('authors.author_list', page=page, search=search))
 
 
@@ -218,12 +223,9 @@ def select_authors(book_id):
     original_authors = book.author_books
     original_author_ids = [a.id for a in original_authors]
 
-    session_key = f'book_{book_id}_authors_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
-
-    added_ids = session[session_key]['added']
-    removed_ids = session[session_key]['removed']
+    changes, session_key = init_book_changes_session(book_id, 'authors')
+    added_ids = changes['added']
+    removed_ids = changes['removed']
 
     final_authors = []
     for author in original_authors:
@@ -260,20 +262,18 @@ def add_author_to_book_session(book_id):
     if not author:
         return jsonify({'error': 'Автор не найден'}), 404
 
-    session_key = f'book_{book_id}_authors_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
+    changes, session_key = get_session_changes(book_id, 'authors')
 
-    if author_id in session[session_key]['removed']:
-        session[session_key]['removed'].remove(author_id)
-    elif author_id not in session[session_key]['added']:
+    if author_id in changes['removed']:
+        changes['removed'].remove(author_id)
+    elif author_id not in changes['added']:
         exists = db.session.query(book_authors).filter_by(
             id_book=book_id,
             id_author=author_id
         ).first() is not None
 
         if not exists:
-            session[session_key]['added'].append(author_id)
+            changes['added'].append(author_id)
         else:
             return jsonify({'warning': 'Автор уже добавлен к книге'}), 200
 
@@ -286,15 +286,13 @@ def remove_author_from_book_session(book_id, author_id):
     """Удаляет автора из временного списка сессии"""
     book = Book.query.get_or_404(book_id)
 
-    session_key = f'book_{book_id}_authors_changes'
-    if session_key not in session:
-        session[session_key] = {'added': [], 'removed': []}
+    changes, session_key = get_session_changes(book_id, 'authors')
 
-    if author_id in session[session_key]['added']:
-        session[session_key]['added'].remove(author_id)
+    if author_id in changes['added']:
+        changes['added'].remove(author_id)
     else:
-        if author_id not in session[session_key]['removed']:
-            session[session_key]['removed'].append(author_id)
+        if author_id not in changes['removed']:
+            changes['removed'].append(author_id)
 
     session.modified = True
     return jsonify({'success': True})
@@ -330,8 +328,7 @@ def save_authors_changes(book_id):
                     book.author_books.append(author)
 
         db.session.commit()
-        session.pop(session_key, None)
-        session.modified = True
+        clear_session_changes(book_id, 'authors')
 
         flash('Изменения успешно сохранены!', 'success')
     except SQLAlchemyError as e:
@@ -344,9 +341,7 @@ def save_authors_changes(book_id):
 @bp.route('/book/<int:book_id>/authors/cancel', methods=['POST'])
 def cancel_authors_changes(book_id):
     """Отменяет все изменения"""
-    session_key = f'book_{book_id}_authors_changes'
-    session.pop(session_key, None)
-    session.modified = True
+    clear_session_changes(book_id, 'authors')
     flash('Изменения отменены', 'info')
     return redirect(url_for('main.book_detail', book_id=book_id))
 
