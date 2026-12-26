@@ -142,6 +142,12 @@ def edit_book(book_id):
     book = Book.query.get_or_404(book_id)
     form = FormBook(obj=book)
 
+    return_page = request.args.get('return_page', 1, type=int)
+    return_search = request.args.get('return_search', '')
+    return_author_search = request.args.get('return_author_search', '')
+    return_interpreter_search = request.args.get('return_interpreter_search', '')
+    return_genre_search = request.args.get('return_genre_search', '')
+
     form.id_cover.choices = [(0, 'Не указан')] + [
         (c.id, f'{c.code} - {c.name}')
         for c in Cover.query.order_by(Cover.name).all()
@@ -174,7 +180,12 @@ def edit_book(book_id):
 
             db.session.commit()
             flash('Книга успешно обновлена!', 'success')
-            return redirect(url_for('main.book_list'))
+            return redirect(url_for('main.book_list',
+                                    page=return_page,
+                                    search=return_search,
+                                    author_search=return_author_search,
+                                    interpreter_search=return_interpreter_search,
+                                    genre_search=return_genre_search))
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при обновлении книги: {str(e)}', 'danger')
@@ -182,7 +193,14 @@ def edit_book(book_id):
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
 
-    return render_template('main/edit_book.html', form=form, book=book)
+    return render_template('main/edit_book.html', 
+                           form=form, 
+                           book=book,
+                           return_page=return_page,
+                           return_search=return_search,
+                           return_author_search=return_author_search,
+                           return_interpreter_search=return_interpreter_search,
+                           return_genre_search=return_genre_search)
 
 
 @bp.route('/book/<int:book_id>/delete', methods=['POST'])

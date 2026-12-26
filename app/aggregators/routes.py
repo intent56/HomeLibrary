@@ -178,7 +178,7 @@ def go_alib():
 
     if not query:
         flash('Пожалуйста, введите запрос для поиска на Alib.ru.', 'warning')
-        return redirect(url_for('main.add_book'))
+        return redirect(url_for('main.book_list'))
 
     encoded_query = urllib.parse.quote(query, encoding='windows-1251')
     alib_url = f'https://www.alib.ru/find3.php4?tfind={encoded_query}'

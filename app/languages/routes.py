@@ -90,7 +90,10 @@ def add_language():
                 if book:
                     return redirect(url_for(
                         'languages.select_languages', book_id=book_id))
-            return redirect(url_for('languages.language_list'))
+            page = request.args.get('page', 1, type=int)
+            search = request.args.get('search', '')
+            return redirect(url_for('languages.language_list', page=page, search=search))
+
         except SQLAlchemyError as e:
             db.session.rollback()
             flash(f'Ошибка при добавлении языка: {str(e)}', 'danger')
@@ -153,7 +156,8 @@ def delete_language(language_id):
         flash(f'Ошибка при удалении языка: {str(e)}', 'danger')
 
     page = request.args.get('page', 1, type=int)
-    return redirect(url_for('languages.language_list', page=page))
+    search = request.args.get('search', '')
+    return redirect(url_for('languages.language_list', page=page, search=search))
 
 
 @bp.route('/book/<int:book_id>/languages', methods=['GET'])
@@ -171,15 +175,23 @@ def search_languages():
     if len(query) < 2:
         return render_template('languages/search_languages.html', languages=[], book_id=book_id)
 
-    languages = Language.query.filter(
-        or_(
-            Language.name.ilike(f'%{query}%'),
-            Language.code.ilike(f'%{query}%')
-        )
-    ).limit(10).all()
+    q = Language.query.filter(
+        or_(Language.name.ilike(f'%{query}%'),
+            Language.code.ilike(f'%{query}%'))
+    )
+
+    if book_id:
+        book = Book.query.get(book_id)
+        if book:
+            existing_ids = {l.id for l in book.language_books}
+            if existing_ids:
+                q = q.filter(~Language.id.in_(existing_ids))
+
+    languages = q.limit(10).all()
 
     if request.headers.get('HX-Request'):
-        return render_template('languages/search_languages.html', languages=languages, book_id=book_id)
+        return render_template('languages/search_languages.html',
+                               languages=languages, book_id=book_id)
     else:
         return jsonify([{
             'id': l.id,

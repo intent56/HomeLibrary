@@ -4,7 +4,14 @@
   {% set edit_title = 'Редактирование книги' %}
   {% set edit_icon = 'bi-pencil-square' %}
   {% set edit_entity_name = book.name %}
-  {% set back_url = url_for('main.book_list') %}
+  {%
+    set back_url = url_for('main.book_list',
+    page=return_page,
+    search=return_search,
+    author_search=return_author_search,
+    interpreter_search=return_interpreter_search,
+    genre_search=return_genre_search)
+  %}
   {% set back_label = 'Назад к списку' %}
   {% include 'partials/edit_page_header.html' %}
 
@@ -12,7 +19,14 @@
     <div class="col-lg-10 mx-auto">
       <form
         method="POST"
-        action="{{ url_for('main.edit_book', book_id=book.id) }}"
+        action="{{
+          url_for('main.edit_book', book_id=book.id,
+          return_page=return_page,
+          return_search=return_search,
+          return_author_search=return_author_search,
+          return_interpreter_search=return_interpreter_search,
+          return_genre_search=return_genre_search)
+        }}"
         enctype="multipart/form-data"
         novalidate
       >

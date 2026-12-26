@@ -146,11 +146,14 @@ def edit_cover(cover_id):
 @bp.route('/cover/<int:cover_id>/delete', methods=['POST'])
 def delete_cover(cover_id):
     cover = Cover.query.get_or_404(cover_id)
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+
     try:
         if cover.cvr_books:
             flash(
                 f'Невозможно удалить тип переплета "{cover.name}", так как он используется в {len(cover.cvr_books)} книгах!', 'danger')
-            return redirect(url_for('covers.cover_list'))
+            return redirect(url_for('covers.cover_list', page=page, search=search))
 
         db.session.delete(cover)
         db.session.commit()
@@ -158,9 +161,6 @@ def delete_cover(cover_id):
     except SQLAlchemyError as e:
         db.session.rollback()
         flash(f'Ошибка при удалении типа переплета: {str(e)}', 'danger')
-
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
 
     return redirect(url_for('covers.cover_list', page=page, search=search))
 

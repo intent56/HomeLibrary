@@ -126,11 +126,14 @@ def edit_format(format_id):
 @bp.route('/format/<int:format_id>/delete', methods=['POST'])
 def delete_format(format_id):
     format = Format.query.get_or_404(format_id)
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+
     try:
         if format.fmt_books:
             flash(
                 f'Невозможно удалить формат "{format.format}", так как он используется в {len(format.fmt_books)} книгах!', 'danger')
-            return redirect(url_for('formats.format_list'))
+            return redirect(url_for('formats.format_list', page=page, search=search))
 
         db.session.delete(format)
         db.session.commit()
@@ -138,9 +141,6 @@ def delete_format(format_id):
     except SQLAlchemyError as e:
         db.session.rollback()
         flash(f'Ошибка при удалении формата: {str(e)}', 'danger')
-
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
 
     return redirect(url_for('formats.format_list', page=page, search=search))
 

@@ -144,6 +144,9 @@ def edit_genre(genre_id):
 @bp.route('/genre/<int:genre_id>/delete', methods=['POST'])
 def delete_genre(genre_id):
     genre = Genre.query.get_or_404(genre_id)
+    page = request.args.get('page', 1, type=int)
+    search = request.args.get('search', '')
+
     try:
         if genre.genre_books:
             flash(
@@ -160,8 +163,6 @@ def delete_genre(genre_id):
         db.session.rollback()
         flash(f'Ошибка при удалении жанра: {str(e)}', 'danger')
 
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
     return redirect(url_for('genres.genre_list', page=page, search=search))
 
 
