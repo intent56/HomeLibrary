@@ -9,12 +9,22 @@
       {% set card_entity_name = book.name %}
       {%
         set card_back_url =
-        url_for('main.book_list', page=return_page, search=search,
-        author_search=author_search, interpreter_search=interpreter_search,
+        url_for('main.book_list',
+        page=return_page,
+        search=search,
+        author_search=author_search,
+        interpreter_search=interpreter_search,
         genre_search=genre_search)
       %}
       {% set card_back_label = 'Назад к списку' %}
-      {% set card_edit_url = url_for('main.edit_book', book_id=book.id) %}
+      {%
+        set card_edit_url = url_for('main.edit_book', book_id=book.id,
+        return_page=return_page,
+        return_search=search,
+        return_author_search=author_search,
+        return_interpreter_search=interpreter_search,
+        return_genre_search=genre_search)
+      %}
       {% include 'partials/card_header.html' %}
       {% set book_detail_edit_mode = true %}
       {% set book_detail_tabs_id = 'bookDetailTabs' %}
