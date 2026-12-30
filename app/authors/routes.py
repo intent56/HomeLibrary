@@ -36,6 +36,33 @@ from config import Config
 #author_card
 #author_view
 
+def _build_fio(lastname: str, firstname: str, secondname: str) -> str:
+    """Формирует ФИО из компонентов, нормализуя пробелы.
+
+    - Обрезает ведущие/замыкающие пробелы у каждого компонента.
+    - Отбрасывает пустые компоненты (None, "", "   ").
+    - Соединяет через один пробел.
+    - Нормализует внутренние пробелы (несколько → один).
+
+    Примеры:
+        _build_fio("Толстой", "", "Николаевич") -> "Толстой Николаевич"
+        _build_fio("Толстой", "Лев", "") -> "Толстой Лев"
+        _build_fio("  Толстой  ", " Лев ", "") -> "Толстой Лев"
+        _build_fio("Толстой", "Лев", "Николаевич") -> "Толстой Лев Николаевич"
+        _build_fio("", "", "") -> ""
+    """
+    parts = []
+    for part in (lastname, firstname, secondname):
+        if not part:
+            continue
+        # Нормализуем внутренние пробелы: split() без аргументов
+        # разбивает по любым пробельным символам и отбрасывает пустые.
+        normalized = " ".join(part.split())
+        if normalized:
+            parts.append(normalized)
+    return " ".join(parts)
+
+
 @bp.route('/authors')
 def author_list():
     page = request.args.get('page', 1, type=int)
@@ -82,11 +109,11 @@ def add_author():
             form.photo.data = None
             form.populate_obj(author)
 
-            author.fio = (
-                f"{author.lastname} "
-                f"{author.firstname or ''} "
-                f"{author.secondname or ''}"
-            ).strip()
+            author.fio = _build_fio(
+            author.lastname,
+            author.firstname,
+            author.secondname,
+            )
 
             if 'photo' in request.files:
                 file = request.files['photo']
@@ -144,11 +171,11 @@ def edit_author(author_id):
             form.photo.data = None
             form.populate_obj(author)
 
-            author.fio = (
-                f"{author.lastname} "
-                f"{author.firstname or ''} "
-                f"{author.secondname or ''}"
-            ).strip()
+            author.fio = _build_fio(
+            author.lastname,
+            author.firstname,
+            author.secondname,
+            )
 
             new_file = request.files.get('photo')
             if new_file and new_file.filename:

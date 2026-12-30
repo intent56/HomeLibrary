@@ -36,6 +36,33 @@ from config import Config
 #interpreter_card
 #interpreter_view
 
+def _build_fio(lastname: str, firstname: str, secondname: str) -> str:
+    """Формирует ФИО из компонентов, нормализуя пробелы.
+
+    - Обрезает ведущие/замыкающие пробелы у каждого компонента.
+    - Отбрасывает пустые компоненты (None, "", "   ").
+    - Соединяет через один пробел.
+    - Нормализует внутренние пробелы (несколько → один).
+
+    Примеры:
+        _build_fio("Толстой", "", "Николаевич") -> "Толстой Николаевич"
+        _build_fio("Толстой", "Лев", "") -> "Толстой Лев"
+        _build_fio("  Толстой  ", " Лев ", "") -> "Толстой Лев"
+        _build_fio("Толстой", "Лев", "Николаевич") -> "Толстой Лев Николаевич"
+        _build_fio("", "", "") -> ""
+    """
+    parts = []
+    for part in (lastname, firstname, secondname):
+        if not part:
+            continue
+        # Нормализуем внутренние пробелы: split() без аргументов
+        # разбивает по любым пробельным символам и отбрасывает пустые.
+        normalized = " ".join(part.split())
+        if normalized:
+            parts.append(normalized)
+    return " ".join(parts)
+
+
 @bp.route('/interpreters')
 def interpreter_list():
     page = request.args.get('page', 1, type=int)
@@ -78,11 +105,12 @@ def add_interpreter():
             interpreter = Interpreter()
             form.photo.data = None
             form.populate_obj(interpreter)
-            interpreter.fio = (
-                f"{interpreter.lastname} "
-                f"{interpreter.firstname or ''} "
-                f"{interpreter.secondname or ''}"
-            ).strip()
+            
+            interpreter.fio = _build_fio(
+            interpreter.lastname,
+            interpreter.firstname,
+            interpreter.secondname,
+            )
 
             if 'photo' in request.files:
                 file = request.files['photo']
