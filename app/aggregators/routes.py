@@ -10,6 +10,7 @@ from flask import (
     jsonify,
 )
 import urllib.parse
+from app.utils.errors import (_log_and_flash_error,)
 from app.extensions import db
 from app.models.main import Aggregator
 from app.main.forms import FormAggregator
@@ -76,9 +77,10 @@ def add_aggregator():
             db.session.commit()
             flash('Агрегатор успешно добавлен!', 'success')
             return redirect(url_for('aggregators.aggregator_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении агрегатора: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении агрегатора', e), 'danger')
 
     return render_template('aggregators/add_aggregator.html', form=form)
 
@@ -99,9 +101,10 @@ def edit_aggregator(aggregator_id):
             return redirect(url_for('aggregators.aggregator_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении агрегатора: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении агрегатора', e), 'danger')
 
     return render_template('aggregators/edit_aggregator.html',
                            form=form,
@@ -118,6 +121,7 @@ def toggle_aggregator_htmx(aggregator_id):
         aggregator.is_active = not aggregator.is_active
         db.session.commit()
         return render_template('aggregators/partials/aggregator_row.html', aggregator=aggregator)
+    
     except SQLAlchemyError as e:
         db.session.rollback()
         return '<span class="badge status-badge">Ошибка</span>', 500
@@ -131,9 +135,11 @@ def delete_aggregator_htmx(aggregator_id):
         db.session.delete(aggregator)
         db.session.commit()
         return '', 200
+    
     except SQLAlchemyError as e:
         db.session.rollback()
-        return f'<div class="alert alert-danger">Ошибка при удалении: {str(e)}</div>', 500
+        message = _log_and_flash_error('удалении', e)
+    return (f'<div class="alert alert-danger">{message}</div>',  500, )
 
 
 @bp.route('/aggregator/<int:aggregator_id>/delete', methods=['POST'])
@@ -144,9 +150,10 @@ def delete_aggregator(aggregator_id):
         db.session.delete(aggregator)
         db.session.commit()
         flash(f'Агрегатор "{aggregator.name}" успешно удалён!', 'success')
+
     except SQLAlchemyError as e:
-        db.session.rollback()
-        flash(f'Ошибка при удалении агрегатора: {str(e)}', 'danger')
+            db.session.rollback()
+            flash(_log_and_flash_error('удалении агрегатора', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
