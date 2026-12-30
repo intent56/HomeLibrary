@@ -626,26 +626,158 @@
         });
       }
 
-      // --- Функция заполнения формы автора ---
+      // --- Парсинг ФИО из строки (эвристика) ---
+      // Возвращает { lastname, firstname, secondname }.
+      // Поддерживает:
+      //   - "Фамилия Имя Отчество" (русский порядок)
+      //   - "Имя Фамилия" (английский/API-порядок)
+      //   - "Фамилия, Имя" (формат с запятой)
+      //   - "Фамилия И. О." (инициалы)
+      //   - дефисные фамилии ("Толстой-Милославский")
+      //   - лишние пробелы
+      function parseAuthorName(rawName) {
+        const result = { lastname: "", firstname: "", secondname: "" };
+        if (!rawName) return result;
+
+        // Нормализация пробелов
+        let name = String(rawName).trim().replace(/\s+/g, " ");
+        if (!name) return result;
+
+        // Формат "Фамилия, Имя [Отчество]" — запятая разделяет фамилию и остальное
+        const commaIdx = name.indexOf(",");
+        if (commaIdx !== -1) {
+          const lastPart = name.slice(0, commaIdx).trim();
+          const restPart = name.slice(commaIdx + 1).trim();
+          result.lastname = lastPart;
+          if (restPart) {
+            const restTokens = restPart.split(" ");
+            result.firstname = restTokens[0] || "";
+            result.secondname = restTokens.slice(1).join(" ") || "";
+          }
+          return result;
+        }
+
+        const tokens = name.split(" ").filter(Boolean);
+        if (tokens.length === 0) return result;
+        if (tokens.length === 1) {
+          result.lastname = tokens[0];
+          return result;
+        }
+
+        // Эвристика определения отчества (русские отчества)
+        const isPatronymic = (token) => {
+          const lower = token.toLowerCase();
+          return (
+            /(ович|евич|ич|овна|евна|ична|инична)$/.test(lower) &&
+            token.length > 3
+          );
+        };
+
+        // Эвристика инициалов ("Л.", "Л.Н.", "Л. Н.")
+        const isInitial = (token) => /^[А-ЯЁA-Z]\.?$/.test(token);
+
+        // Случай 1: 3 токена — вероятно "Фамилия Имя Отчество" или "Имя Фамилия Отчество"
+        if (tokens.length >= 3) {
+          const third = tokens[2];
+          if (isPatronymic(third)) {
+            // Явный русский порядок: Фамилия Имя Отчество
+            result.lastname = tokens[0];
+            result.firstname = tokens[1];
+            result.secondname = tokens.slice(2).join(" ");
+            return result;
+          }
+          // Если третий токен — инициал ("И.О."), тоже русский порядок
+          if (isInitial(third) || /^[А-ЯЁA-Z]\.?[А-ЯЁA-Z]\.?$/.test(third)) {
+            result.lastname = tokens[0];
+            result.firstname = tokens[1];
+            result.secondname = tokens.slice(2).join(" ");
+            return result;
+          }
+          // Иначе — считаем, что это "Имя [Отчество?] Фамилия" (английский/API)
+          // Но для русских API чаще "Имя Фамилия" (2 токена) — сюда редко попадём.
+          // Компромисс: первые два — firstname, последний — lastname.
+          // Если второй токен похож на отчество — значит "Имя Отчество Фамилия".
+          if (isPatronymic(tokens[1])) {
+            result.firstname = tokens[0];
+            result.secondname = tokens[1];
+            result.lastname = tokens.slice(2).join(" ");
+            return result;
+          }
+          // Fallback для 3+ токенов без явных признаков:
+          // предполагаем "Имя Фамилия" (API-стиль), остаток — в firstname
+          result.firstname = tokens[0];
+          result.lastname = tokens[1];
+          result.secondname = tokens.slice(2).join(" ");
+          return result;
+        }
+
+        // Случай 2: 2 токена
+        const [a, b] = tokens;
+        const bIsPatronymic = isPatronymic(b);
+        const aIsInitial = isInitial(a);
+        const bIsInitial = isInitial(b);
+
+        // "Фамилия И.О." или "Фамилия И. О."
+        if (bIsInitial || /^[А-ЯЁA-Z]\.?[А-ЯЁA-Z]\.?$/.test(b)) {
+          result.lastname = a;
+          result.firstname = b;
+          return result;
+        }
+        // "И.О. Фамилия"
+        if (aIsInitial || /^[А-ЯЁA-Z]\.?[А-ЯЁA-Z]\.?$/.test(a)) {
+          result.firstname = a;
+          result.lastname = b;
+          return result;
+        }
+        // Второй токен — отчество? Тогда первый — имя, фамилия потеряна —
+        // маловероятно для 2 токенов, но обработаем:
+        if (bIsPatronymic) {
+          result.firstname = a;
+          result.secondname = b;
+          return result;
+        }
+
+        // Основной случай 2 токенов: "Имя Фамилия" (API-стиль, Google Books, Open Library)
+        // или "Фамилия Имя" (русский). Без внешних признаков — выбираем API-стиль,
+        // т.к. данные приходят из /api/search (внешние источники).
+        // TODO: если API начнёт отдавать структурированные поля — использовать их.
+        result.firstname = a;
+        result.lastname = b;
+        return result;
+      }
+
+      // --- Заполнение формы автора ---
       function fillAuthorForm(author) {
-        const parts = (author.name || "").split(" ");
-        const lastname = parts[0] || "";
-        const firstname = parts.slice(1).join(" ") || "";
+        // Приоритет: структурированные поля от API (если появились)
+        let lastname = "";
+        let firstname = "";
+        let secondname = "";
+
+        if (author.lastname || author.firstname || author.secondname) {
+          lastname = author.lastname || "";
+          firstname = author.firstname || "";
+          secondname = author.secondname || "";
+        } else {
+          const parsed = parseAuthorName(author.name);
+          lastname = parsed.lastname;
+          firstname = parsed.firstname;
+          secondname = parsed.secondname;
+        }
 
         const lastnameInput = document.getElementById("authorLastname");
         const firstnameInput = document.getElementById("authorFirstname");
         const secondnameInput = document.getElementById("authorSecondname");
         if (lastnameInput) lastnameInput.value = lastname;
         if (firstnameInput) firstnameInput.value = firstname;
-        if (secondnameInput) secondnameInput.value = "";
+        if (secondnameInput) secondnameInput.value = secondname;
 
         const refInput = document.getElementById("authorRef");
         if (refInput && author.source) {
           const sourceLower = String(author.source).toLowerCase();
           if (sourceLower.includes("google")) {
-            refInput.value = `https://books.google.com/books?q=inauthor:${encodeURIComponent(author.name)}`;
+            refInput.value = `https://books.google.com/books?q=inauthor:${encodeURIComponent(author.name || "")}`;
           } else if (sourceLower.includes("open library")) {
-            refInput.value = `https://openlibrary.org/search/authors?q=${encodeURIComponent(author.name)}`;
+            refInput.value = `https://openlibrary.org/search/authors?q=${encodeURIComponent(author.name || "")}`;
           }
         }
 
