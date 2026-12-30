@@ -21,6 +21,7 @@ from app.models.main import (
     Language,
 )
 from app.main.forms import FormSource
+from app.utils.errors import (_log_and_flash_error,)
 from app.sources import bp
 from config import Config
 from cachetools import TTLCache
@@ -92,9 +93,10 @@ def add_source():
             db.session.commit()
             flash('Источник успешно добавлен!', 'success')
             return redirect(url_for('sources.source_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении источника: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении источника', e), 'danger')
 
     return render_template('sources/add_source.html', form=form)
 
@@ -115,9 +117,10 @@ def edit_source(source_id):
             return redirect(url_for('sources.source_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении источника: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении источника', e), 'danger')
 
     return render_template('sources/edit_source.html',
                            form=form,
@@ -134,6 +137,7 @@ def toggle_source_htmx(source_id):
         source.is_active = not source.is_active
         db.session.commit()
         return render_template('sources/partials/source_row.html', source=source)
+    
     except SQLAlchemyError as e:
         db.session.rollback()
         return '<span class="badge status-badge">Ошибка</span>', 500
@@ -147,6 +151,7 @@ def delete_source_htmx(source_id):
         db.session.delete(source)
         db.session.commit()
         return '', 200
+    
     except SQLAlchemyError as e:
         db.session.rollback()
         return f'<div class="alert alert-danger">Ошибка при удалении: {str(e)}</div>', 500
@@ -162,7 +167,7 @@ def delete_source(source_id):
         flash(f'Источник "{source.name}" успешно удалён!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении источника: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении источника', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -299,6 +304,7 @@ def search_books_universal(query=None, isbn=None, source=None):
                         results.extend([{**item, 'source': src.name} for item in data])
                     elif isinstance(data, dict) and data.get('title'):
                         results.append({**data, 'source': src.name})
+
         except Exception as e:
             print(f"Error in {src.name}: {e}")
 
@@ -336,6 +342,7 @@ def search_authors_universal(query, source=None):
                     data = result.json
                     if data:
                         results.extend([{**item, 'source': src.name} for item in data])
+
         except Exception as e:
             print(f"Error in {src.name}: {e}")
 
@@ -363,6 +370,7 @@ def search_interpreters_universal(query, source=None):
                 result = search_interpreter_google_books(query)
                 if result:
                     results.extend([{**item, 'source': src.name} for item in result])
+                    
         except Exception as e:
             print(f"Error in {src.name}: {e}")
 
