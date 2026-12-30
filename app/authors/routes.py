@@ -12,6 +12,7 @@ from app.extensions import db
 from app.models.main import Book, Author, book_authors
 from app.main.forms import FormAuthor
 from app.authors import bp
+from app.utils.errors import (_log_and_flash_error,)
 from app.utils.session_changes import (
     init_book_changes_session,
     add_to_session,
@@ -105,12 +106,13 @@ def add_author():
                     return redirect(url_for(
                         'authors.select_authors', book_id=book_id))
             return redirect(url_for('authors.author_list'))
+
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении автора: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении автора', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(f'Неожиданная ошибка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении автора', e), 'danger')
 
     return render_template('authors/add_author.html',
                            form=form,
@@ -159,12 +161,13 @@ def edit_author(author_id):
             return redirect(url_for('authors.author_list',
                                     page=return_page,
                                     search=return_search))
+
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении автора: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении автора', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(f'Неожиданная ошибка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении автора', e), 'danger')
 
     return render_template('authors/edit_author.html',
                            form=form,
@@ -184,9 +187,10 @@ def delete_author(author_id):
         db.session.delete(author)
         db.session.commit()
         flash('Автор успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении автора: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении автора', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -314,8 +318,13 @@ def save_authors_changes(book_id):
             flash('Изменения успешно сохранены!', 'success')
         else:
             flash('Нет изменений для сохранения', 'info')
+
     except SQLAlchemyError as e:
-        flash(f'Ошибка при сохранении изменений: {str(e)}', 'danger')
+        db.session.rollback()  # ← добавил rollback (см. ниже)
+        flash(_log_and_flash_error('сохранении изменений', e), 'danger')
+    except Exception as e:
+        db.session.rollback()
+        flash(_log_and_flash_error('сохранении изменений', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 
