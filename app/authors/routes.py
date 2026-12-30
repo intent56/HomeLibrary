@@ -180,6 +180,8 @@ def edit_author(author_id):
                            return_search=return_search)
 
 
+from sqlalchemy.exc import IntegrityError
+
 @bp.route('/author/<int:author_id>/delete', methods=['POST'])
 def delete_author(author_id):
     author = Author.query.get_or_404(author_id)
@@ -187,15 +189,21 @@ def delete_author(author_id):
         db.session.delete(author)
         db.session.commit()
         flash('Автор успешно удален!', 'success')
-
+    except IntegrityError:
+        db.session.rollback()
+        # Специфичное сообщение — но БЕЗ str(e)
+        flash(
+            'Нельзя удалить автора: у него есть связанные книги. '
+            'Сначала отвяжите книги или удалите их.',
+            'danger',
+        )
     except SQLAlchemyError as e:
         db.session.rollback()
         flash(_log_and_flash_error('удалении автора', e), 'danger')
-
-    page = request.args.get('page', 1, type=int)
-    search = request.args.get('search', '')
-    return redirect(url_for('authors.author_list', page=page, search=search))
-
+    except Exception as e:
+        db.session.rollback()
+        flash(_log_and_flash_error('удалении автора', e), 'danger')
+        
 
 @bp.route('/search/authors')
 def search_authors():

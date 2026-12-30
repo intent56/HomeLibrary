@@ -2,6 +2,24 @@ from flask import Flask
 from config import Config
 from app.extensions import db, migrate, csrf
 import base64
+import logging
+from logging.handlers import RotatingFileHandler
+
+def configure_logging(app):
+    if not app.debug:
+        handler = RotatingFileHandler(
+            'logs/home_library.log',
+            maxBytes=10 * 1024 * 1024,
+            backupCount=5,
+            encoding='utf-8',
+        )
+        handler.setFormatter(logging.Formatter(
+            '%(asctime)s %(levelname)s %(name)s [%(correlation_id)s] %(message)s',
+            defaults={'correlation_id': '-'},
+        ))      
+        handler.setLevel(logging.INFO)
+        app.logger.addHandler(handler)
+        app.logger.setLevel(logging.INFO)
 
 
 def create_app(config_class=Config):
