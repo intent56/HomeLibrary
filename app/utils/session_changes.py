@@ -22,6 +22,53 @@ def _session_key(book_id, entity_key):
     return f'book_{book_id}_{entity_key}_changes'
 
 
+def _ensure_changes_structure(changes):
+    """Гарантирует, что changes — dict с ключами 'added' и 'removed' (list).
+
+    Если структура битая (не dict, отсутствуют ключи, значения не list) —
+    пересоздаёт её. Возвращает нормализованный dict.
+
+    Это защита от:
+    - старых cookie после деплоя новой версии (другой формат);
+    - ручного вмешательства в session;
+    - ошибок сериализации.
+    """
+    if not isinstance(changes, dict):
+        return {'added': [], 'removed': []}
+
+    added = changes.get('added')
+    removed = changes.get('removed')
+
+    # Значения должны быть list (или iterable, приводимый к list).
+    # set/tuple тоже допустимы — приводим к list для JSON-сериализации.
+    if not isinstance(added, list):
+        if isinstance(added, (set, tuple)):
+            added = list(added)
+        else:
+            added = []
+    if not isinstance(removed, list):
+        if isinstance(removed, (set, tuple)):
+            removed = list(removed)
+        else:
+            removed = []
+
+    # Нормализуем id к int (на случай строк из старой версии)
+    def _to_int_list(values):
+        result = []
+        for v in values:
+            try:
+                result.append(int(v))
+            except (TypeError, ValueError):
+                # Пропускаем некорректные значения
+                continue
+        return result
+
+    return {
+        'added': _to_int_list(added),
+        'removed': _to_int_list(removed),
+    }
+
+
 def init_book_changes_session(book_id, entity_key):
     """Инициализирует сессию изменений для книги, сбрасывая чужие.
 
@@ -41,6 +88,13 @@ def init_book_changes_session(book_id, entity_key):
     session_key = _session_key(book_id, entity_key)
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
+    else:
+        # Валидируем существующую структуру (защита от старых cookie,
+        # ручного вмешательства, ошибок сериализации).
+        normalized = _ensure_changes_structure(session[session_key])
+        if normalized != session[session_key]:
+            session[session_key] = normalized
+            session.modified = True
 
     return session[session_key], session_key
 
@@ -56,6 +110,14 @@ def get_session_changes(book_id, entity_key):
     session_key = _session_key(book_id, entity_key)
     if session_key not in session:
         session[session_key] = {'added': [], 'removed': []}
+    else:
+        # Валидируем существующую структуру (защита от старых cookie,
+        # ручного вмешательства, ошибок сериализации).
+        normalized = _ensure_changes_structure(session[session_key])
+        if normalized != session[session_key]:
+            session[session_key] = normalized
+            session.modified = True
+            
     return session[session_key], session_key
 
 

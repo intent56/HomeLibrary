@@ -258,9 +258,8 @@ def search_authors():
             existing_ids = {a.id for a in book.author_books}
             # + то, что пользователь добавил в сессии (ещё не сохранено)
             changes, _ = get_session_changes(book_id, 'authors')
-            existing_ids |= set(changes['added'])
-            # − то, что пользователь удалил в сессии
-            existing_ids -= set(changes['removed'])
+            existing_ids |= set(changes.get('added', []))
+            existing_ids -= set(changes.get('removed', []))
 
             if existing_ids:
                 q = q.filter(~Author.id.in_(existing_ids))

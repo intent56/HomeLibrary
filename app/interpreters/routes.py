@@ -261,8 +261,8 @@ def select_interpreters(book_id):
     original_interpreter_ids = [i.id for i in original_interpreters]
 
     changes, session_key = init_book_changes_session(book_id, 'interpreters')
-    added_ids = changes['added']
-    removed_ids = changes['removed']
+    added_ids = changes.get('added', [])
+    removed_ids = changes.get('removed', [])
 
     final_interpreters = []
     for interpreter in original_interpreters:
@@ -302,8 +302,8 @@ def search_interpreters():
         if book:
             existing_ids = {i.id for i in book.interpreter_books}
             changes, _ = get_session_changes(book_id, 'interpreters')
-            existing_ids |= set(changes['added'])
-            existing_ids -= set(changes['removed'])
+            existing_ids |= set(changes.get('added', []))
+            existing_ids -= set(changes.get('removed', []))
 
             if existing_ids:
                 q = q.filter(~Interpreter.id.in_(existing_ids))

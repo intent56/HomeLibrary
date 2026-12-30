@@ -172,8 +172,8 @@ def select_publishers(book_id):
     original_publisher_ids = [p.id for p in original_publishers]
 
     changes, session_key = init_book_changes_session(book_id, 'publishers')
-    added_ids = changes['added']
-    removed_ids = changes['removed']
+    added_ids = changes.get('added', [])
+    removed_ids = changes.get('removed', [])
 
     final_publishers = []
     for publisher in original_publishers:
@@ -213,8 +213,8 @@ def search_publishers():
         if book:
             existing_ids = {p.id for p in book.publisher_books}
             changes, _ = get_session_changes(book_id, 'publishers')
-            existing_ids |= set(changes['added'])
-            existing_ids -= set(changes['removed'])
+            existing_ids |= set(changes.get('added', []))
+            existing_ids -= set(changes.get('removed', []))
 
             if existing_ids:
                 q = q.filter(~Publisher.id.in_(existing_ids))

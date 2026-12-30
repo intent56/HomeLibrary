@@ -179,8 +179,8 @@ def select_genres(book_id):
     original_genre_ids = [g.id for g in original_genres]
 
     changes, session_key = init_book_changes_session(book_id, 'genres')
-    added_ids = changes['added']
-    removed_ids = changes['removed']
+    added_ids = changes.get('added', [])
+    removed_ids = changes.get('removed', [])
 
     final_genres = []
     for genre in original_genres:
@@ -220,8 +220,8 @@ def search_genres():
         if book:
             existing_ids = {g.id for g in book.genre_books}
             changes, _ = get_session_changes(book_id, 'genres')
-            existing_ids |= set(changes['added'])
-            existing_ids -= set(changes['removed'])
+            existing_ids |= set(changes.get('added', []))
+            existing_ids -= set(changes.get('removed', []))
 
             if existing_ids:
                 q = q.filter(~Genre.id.in_(existing_ids))
