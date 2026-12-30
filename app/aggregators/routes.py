@@ -80,7 +80,7 @@ def add_aggregator():
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении агрегатора', e), 'danger')
+            flash(_log_and_flash_error('Добавление агрегатора', e), 'danger')
 
     return render_template('aggregators/add_aggregator.html', form=form)
 
@@ -104,7 +104,7 @@ def edit_aggregator(aggregator_id):
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении агрегатора', e), 'danger')
+            flash(_log_and_flash_error('Обновление агрегатора', e), 'danger')
 
     return render_template('aggregators/edit_aggregator.html',
                            form=form,
@@ -138,7 +138,7 @@ def delete_aggregator_htmx(aggregator_id):
     
     except SQLAlchemyError as e:
         db.session.rollback()
-        message = _log_and_flash_error('удалении', e)
+        message = _log_and_flash_error('Удаление агрегатора', e)
     return (f'<div class="alert alert-danger">{message}</div>',  500, )
 
 
@@ -153,7 +153,7 @@ def delete_aggregator(aggregator_id):
 
     except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('удалении агрегатора', e), 'danger')
+            flash(_log_and_flash_error('Удаление агрегатора', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')

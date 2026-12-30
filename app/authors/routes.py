@@ -109,10 +109,10 @@ def add_author():
 
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении автора', e), 'danger')
+            flash(_log_and_flash_error('Добавление автора', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении автора', e), 'danger')
+            flash(_log_and_flash_error('Добавление автора', e), 'danger')
 
     return render_template('authors/add_author.html',
                            form=form,
@@ -164,10 +164,10 @@ def edit_author(author_id):
 
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении автора', e), 'danger')
+            flash(_log_and_flash_error('Обновление автора', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении автора', e), 'danger')
+            flash(_log_and_flash_error('Обновление автора', e), 'danger')
 
     return render_template('authors/edit_author.html',
                            form=form,
@@ -189,6 +189,7 @@ def delete_author(author_id):
         db.session.delete(author)
         db.session.commit()
         flash('Автор успешно удален!', 'success')
+
     except IntegrityError:
         db.session.rollback()
         # Специфичное сообщение — но БЕЗ str(e)
@@ -199,10 +200,10 @@ def delete_author(author_id):
         )
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении автора', e), 'danger')
+        flash(_log_and_flash_error('Удаление автора', e), 'danger')
     except Exception as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении автора', e), 'danger')
+        flash(_log_and_flash_error('Удаление автора', e), 'danger')
         
 
 @bp.route('/search/authors')
@@ -329,10 +330,10 @@ def save_authors_changes(book_id):
 
     except SQLAlchemyError as e:
         db.session.rollback()  # ← добавил rollback (см. ниже)
-        flash(_log_and_flash_error('сохранении изменений', e), 'danger')
+        flash(_log_and_flash_error('Сохранение изменений автора', e), 'danger')
     except Exception as e:
         db.session.rollback()
-        flash(_log_and_flash_error('сохранении изменений', e), 'danger')
+        flash(_log_and_flash_error('Сохранение изменений автора', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

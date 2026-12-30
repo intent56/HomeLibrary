@@ -80,7 +80,7 @@ def add_format():
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении формата', e), 'danger')
+            flash(_log_and_flash_error('Добавление формата', e), 'danger')
 
     return render_template('formats/add_format.html', form=form)
 
@@ -111,9 +111,10 @@ def edit_format(format_id):
             return redirect(url_for('formats.format_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении формата', e), 'danger')
+            flash(_log_and_flash_error('Обновление формата', e), 'danger')
 
     return render_template('formats/edit_format.html',
                            form=form,
@@ -141,9 +142,10 @@ def delete_format(format_id):
         db.session.delete(format)
         db.session.commit()
         flash('Формат успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении формата', e), 'danger')
+        flash(_log_and_flash_error('Удаление формата', e), 'danger')
 
     return redirect(url_for('formats.format_list', page=page, search=search))
 

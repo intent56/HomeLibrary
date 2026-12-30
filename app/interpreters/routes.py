@@ -110,10 +110,10 @@ def add_interpreter():
             return redirect(url_for('interpreters.interpreter_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении переводчика', e), 'danger')
+            flash(_log_and_flash_error('Добавление переводчика', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(f'Неожиданная ошибка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('Неожиданная ошибка', e), 'danger')
 
     languages = Language.query.order_by(Language.name).all()
     return render_template('interpreters/add_interpreter.html', form=form,
@@ -187,12 +187,13 @@ def edit_interpreter(interpreter_id):
             return redirect(url_for('interpreters.interpreter_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении переводчика', e), 'danger')
+            flash(_log_and_flash_error('Обновление переводчика', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(f'Неожиданная ошибка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('Неожиданная ошибка', e), 'danger')
 
     return render_template('interpreters/edit_interpreter.html',
                            form=form,
@@ -213,9 +214,10 @@ def delete_interpreter(interpreter_id):
         db.session.delete(interpreter)
         db.session.commit()
         flash('Переводчик успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('Удалении переводчика', e), 'danger')
+        flash(_log_and_flash_error('Удаление переводчика', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -332,8 +334,9 @@ def save_interpreters_changes(book_id):
             flash('Изменения переводчиков успешно сохранены!', 'success')
         else:
             flash('Нет изменений для сохранения', 'info')
+
     except SQLAlchemyError as e:
-        flash(_log_and_flash_error('сохранении изменений переводчика', e), 'danger')
+        flash(_log_and_flash_error('Сохранение изменений переводчика', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

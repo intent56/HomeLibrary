@@ -128,9 +128,10 @@ def add_book():
 
             flash('Книга успешно добавлена!', 'success')
             return redirect(url_for('authors.select_authors', book_id=book.id))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении книги', e), 'danger')
+            flash(_log_and_flash_error('Добавление книги', e), 'danger')
         except Exception as e:
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
@@ -187,12 +188,13 @@ def edit_book(book_id):
                                     author_search=return_author_search,
                                     interpreter_search=return_interpreter_search,
                                     genre_search=return_genre_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении книги', e), 'danger')
+            flash(_log_and_flash_error('Обновление книги', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(f'Неожиданная ошибка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('Неожиданная ошибка', e), 'danger')
 
     return render_template('main/edit_book.html', 
                            form=form, 
@@ -211,9 +213,10 @@ def delete_book(book_id):
         db.session.delete(book)
         db.session.commit()
         flash('Книга успешно удалена!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении книги', e), 'danger')
+        flash(_log_and_flash_error('Удаление книги', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')

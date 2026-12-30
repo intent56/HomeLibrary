@@ -96,7 +96,7 @@ def add_publisher():
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении издателя', e), 'danger')
+            flash(_log_and_flash_error('Добавление издателя', e), 'danger')
 
     return render_template('publishers/add_publisher.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -132,7 +132,7 @@ def edit_publisher(publisher_id):
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении издателя', e), 'danger')
+            flash(_log_and_flash_error('Обновление издателя', e), 'danger')
 
     return render_template('publishers/edit_publisher.html',
                            form=form,
@@ -155,7 +155,7 @@ def delete_publisher(publisher_id):
         
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении издателя', e), 'danger')
+        flash(_log_and_flash_error('Удаление издателя', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -275,7 +275,7 @@ def save_publishers_changes(book_id):
             flash('Нет изменений для сохранения', 'info')
 
     except SQLAlchemyError as e:
-        flash(_log_and_flash_error('сохранении изменений издателя', e), 'danger')
+        flash(_log_and_flash_error('Сохранение изменений издателя', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

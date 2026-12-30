@@ -92,9 +92,10 @@ def add_genre():
                         'genres.select_genres', book_id=book_id))
 
             return redirect(url_for('genres.genre_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении жанра', e), 'danger')
+            flash(_log_and_flash_error('Добавление жанра', e), 'danger')
 
     return render_template('genres/add_genre.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -127,9 +128,10 @@ def edit_genre(genre_id):
             return redirect(url_for('genres.genre_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении жанра', e), 'danger')
+            flash(_log_and_flash_error('Обновление жанра', e), 'danger')
 
     return render_template('genres/edit_genre.html',
                            form=form,
@@ -160,9 +162,10 @@ def delete_genre(genre_id):
         db.session.delete(genre)
         db.session.commit()
         flash('Жанр успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении жанра', e), 'danger')
+        flash(_log_and_flash_error('Удаление жанра', e), 'danger')
 
     return redirect(url_for('genres.genre_list', page=page, search=search))
 
@@ -277,8 +280,9 @@ def save_genres_changes(book_id):
             flash('Изменения жанров успешно сохранены!', 'success')
         else:
             flash('Нет изменений для сохранения', 'info')
+
     except SQLAlchemyError as e:
-        flash(_log_and_flash_error('сохранении изменений жанров', e), 'danger')
+        flash(_log_and_flash_error('Сохранение изменений жанров', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

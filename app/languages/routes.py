@@ -97,7 +97,7 @@ def add_language():
 
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении языка', e), 'danger')
+            flash(_log_and_flash_error('Добавление языка', e), 'danger')
 
     return render_template('languages/add_language.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -130,9 +130,10 @@ def edit_language(language_id):
             return redirect(url_for('languages.language_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении языка', e), 'danger')
+            flash(_log_and_flash_error('Обновление языка', e), 'danger')
 
     return render_template('languages/edit_language.html',
                            form=form,
@@ -152,9 +153,10 @@ def delete_language(language_id):
         db.session.delete(language)
         db.session.commit()
         flash('Язык успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении языка', e), 'danger')
+        flash(_log_and_flash_error('Удаление языка', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')

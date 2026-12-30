@@ -80,9 +80,10 @@ def add_cover():
             db.session.commit()
             flash('Тип переплета успешно добавлен!', 'success')
             return redirect(url_for('covers.cover_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении типа переплета', e), 'danger')
+            flash(_log_and_flash_error('Добавление типа переплета', e), 'danger')
 
     return render_template('covers/add_cover.html', form=form)
 
@@ -129,9 +130,10 @@ def edit_cover(cover_id):
             return redirect(url_for('covers.cover_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении типа переплета', e), 'danger')
+            flash(_log_and_flash_error('Обновление типа переплета', e), 'danger')
 
     return render_template('covers/edit_cover.html',
                            form=form,
@@ -159,9 +161,10 @@ def delete_cover(cover_id):
         db.session.delete(cover)
         db.session.commit()
         flash('Тип переплета успешно удален!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении типа переплета', e), 'danger')
+        flash(_log_and_flash_error('Удаление типа переплета', e), 'danger')
 
     return redirect(url_for('covers.cover_list', page=page, search=search))
 

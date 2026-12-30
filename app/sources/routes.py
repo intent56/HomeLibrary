@@ -96,7 +96,7 @@ def add_source():
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('добавлении источника', e), 'danger')
+            flash(_log_and_flash_error('Добавление источника', e), 'danger')
 
     return render_template('sources/add_source.html', form=form)
 
@@ -120,7 +120,7 @@ def edit_source(source_id):
         
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('обновлении источника', e), 'danger')
+            flash(_log_and_flash_error('Обновление источника', e), 'danger')
 
     return render_template('sources/edit_source.html',
                            form=form,
@@ -154,7 +154,8 @@ def delete_source_htmx(source_id):
     
     except SQLAlchemyError as e:
         db.session.rollback()
-        return f'<div class="alert alert-danger">Ошибка при удалении: {str(e)}</div>', 500
+        message = _log_and_flash_error('Удаление источника', e)
+    return (f'<div class="alert alert-danger">{message}</div>',  500, )
 
 
 @bp.route('/source/<int:source_id>/delete', methods=['POST'])
@@ -165,9 +166,10 @@ def delete_source(source_id):
         db.session.delete(source)
         db.session.commit()
         flash(f'Источник "{source.name}" успешно удалён!', 'success')
+
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(_log_and_flash_error('удалении источника', e), 'danger')
+        flash(_log_and_flash_error('Удаление источника', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')

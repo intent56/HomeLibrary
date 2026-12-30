@@ -14,9 +14,7 @@ def _log_and_flash_error(action: str, exc: Exception) -> str:
     Пользователю — общее сообщение с коротким correlation id,
     по которому разработчик найдёт запись в логе.
 
-    :param action: человекочитаемое описание действия, например
-        «добавлении автора», «обновлении автора», «удалении автора»,
-        «сохранении изменений».
+    :param action: человекочитаемое описание действия.
     :param exc: пойманное исключение.
     :return: строка для flash (без деталей исключения).
     """
@@ -24,7 +22,7 @@ def _log_and_flash_error(action: str, exc: Exception) -> str:
 
     # Логируем полную информацию — traceback, SQL, параметры
     logger.error(
-        "Ошибка при %s (correlation_id=%s): %s",
+        "Ошибка. %s (correlation_id=%s): %s",
         action,
         correlation_id,
         exc,
@@ -43,12 +41,12 @@ def _log_and_flash_error(action: str, exc: Exception) -> str:
 
     if isinstance(exc, SQLAlchemyError):
         return (
-            f"Ошибка базы данных при {action}. "
+            f"Ошибка базы данных. {action}. "
             f"Попробуйте ещё раз. Если проблема повторяется, сообщите код: {correlation_id}"
         )
 
     # Неожиданные ошибки — общее сообщение
     return (
-        f"Неожиданная ошибка при {action}. "
+        f"Неожиданная ошибка. {action}. "
         f"Если проблема повторяется, сообщите код: {correlation_id}"
     )
