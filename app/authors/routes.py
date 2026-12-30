@@ -238,32 +238,37 @@ def search_authors():
 def select_authors(book_id):
     book = Book.query.get_or_404(book_id)
 
-    original_authors = book.author_books
+    original_authors = list(book.author_books)
     original_author_ids = [a.id for a in original_authors]
+    original_author_id_set = set(original_author_ids)
 
     changes, session_key = init_book_changes_session(book_id, 'authors')
-    added_ids = changes['added']
-    removed_ids = changes['removed']
+    # .get — defensive: если структура сессии изменится
+    added_ids = changes.get('added', [])
+    removed_ids = changes.get('removed', [])
 
-    final_authors = []
-    for author in original_authors:
-        if author.id not in removed_ids:
-            final_authors.append(author)
+    # Инвариант added ∩ removed = ∅ обеспечивается session_changes.py
+    # (add_to_session/remove_from_session переносят id между списками).
+    # Нормализация не нужна.
 
-    for author_id in added_ids:
-        if author_id not in original_author_ids:
-            author = Author.query.get(author_id)
-            if author and author.id not in removed_ids:
-                final_authors.append(author)
+    final_authors = [a for a in original_authors if a.id not in removed_ids]
 
-    has_changes = bool(added_ids) or bool(removed_ids)
+    # Авторы, добавленные в сессии и ещё не присутствующие в original
+    ids_to_add = [aid for aid in added_ids if aid not in original_author_id_set]
+    if ids_to_add:
+        extra_authors = Author.query.filter(Author.id.in_(ids_to_add)).all()
+        final_authors.extend(extra_authors)
+
+    # has_changes — по фактической разнице (устойчиво к любым инвариантам)
+    final_author_id_set = {a.id for a in final_authors}
+    has_changes = final_author_id_set != original_author_id_set
 
     return render_template('authors/select_authors.html',
                            book=book,
                            selected_authors=final_authors,
                            original_author_ids=original_author_ids,
-                           pending_added=added_ids,
-                           pending_removed=removed_ids,
+                           pending_added=list(added_ids),
+                           pending_removed=list(removed_ids),
                            has_changes=has_changes)
 
 
