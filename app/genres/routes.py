@@ -9,6 +9,7 @@ from flask import (
     session,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Genre, book_genres
 from app.main.forms import FormGenre
 from app.genres import bp
@@ -93,7 +94,7 @@ def add_genre():
             return redirect(url_for('genres.genre_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении жанра: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении жанра', e), 'danger')
 
     return render_template('genres/add_genre.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -128,7 +129,7 @@ def edit_genre(genre_id):
                                     search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении жанра: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении жанра', e), 'danger')
 
     return render_template('genres/edit_genre.html',
                            form=form,
@@ -161,7 +162,7 @@ def delete_genre(genre_id):
         flash('Жанр успешно удален!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении жанра: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении жанра', e), 'danger')
 
     return redirect(url_for('genres.genre_list', page=page, search=search))
 
@@ -277,7 +278,7 @@ def save_genres_changes(book_id):
         else:
             flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        flash(f'Ошибка при сохранении изменений жанров: {str(e)}', 'danger')
+        flash(_log_and_flash_error('сохранении изменений жанров', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

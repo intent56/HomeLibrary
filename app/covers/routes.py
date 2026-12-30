@@ -8,6 +8,7 @@ from flask import (
     flash,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Cover
 from app.main.forms import FormCover
 from app.covers import bp
@@ -81,7 +82,7 @@ def add_cover():
             return redirect(url_for('covers.cover_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении типа переплета: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении типа переплета', e), 'danger')
 
     return render_template('covers/add_cover.html', form=form)
 
@@ -130,7 +131,7 @@ def edit_cover(cover_id):
                                     search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении типа переплета: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении типа переплета', e), 'danger')
 
     return render_template('covers/edit_cover.html',
                            form=form,
@@ -160,7 +161,7 @@ def delete_cover(cover_id):
         flash('Тип переплета успешно удален!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении типа переплета: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении типа переплета', e), 'danger')
 
     return redirect(url_for('covers.cover_list', page=page, search=search))
 

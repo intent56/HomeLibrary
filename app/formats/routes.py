@@ -8,6 +8,8 @@ from flask import (
     flash,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
+from app.models.main import Book, Author, book_authors
 from app.models.main import Book, Format
 from app.main.forms import FormFormat
 from app.formats import bp
@@ -75,9 +77,10 @@ def add_format():
             db.session.commit()
             flash('Формат успешно добавлен!', 'success')
             return redirect(url_for('formats.format_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении формата: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении формата', e), 'danger')
 
     return render_template('formats/add_format.html', form=form)
 
@@ -110,7 +113,7 @@ def edit_format(format_id):
                                     search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении формата: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении формата', e), 'danger')
 
     return render_template('formats/edit_format.html',
                            form=form,
@@ -140,7 +143,7 @@ def delete_format(format_id):
         flash('Формат успешно удален!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении формата: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении формата', e), 'danger')
 
     return redirect(url_for('formats.format_list', page=page, search=search))
 
