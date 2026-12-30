@@ -1,4 +1,5 @@
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import selectinload
 from flask import (
     render_template,
     url_for,
@@ -81,7 +82,9 @@ def author_list():
 
     total_authors = Author.query.count()
 
-    query = Author.query
+    query = Author.query.options(
+        selectinload(Author.book_authors)
+    )
 
     if search:
         search_pattern = f'%{search}%'
@@ -166,8 +169,14 @@ def edit_author(author_id):
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    books_query = Book.query.join(book_authors).filter(
-        book_authors.c.id_author == author_id).order_by(Book.name.asc())
+    books_query = (
+        Book.query
+        .join(book_authors)
+        .filter(book_authors.c.id_author == author_id)
+        .options(selectinload(Book.publisher_books))
+        .order_by(Book.name.asc())
+    )
+
     pagination = books_query.paginate(
         page=page,
         per_page=Config.ITEMS_PER_PAGE_BOOK,
@@ -380,15 +389,24 @@ def cancel_authors_changes(book_id):
 
 @bp.route('/author/<int:author_id>/card')
 def author_card(author_id):
-    author = Author.query.get_or_404(author_id)
+    author = (
+        Author.query
+        .options(selectinload(Author.book_authors))
+        .get_or_404(author_id)
+    )
     page = request.args.get('page', 1, type=int)
 
     search = request.args.get('search', '')
     return_page = request.args.get('return_page', 1, type=int)
     return_search = request.args.get('return_search', '')
 
-    books_query = Book.query.join(book_authors).filter(
-        book_authors.c.id_author == author_id).order_by(Book.name.asc())
+    books_query = (
+        Book.query
+        .join(book_authors)
+        .filter(book_authors.c.id_author == author_id)
+        .options(selectinload(Book.publisher_books))
+        .order_by(Book.name.asc())
+    )
     pagination = books_query.paginate(
         page=page,
         per_page=Config.ITEMS_PER_PAGE_BOOK,
@@ -407,7 +425,11 @@ def author_card(author_id):
 
 @bp.route('/author/<int:author_id>/view')
 def author_view(author_id):
-    author = Author.query.get_or_404(author_id)
+    author = (
+        Author.query
+        .options(selectinload(Author.book_authors))
+        .get_or_404(author_id)
+    )
     books_page = request.args.get('books_page', 1, type=int)
     book_id = request.args.get('book_id', type=int)
     return_to = request.args.get('return_to')
@@ -417,8 +439,13 @@ def author_view(author_id):
     genre_search = request.args.get('genre_search', '')
     return_page = request.args.get('return_page', 1, type=int)
 
-    books_query = Book.query.join(book_authors).filter(
-        book_authors.c.id_author == author_id).order_by(Book.name.asc())
+    books_query = (
+        Book.query
+        .join(book_authors)
+        .filter(book_authors.c.id_author == author_id)
+        .options(selectinload(Book.publisher_books))
+        .order_by(Book.name.asc())
+    )
     pagination = books_query.paginate(
         page=books_page,
         per_page=Config.ITEMS_PER_PAGE_BOOK,
