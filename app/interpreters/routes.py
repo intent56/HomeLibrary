@@ -9,6 +9,7 @@ from flask import (
     session,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Interpreter, Language, book_interpreters
 from app.main.forms import FormInterpreter
 from app.interpreters import bp
@@ -109,7 +110,7 @@ def add_interpreter():
             return redirect(url_for('interpreters.interpreter_list'))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении переводчика: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении переводчика', e), 'danger')
         except Exception as e:
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
@@ -188,7 +189,7 @@ def edit_interpreter(interpreter_id):
                                     search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении переводчика: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении переводчика', e), 'danger')
         except Exception as e:
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
@@ -214,7 +215,7 @@ def delete_interpreter(interpreter_id):
         flash('Переводчик успешно удален!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении переводчика: {str(e)}', 'danger')
+        flash(_log_and_flash_error('Удалении переводчика', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -332,8 +333,7 @@ def save_interpreters_changes(book_id):
         else:
             flash('Нет изменений для сохранения', 'info')
     except SQLAlchemyError as e:
-        flash(
-            f'Ошибка при сохранении изменений переводчиков: {str(e)}', 'danger')
+        flash(_log_and_flash_error('сохранении изменений переводчика', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

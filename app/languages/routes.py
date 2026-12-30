@@ -9,6 +9,7 @@ from flask import (
     jsonify,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Language, Interpreter, interpreter_languages
 from app.main.forms import FormLanguage
 from app.languages import bp
@@ -96,7 +97,7 @@ def add_language():
 
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении языка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении языка', e), 'danger')
 
     return render_template('languages/add_language.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -131,7 +132,7 @@ def edit_language(language_id):
                                     search=return_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении языка: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении языка', e), 'danger')
 
     return render_template('languages/edit_language.html',
                            form=form,
@@ -153,7 +154,7 @@ def delete_language(language_id):
         flash('Язык успешно удален!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении языка: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении языка', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
