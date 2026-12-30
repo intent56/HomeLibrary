@@ -118,6 +118,8 @@ class Author(db.Model):
     fio: Mapped[str] = mapped_column(Text, nullable=False)
     ref_author: Mapped[str] = mapped_column(String(255), nullable=True)
     ref_photo: Mapped[str] = mapped_column(String(255), nullable=True)
+    # ref_photo — устаревшее поле (ссылка на файл с фото), не используется.
+    # Фото хранится в photo (LargeBinary). Оставлено для совместимости.
     comment: Mapped[str] = mapped_column(Text, nullable=True)
     photo: Mapped[bytes] = mapped_column(LargeBinary, nullable=True)
     about: Mapped[str] = mapped_column(Text, nullable=True)

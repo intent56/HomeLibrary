@@ -63,6 +63,17 @@ def _build_fio(lastname: str, firstname: str, secondname: str) -> str:
     return " ".join(parts)
 
 
+def _extract_photo_from_request(default=None):
+    """Возвращает bytes из request.files['photo'] или default.
+
+    Если файл не выбран (filename пуст) — возвращает default.
+    """
+    file = request.files.get('photo')
+    if file and file.filename:
+        return file.read()
+    return default
+
+
 @bp.route('/authors')
 def author_list():
     page = request.args.get('page', 1, type=int)
@@ -106,19 +117,17 @@ def add_author():
     if form.validate_on_submit():
         try:
             author = Author()
-            form.photo.data = None
-            form.populate_obj(author)
-
+            author.lastname = form.lastname.data
+            author.firstname = form.firstname.data
+            author.secondname = form.secondname.data
+            author.ref_author = form.ref_author.data
+            author.comment = form.comment.data
+            author.photo = _extract_photo_from_request(default=None)
             author.fio = _build_fio(
-            author.lastname,
-            author.firstname,
-            author.secondname,
+                author.lastname,
+                author.firstname,
+                author.secondname,
             )
-
-            if 'photo' in request.files:
-                file = request.files['photo']
-                if file and file.filename:
-                    author.photo = file.read()
 
             db.session.add(author)
             db.session.commit()
@@ -168,21 +177,18 @@ def edit_author(author_id):
     if form.validate_on_submit():
         try:
             current_photo = author.photo
-            form.photo.data = None
-            form.populate_obj(author)
-
+            author.lastname = form.lastname.data
+            author.firstname = form.firstname.data
+            author.secondname = form.secondname.data
+            author.ref_author = form.ref_author.data
+            author.comment = form.comment.data
+            author.photo = _extract_photo_from_request(default=current_photo)
             author.fio = _build_fio(
-            author.lastname,
-            author.firstname,
-            author.secondname,
+                author.lastname,
+                author.firstname,
+                author.secondname,
             )
-
-            new_file = request.files.get('photo')
-            if new_file and new_file.filename:
-                author.photo = new_file.read()
-            else:
-                author.photo = current_photo
-
+            
             db.session.commit()
             flash('Автор успешно обновлен!', 'success')
             return redirect(url_for('authors.author_list',
