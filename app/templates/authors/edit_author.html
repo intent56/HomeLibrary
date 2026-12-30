@@ -329,78 +329,131 @@
                           class="pagination pagination-sm justify-content-center mb-0"
                           id="transparentPagination"
                         >
+                          {# First #}
                           <li
-                            class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                            class="page-item {% if not pagination.has_prev %}disabled{% endif %}"
                           >
-                            <a
-                              class="page-link"
-                              href="{{ url_for('authors.edit_author', author_id=author.id, page=1, return_page=return_page, return_search=return_search) }}"
-                            >
-                              <i class="bi bi-chevron-double-left"></i>
-                            </a>
+                            {% if pagination.has_prev %}
+                              <a
+                                class="page-link"
+                                href="{{ url_for('authors.edit_author', author_id=author.id, page=1, return_page=return_page, return_search=return_search) }}"
+                                aria-label="Первая страница"
+                              >
+                                <i class="bi bi-chevron-double-left"></i>
+                              </a>
+                            {% else %}
+                              <span
+                                class="page-link"
+                                aria-disabled="true"
+                                aria-label="Первая страница"
+                              >
+                                <i class="bi bi-chevron-double-left"></i>
+                              </span>
+                            {% endif %}
                           </li>
+
+                          {# Prev #}
                           <li
-                            class="page-item {% if pagination.page == 1 %}disabled{% endif %}"
+                            class="page-item {% if not pagination.has_prev %}disabled{% endif %}"
                           >
-                            <a
-                              class="page-link"
-                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
-                            >
-                              <i class="bi bi-chevron-left"></i>
-                            </a>
+                            {% if pagination.has_prev %}
+                              <a
+                                class="page-link"
+                                href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.prev_num, return_page=return_page, return_search=return_search) }}"
+                                aria-label="Предыдущая страница"
+                              >
+                                <i class="bi bi-chevron-left"></i>
+                              </a>
+                            {% else %}
+                              <span
+                                class="page-link"
+                                aria-disabled="true"
+                                aria-label="Предыдущая страница"
+                              >
+                                <i class="bi bi-chevron-left"></i>
+                              </span>
+                            {% endif %}
                           </li>
+
                           {% set left = pagination.page - 2 %}
-                          {%
-                            set right =
-                            pagination.page + 2
-                          %}
-                          {% if left < 1 %}
-                            {% set left = 1 %}
-                          {% endif %}
-                          {% if right > pagination.pages %}{%
-                            set right =
-                            pagination.pages
-                          %}{% endif %}
+                          {% set right = pagination.page + 2 %}
+                          {% if left < 1 %}{% set left = 1 %}{% endif %}
+                          {% if right > pagination.pages %}{% set right = pagination.pages %}{% endif %}
+
                           {% if left > 1 %}
                             <li class="page-item disabled">
                               <span class="page-link">...</span>
                             </li>
                           {% endif %}
+
                           {% for p in range(left, right + 1) %}
                             <li
                               class="page-item {% if p == pagination.page %}active{% endif %}"
                             >
-                              <a
-                                class="page-link"
-                                href="{{ url_for('authors.edit_author', author_id=author.id, page=p, return_page=return_page, return_search=return_search) }}"
-                                >{{ p }}</a
-                              >
+                              {% if p == pagination.page %}
+                                <span class="page-link" aria-current="page"
+                                  >{{ p }}</span
+                                >
+                              {% else %}
+                                <a
+                                  class="page-link"
+                                  href="{{ url_for('authors.edit_author', author_id=author.id, page=p, return_page=return_page, return_search=return_search) }}"
+                                  >{{ p }}</a
+                                >
+                              {% endif %}
                             </li>
                           {% endfor %}
+
                           {% if right < pagination.pages %}
                             <li class="page-item disabled">
                               <span class="page-link">...</span>
                             </li>
                           {% endif %}
+
+                          {# Next #}
                           <li
-                            class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                            class="page-item {% if not pagination.has_next %}disabled{% endif %}"
                           >
-                            <a
-                              class="page-link"
-                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
-                            >
-                              <i class="bi bi-chevron-right"></i>
-                            </a>
+                            {% if pagination.has_next %}
+                              <a
+                                class="page-link"
+                                href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.next_num, return_page=return_page, return_search=return_search) }}"
+                                aria-label="Следующая страница"
+                              >
+                                <i class="bi bi-chevron-right"></i>
+                              </a>
+                            {% else %}
+                              <span
+                                class="page-link"
+                                aria-disabled="true"
+                                aria-label="Следующая страница"
+                              >
+                                <i class="bi bi-chevron-right"></i>
+                              </span>
+                            {% endif %}
                           </li>
+
+                          {# Last #}
                           <li
-                            class="page-item {% if pagination.page == pagination.pages %}disabled{% endif %}"
+                            class="page-item {% if not pagination.has_next %}disabled{% endif %}"
                           >
-                            <a
-                              class="page-link"
-                              href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
-                            >
-                              <i class="bi bi-chevron-double-right"></i>
-                            </a>
+                            {% if pagination.has_next %}
+                              <a
+                                class="page-link"
+                                href="{{ url_for('authors.edit_author', author_id=author.id, page=pagination.pages, return_page=return_page, return_search=return_search) }}"
+                                aria-label="Последняя страница"
+                              >
+                                <i class="bi bi-chevron-double-right"></i>
+                              </a>
+                            {% else %}
+                              <span
+                                class="page-link"
+                                aria-disabled="true"
+                                aria-label="Последняя страница"
+                              >
+                                <i class="bi bi-chevron-double-right"></i>
+                              </span>
+                            {% endif %}
                           </li>
                         </ul>
                       </nav>
