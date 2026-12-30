@@ -9,6 +9,7 @@ from flask import (
     session,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Publisher, book_publishers
 from app.main.forms import FormPublisher
 from app.publishers import bp
@@ -92,9 +93,10 @@ def add_publisher():
                         'publishers.select_publishers', book_id=book_id))
 
             return redirect(url_for('publishers.publisher_list'))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении издателя: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении издателя', e), 'danger')
 
     return render_template('publishers/add_publisher.html', form=form,
                            book_id=request.form.get('book_id', type=int)
@@ -127,9 +129,10 @@ def edit_publisher(publisher_id):
             return redirect(url_for('publishers.publisher_list',
                                     page=return_page,
                                     search=return_search))
+        
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении издателя: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении издателя', e), 'danger')
 
     return render_template('publishers/edit_publisher.html',
                            form=form,
@@ -149,9 +152,10 @@ def delete_publisher(publisher_id):
         db.session.delete(publisher)
         db.session.commit()
         flash('Издатель успешно удален!', 'success')
+        
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении издателя: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении издателя', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
@@ -269,8 +273,9 @@ def save_publishers_changes(book_id):
             flash('Изменения издателей успешно сохранены!', 'success')
         else:
             flash('Нет изменений для сохранения', 'info')
+
     except SQLAlchemyError as e:
-        flash(f'Ошибка при сохранении изменений издателей: {str(e)}', 'danger')
+        flash(_log_and_flash_error('сохранении изменений издателя', e), 'danger')
 
     return redirect(url_for('main.book_detail', book_id=book_id))
 

@@ -9,10 +9,10 @@ from flask import (
     session,
 )
 from app.extensions import db
+from app.utils.errors import (_log_and_flash_error,)
 from app.models.main import Book, Author, book_authors
 from app.main.forms import FormAuthor
 from app.authors import bp
-from app.utils.errors import (_log_and_flash_error,)
 from app.utils.session_changes import (
     init_book_changes_session,
     add_to_session,

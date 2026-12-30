@@ -20,6 +20,7 @@ from app.models.main import (
     Source,
     Aggregator,
 )
+from app.utils.errors import (_log_and_flash_error,)
 from app.main.forms import FormBook
 from app.main import bp
 from config import Config
@@ -129,7 +130,7 @@ def add_book():
             return redirect(url_for('authors.select_authors', book_id=book.id))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при добавлении книги: {str(e)}', 'danger')
+            flash(_log_and_flash_error('добавлении книги', e), 'danger')
         except Exception as e:
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
@@ -188,7 +189,7 @@ def edit_book(book_id):
                                     genre_search=return_genre_search))
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(f'Ошибка при обновлении книги: {str(e)}', 'danger')
+            flash(_log_and_flash_error('обновлении книги', e), 'danger')
         except Exception as e:
             db.session.rollback()
             flash(f'Неожиданная ошибка: {str(e)}', 'danger')
@@ -212,7 +213,7 @@ def delete_book(book_id):
         flash('Книга успешно удалена!', 'success')
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash(f'Ошибка при удалении книги: {str(e)}', 'danger')
+        flash(_log_and_flash_error('удалении книги', e), 'danger')
 
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
