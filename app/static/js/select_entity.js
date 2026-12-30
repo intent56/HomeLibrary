@@ -83,7 +83,30 @@
 
     // ---------- Удаление ----------
     function removeEntity(entityId) {
+      // 1. Валидация id: должен быть числом (id из БД — целое).
+      //    Защита от опечаток в data-*-id и от подстановки мусора в URL.
+      if (!/^\d+$/.test(String(entityId))) {
+        console.error("Некорректный entityId:", entityId);
+        alert("Ошибка: некорректный идентификатор записи");
+        return;
+      }
+
       if (!confirm("Удалить эту запись из книги?")) return;
+
+      // 2. Формируем URL: заменяем завершающий /0 на /<id>.
+      //    Регулярка с якорем $ — не трогает /0 в середине пути
+      //    (например, book_id=10 или 100).
+      var url = removeUrl.replace(/\/0$/, "/" + entityId);
+      if (url === removeUrl) {
+        // Placeholder /0 в конце не найден — маршрут изменился
+        // или data-remove-url сформирован неверно.
+        console.error(
+          "removeUrl не содержит placeholder /0 в конце:",
+          removeUrl,
+        );
+        alert("Ошибка конфигурации: не удалось сформировать URL удаления");
+        return;
+      }
 
       var button = document.querySelector(
         removeClass + "[data-" + entity + '-id="' + entityId + '"]',
@@ -94,8 +117,6 @@
           '<span class="spinner-border spinner-border-sm" role="status"></span>';
       }
 
-      var url = removeUrl.replace(/\/0$/, "/" + entityId);
-
       fetch(url, {
         method: "POST",
         headers: {
@@ -105,10 +126,21 @@
         body: "csrf_token=" + encodeURIComponent(csrf),
       })
         .then(function (response) {
+          // 3. Проверяем HTTP-статус до парсинга JSON.
+          //    Сервер может вернуть HTML (500, 404) — response.json()
+          //    упадёт с SyntaxError, и сообщение пользователю будет
+          //    неинформативным.
+          if (!response.ok) {
+            return response.text().then(function (text) {
+              throw new Error(
+                "HTTP " + response.status + ": " + text.slice(0, 200),
+              );
+            });
+          }
           return response.json();
         })
         .then(function (data) {
-          if (data.success) {
+          if (data && data.success) {
             pendingChanges.added = pendingChanges.added.filter(function (id) {
               return id !== entityId;
             });
