@@ -378,9 +378,27 @@
         if (!preview) return;
 
         const parts = [];
-        if (lastnameEl && lastnameEl.value) parts.push(lastnameEl.value);
-        if (firstnameEl && firstnameEl.value) parts.push(firstnameEl.value);
-        if (secondnameEl && secondnameEl.value) parts.push(secondnameEl.value);
+        if (lastnameEl && lastnameEl.value) {
+          const normalized = lastnameEl.value
+            .split(/\s+/)
+            .filter(Boolean)
+            .join(" ");
+          if (normalized) parts.push(normalized);
+        }
+        if (firstnameEl && firstnameEl.value) {
+          const normalized = firstnameEl.value
+            .split(/\s+/)
+            .filter(Boolean)
+            .join(" ");
+          if (normalized) parts.push(normalized);
+        }
+        if (secondnameEl && secondnameEl.value) {
+          const normalized = secondnameEl.value
+            .split(/\s+/)
+            .filter(Boolean)
+            .join(" ");
+          if (normalized) parts.push(normalized);
+        }
 
         preview.textContent = parts.length ? parts.join(" ") : "Не указано";
         preview.className =
@@ -388,8 +406,8 @@
           (parts.length ? "main-text-color" : "text-white-50");
       }
 
-      // Вызываем на загрузке — чтобы превью было корректным
-      // при возврате формы с ошибкой валидации
+      // ВЫЗОВ ПРИ ЗАГРУЗКЕ — синхронизирует превью с текущими значениями полей
+      // (POST с ошибкой валидации — поля заполнены, превью должно обновиться).
       updateFioPreview();
 
       // Обработчики для обновления предпросмотра ФИО

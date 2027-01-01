@@ -524,6 +524,10 @@
         }
       }
 
+      // ВЫЗОВ ПРИ ЗАГРУЗКЕ — синхронизирует превью с текущими значениями полей
+      // (GET с obj=author, POST с ошибкой валидации).
+      updateFioPreview();
+
       if (lastname) lastname.addEventListener("input", updateFioPreview);
       if (firstname) firstname.addEventListener("input", updateFioPreview);
       if (secondname) secondname.addEventListener("input", updateFioPreview);
