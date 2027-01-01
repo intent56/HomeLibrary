@@ -121,8 +121,15 @@ def add_author():
     # Явная проверка is not None — не трактуем 0 как falsy.
     book_id = request.form.get('book_id', type=int)
     if book_id is None:
-        book_id = request.args.get('book_id', type=int)
-
+        raw_book_id = request.args.get('book_id')
+        if raw_book_id is not None:
+            try:
+                book_id = int(raw_book_id)
+            except (TypeError, ValueError):
+                flash('Некорректный идентификатор книги', 'warning')
+                book_id = None
+            else:
+                book_id = None
     # Валидация: положительный целый или None.
     if book_id is not None and book_id <= 0:
         book_id = None
