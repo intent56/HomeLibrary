@@ -1,0 +1,14 @@
+{# Макрос для вывода ошибок поля WTForms.
+   Использование:
+     {% from 'partials/form_errors.html' import field_errors %}
+     {{ field_errors(form.lastname) }}
+#}
+{% macro field_errors(field) %}
+  {% if field.errors %}
+    <div class="invalid-feedback d-block">
+      {% for error in field.errors %}
+        {{ error }}{% if not loop.last %}<br />{% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}

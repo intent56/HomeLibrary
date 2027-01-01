@@ -3,6 +3,7 @@
   block
   content
 %}
+  {% from 'partials/form_errors.html' import field_errors %}
   {% set add_title = 'Добавление автора' %}
   {%
     set add_icon =
@@ -154,51 +155,44 @@
                 <div class="row">
                   <div class="col-md-4">
                     <div class="mb-3">
-                      {{
-                        form.lastname.label(class="form-label fw-bold
-                        main-text-color")
-                      }}
+                      {{ form.lastname.label(class="form-label fw-bold main-text-color") }}
                       <span class="text-danger">*</span>
                       {{
-                        form.lastname(class="form-control custom-input" + ("
-                        is-invalid" if form.lastname.errors else ""),
-                        placeholder="Например: 'Толстой'", id="authorLastname")
+                        form.lastname(
+                            class="form-control custom-input" + (" is-invalid" if form.lastname.errors else ""),
+                            placeholder="Например: 'Толстой'",
+                            id="authorLastname"
+                        )
                       }}
-                      {% if form.lastname.errors %}
-                        <div class="invalid-feedback d-block">
-                          {% for error in form.lastname.errors %}
-                            {{ error }}
-                          {% endfor %}
-                        </div>
-                      {% endif %}
+                      {{ field_errors(form.lastname) }}
                       <div class="form-text text-white-50">Фамилия автора</div>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
+                      {{ form.firstname.label(class="form-label fw-bold main-text-color") }}
                       {{
-                        form.firstname.label(class="form-label fw-bold
-                        main-text-color")
+                        form.firstname(
+                            class="form-control custom-input" + (" is-invalid" if form.firstname.errors else ""),
+                            placeholder="Например: 'Лев'",
+                            id="authorFirstname"
+                        )
                       }}
-                      {{
-                        form.firstname(class="form-control
-                        custom-input", placeholder="Например: 'Лев'",
-                        id="authorFirstname")
-                      }}
+                      {{ field_errors(form.firstname) }}
                       <div class="form-text text-white-50">Имя автора</div>
                     </div>
                   </div>
                   <div class="col-md-4">
                     <div class="mb-3">
+                      {{ form.secondname.label(class="form-label fw-bold main-text-color") }}
                       {{
-                        form.secondname.label(class="form-label fw-bold
-                        main-text-color")
+                        form.secondname(
+                            class="form-control custom-input" + (" is-invalid" if form.secondname.errors else ""),
+                            placeholder="Например: 'Николаевич'",
+                            id="authorSecondname"
+                        )
                       }}
-                      {{
-                        form.secondname(class="form-control
-                        custom-input", placeholder="Например: 'Николаевич'",
-                        id="authorSecondname")
-                      }}
+                      {{ field_errors(form.secondname) }}
                       <div class="form-text text-white-50">Отчество автора</div>
                     </div>
                   </div>
