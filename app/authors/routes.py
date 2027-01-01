@@ -117,6 +117,16 @@ def author_list():
 def add_author():
     form = FormAuthor()
 
+    # book_id: из формы (POST) или из args (GET).
+    # Явная проверка is not None — не трактуем 0 как falsy.
+    book_id = request.form.get('book_id', type=int)
+    if book_id is None:
+        book_id = request.args.get('book_id', type=int)
+
+    # Валидация: положительный целый или None.
+    if book_id is not None and book_id <= 0:
+        book_id = None
+
     if form.validate_on_submit():
         try:
             author = Author()
@@ -137,26 +147,22 @@ def add_author():
 
             flash('Автор успешно добавлен!', 'success')
 
-            book_id = request.form.get('book_id', type=int) \
-                      or request.args.get('book_id', type=int)
             if book_id:
-                book = Book.query.get(book_id)
+                book = db.session.get(Book, book_id)
                 if book:
                     return redirect(url_for(
                         'authors.select_authors', book_id=book_id))
             return redirect(url_for('authors.author_list'))
-
         except SQLAlchemyError as e:
             db.session.rollback()
-            flash(_log_and_flash_error('Добавление автора', e), 'danger')
+            flash(_log_and_flash_error('добавлении автора', e), 'danger')
         except Exception as e:
             db.session.rollback()
-            flash(_log_and_flash_error('Добавление автора', e), 'danger')
+            flash(_log_and_flash_error('добавлении автора', e), 'danger')
 
     return render_template('authors/add_author.html',
                            form=form,
-                           book_id=request.form.get('book_id', type=int)
-                                   or request.args.get('book_id', 0))
+                           book_id=book_id if book_id is not None else 0)
 
 
 @bp.route('/author/<int:author_id>/edit', methods=['GET', 'POST'])
